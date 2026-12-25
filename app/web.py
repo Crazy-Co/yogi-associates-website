@@ -1,7 +1,7 @@
 """Routes. A plain WSGI application, so it runs on its own or behind any Python web host."""
 import os, shutil, sqlite3, zlib, re, io, json, gzip, time, hmac, hashlib, secrets, zipfile, mimetypes, threading, traceback, urllib.parse as up, datetime as dt
 from http.cookies import SimpleCookie
-from . import store, auth, booking, mail, pages, content
+from . import store, auth, booking, mail, pages, content, hindi, meet, news, chat, visits
 
 for a, b in (('.woff2', 'font/woff2'), ('.js', 'text/javascript'), ('.svg', 'image/svg+xml'), ('.webp', 'image/webp'), ('.css', 'text/css')): mimetypes.add_type(b, a)
 RENDER = os.environ.get('RENDER') == 'true'  # Render.com: every visit comes through its own https proxy, which names the visitor in CF-Connecting-IP
@@ -55,7 +55,7 @@ class Req:
 # ---------- public ----------
 def view(r, site):
     """What a visitor may see of their own request."""
-    return dict(ref=r['ref'], slot=r['slot'], mode=r['mode'], status=r['status'], reply=r['reply'], key=r['token'])
+    return dict(ref=r['ref'], slot=r['slot'], mode=r['mode'], status=r['status'], reply=r['reply'], key=r['token'], meet=r['meet'] if r['status'] == 'confirmed' else '')
 
 
 def book(q):
@@ -70,7 +70,7 @@ def book(q):
     if store.limited(c, 'book:' + q.key(), 6, 3600) or store.limited(c, 'book:all', 60, 3600): raise Stop(429, 'many')
     r = booking.create(c, v)
     if not r: raise Stop(422, 'fields', fields={'slot': 'slot'})
-    mail.visitor(c, 'received', r, site, q.base()); mail.office(c, r, 'New meeting request', q.base())
+    mail.visitor(c, 'received', r, site, q.base()); mail.office(c, r, 'New meeting request', q.base()); chat.alert(c, r, 'New meeting request'); visits.add(c, 'request')
     return view(r, site)
 
 
@@ -86,9 +86,9 @@ def owned(q, f):
 def act(q):
     f = q.json(); r = owned(q, f); c = q.c; site = store.published(c); a = f.get('act')
     if a == 'accept' and r['status'] == 'proposed' and r['slot'] > dt.datetime.now(store.IST).isoformat()[:16]:
-        r = booking.update(c, r, 'confirmed', 'Visitor accepted the suggested time'); mail.visitor(c, 'confirmed', r, site, q.base()); mail.office(c, r, 'Suggested time accepted', q.base())
+        r = meet.attach(c, booking.update(c, r, 'confirmed', 'Visitor accepted the suggested time'), site); chat.alert(c, r, 'The client accepted the new time'); mail.visitor(c, 'confirmed', r, site, q.base()); mail.office(c, r, 'Suggested time accepted', q.base())
     elif a == 'cancel' and r['status'] in booking.HOLD:
-        r = booking.update(c, r, 'cancelled', 'Visitor cancelled', reply=''); mail.office(c, r, 'Visitor cancelled', q.base())
+        r = booking.update(c, r, 'cancelled', 'Visitor cancelled', reply=''); meet.drop(c, r); chat.alert(c, r, 'The client cancelled'); mail.office(c, r, 'Visitor cancelled', q.base())
     else: raise Stop(409, 'late')
     return view(r, site)
 
@@ -103,9 +103,36 @@ def message(q):
     if e: raise Stop(422, 'fields', fields=e)
     if store.limited(q.c, 'msg:' + q.key(), 5, 3600) or store.limited(q.c, 'msg:all', 60, 3600): raise Stop(429, 'many')
     q.c.execute('INSERT INTO messages(name,reach,body,lang,at) VALUES(?,?,?,?,?)', (v['name'], v['reach'], v['body'], 'hi' if f.get('lang') == 'hi' else 'en', store.now()))
-    m = store.get(q.c, 'mail')
+    chat.alert(q.c, line='New message', who=f"{v['name']}, {v['reach']}"); visits.add(q.c, 'message'); m = store.get(q.c, 'mail')
     if m['office']: mail.queue(q.c, m['office'], 'New message from the website', f"{v['name']}\n{v['reach']}\n\n{v['body']}\n")
     return dict(ok=True)
+
+
+def visit(q):
+    """Sent by each page a visitor opens. People who are signed in to the panel are not counted."""
+    f = q.json(); c = q.c; s = lambda k, n: str(f.get(k) or '')[:n]
+    if not q.user() and not store.limited(c, 'visit:' + q.key(), 240, 3600): visits.count(c, q.ip, q.env.get('HTTP_USER_AGENT', '')[:300], s('path', 120), s('ref', 300), s('from', 20), re.sub(r':\d+$', '', q.host).lower(), store.published(c))
+    return dict(ok=True)
+
+
+def signup(q):
+    f = q.json(); c = q.c; email = str(f.get('email') or '').strip()[:120]
+    if f.get('website'): return dict(ok=True)
+    if not store.get(c, 'news')['on']: raise Stop(409, 'late')
+    if not booking.EMAIL.match(email): raise Stop(422, 'fields', fields={'email': 'email'})
+    if store.limited(c, 'news:' + q.key(), 5, 3600) or store.limited(c, 'news:all', 100, 3600): raise Stop(429, 'many')
+    news.join(c, email, 'hi' if f.get('lang') == 'hi' else 'en', store.published(c), q.base()); return dict(ok=True)
+
+
+def updates(q):
+    """The page behind the link in newsletter emails: confirm, or stop."""
+    f = q.json(); c = q.c
+    if store.limited(c, 'news-key:' + q.key(), 30, 900): raise Stop(429, 'many')
+    r = c.execute('SELECT * FROM subscribers WHERE token=?', (str(f.get('key') or ''),)).fetchone(); a = f.get('act')
+    if not r: return dict(status='gone')
+    if a == 'confirm' and r['status'] != 'on': c.execute("UPDATE subscribers SET status='on' WHERE id=?", (r['id'],)); visits.add(c, 'signup'); return dict(status='on')
+    if a == 'stop': c.execute('DELETE FROM subscribers WHERE id=?', (r['id'],)); return dict(status='gone')
+    return dict(status=r['status'])
 
 
 # ---------- admin ----------
@@ -123,16 +150,20 @@ def person(f, c):
     return c.execute('INSERT INTO users(name,email,pass,at) VALUES(?,?,?,?)', (name, email, auth.make(f['password']), store.now())).lastrowid
 
 
-def full(r): d = dict(r); d['history'] = json.loads(d['history']); d.pop('token'); return d
+def full(r, site=None, base=''):
+    d = dict(r); d['history'] = json.loads(d['history'])
+    if site: d['wa'] = chat.client(r, site, base)
+    d.pop('token'); d.pop('event'); return d
 
 
-def decide(q, ref, u):
-    f = q.json(); c = q.c; r = c.execute('SELECT * FROM requests WHERE ref=?', (ref,)).fetchone()
+def decide(c, u, base, ref, f):
+    """One answer from the office, given in the panel or on WhatsApp."""
+    r = c.execute('SELECT * FROM requests WHERE ref=?', (ref,)).fetchone()
     if not r: raise Stop(404, 'This request no longer exists.')
     a, site = f.get('act'), store.published(c); reply = str(f.get('reply') or '').strip()[:1000]; sent = None
     if a == 'note': c.execute('UPDATE requests SET office_note=? WHERE id=?', (str(f.get('note') or '')[:4000], r['id'])); return dict(request=full(c.execute('SELECT * FROM requests WHERE id=?', (r['id'],)).fetchone()))
     if a == 'delete':
-        c.execute('DELETE FROM emails WHERE ref=?', (ref,)); c.execute('DELETE FROM requests WHERE id=?', (r['id'],)); return dict(ok=True)
+        meet.drop(c, r); c.execute('DELETE FROM emails WHERE ref=?', (ref,)); c.execute('DELETE FROM requests WHERE id=?', (r['id'],)); return dict(ok=True)
     can = {'confirm': ('new', 'proposed'), 'propose': ('new', 'confirmed', 'proposed'), 'decline': ('new', 'proposed'), 'cancel': ('confirmed',), 'complete': ('confirmed',)}
     if a not in can or r['status'] not in can[a]: raise Stop(409, 'The status has changed since you opened this. The page now shows the latest.')
     if a == 'confirm': n = booking.update(c, r, 'confirmed', f"{u['name']} confirmed", reply=reply); kind = 'confirmed'
@@ -144,8 +175,10 @@ def decide(q, ref, u):
     elif a == 'cancel': n = booking.update(c, r, 'cancelled', f"{u['name']} cancelled", reply=reply); kind = 'cancelled'
     else: n = booking.update(c, r, 'completed', f"{u['name']} marked it completed"); kind = None
     if not n: raise Stop(409, 'Another request has just taken that time.')
-    if kind: sent = mail.visitor(c, kind, n, site, q.base())
-    return dict(request=full(n), mail=sent)
+    if a == 'confirm': n = meet.attach(c, n, site)
+    elif a in ('propose', 'cancel'): meet.drop(c, n)
+    if kind: sent = mail.visitor(c, kind, n, site, base)
+    n = c.execute('SELECT * FROM requests WHERE id=?', (n['id'],)).fetchone(); return dict(request=full(n, site, base), mail=sent)
 
 
 HM = re.compile(r'([01]\d|2[0-3]):[0-5]\d$')
@@ -159,7 +192,8 @@ def set_booking(f):
             if not HM.match(a) or not HM.match(z) or a >= z: raise Stop(422, 'Each period needs a start time before its end time.')
             if i and a < w[i - 1][1]: raise Stop(422, 'Two periods on the same day overlap.')
         b['week'][d] = w
-    for x in f['closed']: b['closed'].append(dict(date=dt.date.fromisoformat(x['date']).isoformat(), reason=str(x.get('reason') or '')[:80]))
+    if len(f['closed']) > 1500: raise Stop(422, 'That is too many closed days.')
+    b['closed'] = [dict(date=k, reason=v) for k, v in {dt.date.fromisoformat(x['date']).isoformat(): str(x.get('reason') or '')[:80] for x in f['closed']}.items()]
     b['closed'].sort(key=lambda x: x['date']); return b
 
 
@@ -198,9 +232,9 @@ def admin(q, p):
     if m and M == 'POST':
         if int(m[1]) == u['id']: raise Stop(422, 'You cannot remove yourself.')
         c.execute('DELETE FROM sessions WHERE user_id=?', (m[1],)); c.execute('DELETE FROM users WHERE id=?', (m[1],)); return dict(ok=True)
-    if p == 'requests': return dict(requests=[full(r) for r in c.execute('SELECT * FROM requests ORDER BY at DESC, id DESC LIMIT 1000')], mail=mail.ready(store.get(c, 'mail')), length=store.get(c, 'booking')['length'], address=store.published(c)['contact']['address'][0], retention=store.get(c, 'site')['retention'], today=store.today().isoformat())
+    if p == 'requests': site = store.published(c); return dict(requests=[full(r, site, q.base()) for r in c.execute('SELECT * FROM requests ORDER BY at DESC, id DESC LIMIT 1000')], mail=mail.ready(store.get(c, 'mail')), meet=bool(store.get(c, 'google')['refresh'] or store.get(c, 'google')['link']), length=store.get(c, 'booking')['length'], address=site['contact']['address'][0], retention=store.get(c, 'site')['retention'], today=store.today().isoformat())
     m = re.fullmatch(r'requests/([A-Z0-9-]+)', p)
-    if m and M == 'POST': return decide(q, m[1], u)
+    if m and M == 'POST': return decide(c, u, q.base(), m[1], q.json())
     m = re.fullmatch(r'requests/([A-Z0-9-]+)\.ics', p)
     if m:
         r = c.execute('SELECT * FROM requests WHERE ref=?', (m[1],)).fetchone()
@@ -218,14 +252,25 @@ def admin(q, p):
     if p == 'content':
         if M == 'PUT':
             f = q.json()
-            try: d = content.clean(f.get('content')); content.try_all(d, content.config(c))
+            try: d = content.clean(f.get('content')); todo, check = hindi.look(c, d); content.try_all(d, content.config(c))
             except content.Bad as e: raise Stop(422, str(e))
             rev = store.save_draft(c, d, int(f.get('rev') or 0), u['name'])
             if rev is None: raise Stop(409, 'Someone else has changed the content since you opened it. Reload the page to see their version.')
-            return dict(rev=rev)
-        d, rev, has = store.draft(c); v = c.execute('SELECT id,by_user,at FROM versions ORDER BY id DESC LIMIT 1').fetchone()
-        return dict(content=d, rev=rev, draft=has, icons=pages.ICON, last=dict(v), compliance=store.get(c, 'compliance'))
-    if p == 'publish' and M == 'POST': ok = store.publish(c, u['name']); return dict(published=ok, rev=store.draft(c)[1])
+            return dict(rev=rev, todo=todo, check=check)
+        d, rev, has = store.draft(c); todo, check = hindi.look(c, d); v = c.execute('SELECT id,by_user,at FROM versions ORDER BY id DESC LIMIT 1').fetchone()
+        return dict(content=d, rev=rev, todo=todo, check=check, draft=has, icons=pages.ICON, last=dict(v), compliance=store.get(c, 'compliance'))
+    if p == 'publish' and M == 'POST':
+        old = {a['id'] for a in store.published(c)['articles'] if a['show']}; ok = store.publish(c, u['name']); D = store.published(c); new = [a for a in D['articles'] if a['show'] and a['id'] not in old]; N = store.get(c, 'news'); sent = 0
+        if N['on'] and N['auto'] and can_send(q) == '':
+            for a in new: sent += news.send(c, a, D, q.base(), u['name']) or 0
+            new = []
+        return dict(published=ok, rev=store.draft(c)[1], sent=sent, fresh=[dict(id=a['id'], title=a['title'][0]) for a in new] if N['on'] and can_send(q) == '' else [], readers=readers(c))
+    if p == 'hindi' and M == 'POST':
+        L = q.json().get('texts')
+        if not isinstance(L, list) or not all(isinstance(x, str) and len(x) <= 40000 for x in L): raise Stop(400, 'The texts could not be read.')
+        if not store.get(c, 'translate')['on']: return dict(done={}, why='off')
+        done, why = hindi.many(c, L[:200]); return dict(done=done, why=why)
+    if p == 'hindi/keep' and M == 'POST': f = q.json(); hindi.keep(c, str(f.get('en') or ''), str(f.get('hi') or '')); return dict(ok=True)
     if p == 'discard' and M == 'POST': c.execute('DELETE FROM draft'); return dict(ok=True)
     if p == 'versions': return dict(versions=[dict(r) for r in c.execute('SELECT id,by_user,at FROM versions ORDER BY id DESC')])
     m = re.fullmatch(r'versions/(\d+)/restore', p)
@@ -237,7 +282,24 @@ def admin(q, p):
         if M == 'PUT':
             try: store.put(c, 'booking', set_booking(q.json()))
             except (KeyError, TypeError, ValueError): raise Stop(422, 'Please check the times and dates.')
-        return dict(booking=store.get(c, 'booking'))
+        return dict(booking=store.get(c, 'booking'), today=store.today().isoformat(), busy={r['d']: r['n'] for r in c.execute(f"SELECT substr(slot,1,10) d, COUNT(*) n FROM requests WHERE status IN {booking.HOLD} GROUP BY d")})
+    if p == 'home':
+        n = lambda s, *a: c.execute('SELECT COUNT(*) FROM ' + s, a).fetchone()[0]; t = store.today().isoformat(); D = store.published(c); v = visits.insights(c, '', D); L = content.checks(c, D, q.secure)
+        return dict(requests=n("requests WHERE status='new'"), waiting=n("requests WHERE status='proposed'"), messages=n('messages WHERE done=0'), today=n("requests WHERE status='confirmed' AND slot LIKE ?", t + '%'), coming=n("requests WHERE status='confirmed' AND slot>=?", t), readers=readers(c), visitors=v['total'].get('visitor', 0),
+                    live=store.get(c, 'site')['live'], draft=store.draft(c)[2], left=[x for x in L if not x['done']], steps=len(L), mail=mail.ready(store.get(c, 'mail')), google=bool(store.get(c, 'google')['refresh'] or store.get(c, 'google')['link']), chat=chat.ready(store.get(c, 'chat')), temporary=RENDER and not os.path.ismount(store.DATA))
+    if p == 'insights': return visits.insights(c, q.q.get('at', ''), store.published(c)) | dict(address=store.get(c, 'site')['address'], live=store.get(c, 'site')['live'])
+    if p == 'news': return newsletter(q)
+    if p == 'news/send' and M == 'POST':
+        D = store.published(c); a = next((a for a in D['articles'] if a['id'] == q.json().get('id') and a['show']), None); why = can_send(q)
+        if why: raise Stop(422, why)
+        if not a: raise Stop(404, 'Publish the article first.')
+        n = news.send(c, a, D, q.base(), u['name'])
+        if n is None: raise Stop(409, 'This article was already sent.')
+        return dict(sent=n)
+    if p == 'news.csv': return File(('\ufeffEmail,Language,Status,Since\r\n' + ''.join(f"{re.sub(r'^([=+@-])', chr(39) + chr(92) + '1', r['email'])},{r['lang']},{'subscribed' if r['status'] == 'on' else 'not confirmed'},{dt.datetime.fromtimestamp(r['at'], store.IST):%Y-%m-%d}\r\n" for r in c.execute('SELECT * FROM subscribers ORDER BY id'))).encode(), 'text/csv; charset=utf-8', 'newsletter.csv')
+    m = re.fullmatch(r'news/(\d+)/delete', p)
+    if m and M == 'POST': c.execute('DELETE FROM subscribers WHERE id=?', (m[1],)); return dict(ok=True)
+    if p in LINKED: return LINKED[p](q)
     if p == 'mail':
         m = store.get(c, 'mail')
         if M == 'PUT':
@@ -247,7 +309,7 @@ def admin(q, p):
             for k in ('sender', 'office'):
                 if n[k] and not booking.EMAIL.match(n[k]): raise Stop(422, 'Enter full email addresses, such as name@example.com.')
             n['password'] = str(f['password']) if f.get('password') else ('' if n['host'] != m['host'] or n['user'] != m['user'] else m['password']); store.put(c, 'mail', n); m = n
-        return dict(mail={**m, 'password': ''}, saved=bool(m['password']), ready=mail.ready(m), emails=[dict(r) for r in c.execute('SELECT id,to_addr,subject,body,ref,status,error,at FROM emails ORDER BY id DESC LIMIT 200')])
+        return dict(mail={**m, 'password': ''}, saved=bool(m['password']), ready=mail.ready(m), emails=[dict(r) for r in c.execute("SELECT id,to_addr,subject,body,ref,status,error,at FROM emails WHERE ref NOT LIKE 'post:%' OR status='failed' ORDER BY id DESC LIMIT 200")])
     if p == 'mail/test' and M == 'POST':
         m = store.get(c, 'mail')
         if not mail.ready(m): raise Stop(422, 'Save the mail server and sender address first.')
@@ -298,9 +360,110 @@ def admin(q, p):
     raise Stop(404, 'Not found.')
 
 
+readers = lambda c: c.execute("SELECT COUNT(*) FROM subscribers WHERE status='on'").fetchone()[0]
+
+
+def can_send(q):
+    """Why the newsletter cannot be sent now, or nothing."""
+    if not mail.ready(store.get(q.c, 'mail')): return 'Connect email first, under Setup.'
+    if not store.get(q.c, 'site')['live'] or not q.base(): return 'The website must be live first. See Go live under Setup.'
+    return '' if readers(q.c) else 'Nobody has signed up yet.'
+
+
+def newsletter(q):
+    c = q.c; N = store.get(c, 'news')
+    if q.method == 'PUT': f = q.json(); N = dict(on=bool(f.get('on')), auto=bool(f.get('auto'))); store.put(c, 'news', N)
+    if q.method == 'POST':
+        if not q.base() or not mail.ready(store.get(c, 'mail')): raise Stop(422, 'Connect email and enter the website address first, under Setup.')
+        D = store.published(c); return dict(asked=sum(bool(news.ask(c, r, D, q.base())) for r in c.execute("SELECT * FROM subscribers WHERE status='waiting' AND asked IS NULL LIMIT 100").fetchall()))
+    P = {r['id']: r['at'] for r in c.execute('SELECT * FROM posts')}; D = store.published(c)
+    return dict(news=N, why=can_send(q), people=[dict(id=r['id'], email=r['email'], lang=r['lang'], on=r['status'] == 'on', asked=bool(r['asked']), at=r['at']) for r in c.execute('SELECT * FROM subscribers ORDER BY id DESC LIMIT 2000')], articles=[dict(id=a['id'], title=a['title'][0], date=a['date'], sent=P.get(a['id'])) for a in sorted(D['articles'], key=lambda a: a['date'], reverse=True) if a['show']])
+
+
+line = lambda f, k, n=300: re.sub(r'[\x00-\x1f]', '', str(f.get(k) or '')).strip()[:n]
+
+
+def set_hindi(q):
+    c = q.c; S = store.get(c, 'translate'); test = ''
+    if q.method == 'PUT':
+        f = q.json(); by = f.get('by') if f.get('by') in hindi.SERVICES else 'free'; key = line(f, 'key') or (S['key'] if by == S['by'] else '')
+        if by != 'free' and not key: raise Stop(422, 'Paste the key from your account first.')
+        S = dict(on=bool(f.get('on')), by=by, key='' if by == 'free' else key, region=line(f, 'region', 40)); store.put(c, 'translate', S)
+    if q.method == 'POST':
+        try: test = hindi.translate(S, ['The office is open from Monday to Saturday.'])[0]
+        except hindi.Full: raise Stop(422, 'The free limit for today is used up. Try again tomorrow, or add your own key.')
+        except Exception: raise Stop(422, 'The translation service did not accept this. Check the key and the internet connection.')
+    return dict(translate={**S, 'key': ''}, saved=bool(S['key']), left=content.untranslated(store.draft(c)[0]), test=test)
+
+
+def set_google(q):
+    c = q.c; G = store.get(c, 'google'); origin = q.base()
+    if q.method == 'PUT':
+        f = q.json(); l = line(f, 'link')
+        if l and not re.fullmatch(r'https://[a-zA-Z0-9.-]+/[^\s"<>]*', l): raise Stop(422, 'Paste the whole link, such as https://meet.google.com/abc-defg-hij')
+        i, x = line(f, 'client_id'), line(f, 'secret')
+        if i != G['client_id']: G.update(secret='', refresh='')
+        G.update(link=l, client_id=i, secret=x or G['secret'], all=bool(f.get('all'))); store.put(c, 'google', G)
+    if q.method == 'POST':
+        if q.json().get('act') == 'off': G.update(refresh='', error=''); store.put(c, 'google', G)
+        else:
+            if not origin: raise Stop(422, 'Enter the website address under Go live first.')
+            if not G['client_id'] or not G['secret']: raise Stop(422, 'Save the client ID and secret first.')
+            return dict(url=meet.start(c, origin))
+    return dict(google={**{k: G[k] for k in ('link', 'client_id', 'all', 'error')}}, saved=bool(G['secret']), connected=bool(G['refresh']), callback=origin + '/admin/google' if origin else '')
+
+
+def set_chat(q):
+    c = q.c; W = store.get(c, 'chat'); note = ''
+    if not W['verify']: W['verify'] = secrets.token_urlsafe(16); store.put(c, 'chat', W)
+    if q.method == 'PUT':
+        f = q.json(); P = []
+        for x in (f.get('people') or [])[:5]:
+            n = chat.digits(line(x, 'number', 30))
+            if not n: continue
+            if not 10 <= len(n) <= 15: raise Stop(422, 'Check the WhatsApp numbers. Use 10 digits, or start with the country code.')
+            P.append(dict(name=line(x, 'name', 60) or 'Office', number=n))
+        if len({p['number'] for p in P}) < len(P): raise Stop(422, 'The same number is listed twice.')
+        W.update(on=bool(f.get('on')), phone_id=re.sub(r'\D', '', line(f, 'phone_id', 40)), account=re.sub(r'\D', '', line(f, 'account', 40)), token=line(f, 'token', 600) or W['token'], secret=line(f, 'secret', 100) or W['secret'], people=P)
+        if W['on'] and not (W['phone_id'] and W['token'] and W['secret'] and P): raise Stop(422, 'To switch alerts on, fill in the phone number ID, access token, app secret and at least one office number.')
+        store.put(c, 'chat', W)
+    if q.method == 'POST':
+        a = q.json().get('act')
+        try:
+            if a == 'templates':
+                if not W['account']: raise Stop(422, 'Save the business account ID first.')
+                for t in chat.TEMPLATES:
+                    try: chat.call(W, W['account'] + '/message_templates', t)
+                    except RuntimeError as e:
+                        if 'already' not in str(e).lower(): raise
+                note = 'Sent to Meta. Approval usually takes a few minutes.'
+            else:
+                if not chat.ready(W): raise Stop(422, 'Save the details and switch alerts on first.')
+                for p in W['people']: chat.post(W, p['number'], 'template', dict(name='office_update', language=dict(code='en'), components=[dict(type='body', parameters=[dict(type='text', text=t) for t in ('Test alert', u) ]) for u in ('Website panel',)] + [dict(type='button', sub_type='quick_reply', index='0', parameters=[dict(type='payload', payload='messages')])]))
+                note = 'Test sent. Look at WhatsApp on the office phones.'
+        except RuntimeError as e: raise Stop(422, f'WhatsApp said: {e}')
+        except OSError: raise Stop(422, 'WhatsApp could not be reached. Try again.')
+    return dict(chat={**W, 'token': '', 'secret': ''}, saved=dict(token=bool(W['token']), secret=bool(W['secret'])), ready=chat.ready(W), webhook=q.base() + '/api/whatsapp' if q.base() else '', last=store.get(c, 'chat_last'), note=note, https=q.base().startswith('https://'))
+
+
+def set_search(q):
+    c = q.c; F = store.get(c, 'search'); D = store.published(c)
+    if q.method == 'PUT':
+        f = q.json(); code = lambda k: (re.search(r'content=["\']([^"\']+)', line(f, k)) or [0, line(f, k)])[1]; P = [x.strip() for x in str(f.get('profiles') or '').split('\n') if x.strip()][:10]
+        for k in ('google', 'bing'):
+            if not re.fullmatch(r'[A-Za-z0-9_=.-]{0,120}', code(k)): raise Stop(422, 'Paste the whole tag, or only the code inside it.')
+        if any(not pages.weburl(x) for x in P): raise Stop(422, 'Each profile needs a full address that starts with https://')
+        F = dict(google=code('google'), bing=code('bing'), profiles=P); store.put(c, 'search', F)
+    S = store.get(c, 'site'); i = D['site']
+    return dict(search=F, checks=content.found(c, D), address=S['address'], live=S['live'], title=[i['title'][k] or i['title'][0] or f"{i['name'][k] or i['name'][0]}, {i['tagline'][k] or i['tagline'][0]}" for k in (0, 1)], description=[i['description'][k] or i['description'][0] for k in (0, 1)])
+
+
+LINKED = {'translate': set_hindi, 'google': set_google, 'chat': set_chat, 'search': set_search}
+
+
 def bring(c, raw, name):
     """Takes the website content and pictures out of a backup and makes them the draft. Visitors, sign-ins and settings are left behind."""
-    bad = Stop(422, 'This is not a backup of this website. Choose the zip file from History > Download a backup.'); tmp = os.path.join(store.DATA, f'import-{secrets.token_hex(4)}.db')
+    bad = Stop(422, 'This is not a backup of this website. Choose the zip file from Setup, Backups, Save a backup.'); tmp = os.path.join(store.DATA, f'import-{secrets.token_hex(4)}.db')
     try:
         z = zipfile.ZipFile(io.BytesIO(raw)); pics = [i for i in z.infolist() if re.fullmatch(r'data/uploads/[a-f0-9]{24}\.(jpg|png|webp)', i.filename)]
         if z.getinfo('data/site.db').file_size > 500_000_000 or len(pics) > 2000 or any(i.file_size > UPLOAD for i in pics): raise bad
@@ -346,6 +509,13 @@ def html(q, code, s, cache='no-cache'):
     return code, H, b
 
 
+def heard(said, base):
+    c = store.connect()
+    try: chat.incoming(c, said, base, decide)
+    except Exception: traceback.print_exc()
+    finally: c.close()
+
+
 def answer(q):
     p = q.path
     if p.startswith('/api/'):
@@ -353,8 +523,20 @@ def answer(q):
             p = p[5:]
             if p.startswith('admin/'): d = admin(q, p[6:])
             elif p == 'slots' and q.method == 'GET': d = dict(days=booking.open_slots(q.c))
-            elif q.method == 'POST' and p in ('requests', 'find', 'act', 'messages'):
-                q.same(); d = {'requests': book, 'act': act, 'messages': message, 'find': lambda q: view(owned(q, q.json()), None)}[p](q)
+            elif q.method == 'POST' and p in ('requests', 'find', 'act', 'messages', 'visit', 'newsletter', 'updates'):
+                q.same(); d = {'visit': visit, 'newsletter': signup, 'updates': updates, 'requests': book, 'act': act, 'messages': message, 'find': lambda q: view(owned(q, q.json()), None)}[p](q)
+            elif p == 'unsubscribe' and q.method == 'POST':  # mail programs call this when someone presses Unsubscribe
+                q.c.execute('DELETE FROM subscribers WHERE token=?', (q.q.get('key', ''),)); d = dict(ok=True)
+            elif p == 'whatsapp':
+                W = store.get(q.c, 'chat')
+                if q.method == 'GET':
+                    if not W['verify'] or not hmac.compare_digest(q.q.get('hub.verify_token', '').encode(), W['verify'].encode()): raise Stop(403, 'Not allowed.')
+                    return 200, [('Content-Type', 'text/plain')], q.q.get('hub.challenge', '')[:200].encode()
+                raw = q.body()
+                if not chat.genuine(W, raw, q.env.get('HTTP_X_HUB_SIGNATURE_256')): raise Stop(403, 'Not allowed.')
+                try: said = json.loads(raw)
+                except ValueError: raise Stop(400, 'The request could not be read.')
+                threading.Thread(target=heard, args=(said, q.base()), daemon=True).start(); d = dict(ok=True)  # Meta wants an answer at once
             else: raise Stop(404, 'Not found.')
             if isinstance(d, File): return 200, [('Content-Type', d.kind), ('Cache-Control', 'no-store'), ('Content-Disposition', f'attachment; filename="{d.name}"')], d.data
             code = 200
@@ -362,13 +544,20 @@ def answer(q):
         return code, [('Content-Type', 'application/json; charset=utf-8'), ('Cache-Control', 'no-store')], json.dumps(d, ensure_ascii=False).encode()
     if q.method not in ('GET', 'HEAD'): return 405, [('Allow', 'GET, HEAD')], b''
     if p.startswith('/uploads/'): return static(q, p[9:], store.UPLOADS, 'public, max-age=31536000, immutable') or missing(q)
-    if p.startswith(('/css/', '/js/', '/img/', '/fonts/', '/admin/')):
+    if p.startswith(('/css/', '/js/', '/img/', '/fonts/', '/admin/')) and p not in ('/admin/google', '/admin/app.webmanifest'):
         return static(q, p[1:], pages.PUB, 'public, max-age=31536000, immutable' if q.q.get('v') else 'public, max-age=3600' if p.startswith(('/img/', '/fonts/')) else 'no-cache') or missing(q)
+    if p == '/admin/app.webmanifest':  # lets a phone keep the panel on its home screen like an app
+        B = store.published(q.c)['brand']; i = pages.upload(B['icon'])
+        return 200, [('Content-Type', 'application/manifest+json'), ('Cache-Control', 'no-cache')], json.dumps(dict(name='Office', short_name='Office', start_url='/admin', scope='/admin', display='standalone', background_color=B['colors']['dark'], theme_color=B['colors']['dark'], icons=[dict(src=i or '/img/apple-touch-icon.png', sizes='any' if i else '180x180')])).encode()
+    if p == '/admin/google':
+        why = meet.finish(q.c, q.q); G = store.get(q.c, 'google')
+        if why and store.get(q.c, 'google_state') is not None: store.put(q.c, 'google', {**G, 'error': why})
+        return 303, [('Location', '/admin#meet'), ('Cache-Control', 'no-store')], b''
     if p == '/admin':
         s = open(os.path.join(pages.PUB, 'admin', 'index.html'), encoding='utf8').read()
         B = store.published(q.c)['brand']
         for a in re.findall(r'\{\{(/[^}]+)\}\}', s): s = s.replace('{{' + a + '}}', pages.asset(a))
-        s = s.replace('{{icons}}', pages.icons(B)).replace('{{theme}}', pages.theme_css(B)).replace('{{logo}}', pages.upload(B['logo']) or '')
+        s = s.replace('{{icons}}', pages.icons(B)).replace('{{theme}}', pages.theme_css(B)).replace('{{dark}}', B['colors']['dark']).replace('{{logo}}', pages.upload(B['logo']) or '')
         return html(q, 200, s, 'no-store')
     if p == '/favicon.ico' and (own := pages.upload(store.published(q.c)['brand']['icon'])): return static(q, own[9:], store.UPLOADS, 'public, max-age=3600') or missing(q)
     if p == '/favicon.ico': return static(q, 'img/favicon.ico', pages.PUB, 'public, max-age=86400')
@@ -377,14 +566,18 @@ def answer(q):
     if p == '/robots.txt': return 200, [('Content-Type', 'text/plain')], (f'User-agent: *\nDisallow: /admin\nDisallow: /api/\nSitemap: {base}/sitemap.xml\n' if live else 'User-agent: *\nDisallow: /\n').encode()
     dr = q.q.get('draft') == '1' and q.user() is not None; D = store.draft(c)[0] if dr else store.published(c)
     if p == '/sitemap.xml' and live:
-        P = ['/', '/privacy', '/terms', '/disclaimer'] + ['/articles/' + a['id'] for a in D['articles'] if a['show']]
-        return 200, [('Content-Type', 'application/xml')], ('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>{base}{l}{x}</loc></url>' for x in P for l in ('', '/hi')) + '</urlset>').encode()
+        new = max([a['date'] for a in D['articles'] if a['show']] or ['']); at = dt.datetime.fromtimestamp(c.execute('SELECT MAX(at) FROM versions').fetchone()[0], store.IST).date().isoformat(); arts = any(x['id'] == 'articles' and x['show'] for x in D['layout'])
+        P = [('/', at)] + ([('/articles', new)] + [('/articles/' + a['id'], a['date']) for a in D['articles'] if a['show']] if arts and new else []) + [(x, '') for x in ('/privacy', '/terms', '/disclaimer')]
+        alt = lambda x: ''.join(f'<xhtml:link rel="alternate" hreflang="{l}" href="{base}{r}{x}"/>' for l, r in (('en-IN', ''), ('hi-IN', '/hi'), ('x-default', '')))
+        return 200, [('Content-Type', 'application/xml')], ('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">' + ''.join(f'<url><loc>{base}{l}{x}</loc>{f"<lastmod>{d}</lastmod>" if d else ""}{alt(x)}</url>' for x, d in P for l in ('', '/hi')) + '</urlset>').encode()
     if p == '/hi': return 308, [('Location', '/hi/' + ('?' + q.env['QUERY_STRING'] if q.env.get('QUERY_STRING') else ''))], b''
     L = 'hi' if p.startswith('/hi/') else 'en'; p = p[3:] if L == 'hi' else p
     P = pages.Page(D, L, cfg, draft=dr, every=dr and q.q.get('all') == '1', style=q.q.get('style') if dr else None); s = None
     if p == '/': s = P.homepage()
     elif p in ('/privacy', '/terms', '/disclaimer'): s = P.notice(p[1:])
     elif p == '/meeting': s = P.meeting()
+    elif p == '/updates': s = P.updates()
+    elif p == '/articles': s = P.article_list(int(q.q['page']) if re.fullmatch(r'[1-9]\d?', q.q.get('page', '')) else 1) if 'articles' in P.layout else None
     elif p.startswith('/articles/'): s = P.article(p[10:]) if 'articles' in P.layout else None
     return html(q, 200, s, 'no-store' if dr else 'no-cache') if s else html(q, 404, P.missing())
 
@@ -393,7 +586,7 @@ def missing(q):
     c = q.c; return html(q, 404, pages.Page(store.published(c), 'en', content.config(c)).missing())
 
 
-REASON = {200: 'OK', 304: 'Not Modified', 308: 'Permanent Redirect', 400: 'Bad Request', 401: 'Unauthorized', 403: 'Forbidden', 404: 'Not Found', 405: 'Method Not Allowed', 409: 'Conflict', 413: 'Payload Too Large', 415: 'Unsupported Media Type', 422: 'Unprocessable Content', 429: 'Too Many Requests', 500: 'Internal Server Error'}
+REASON = {200: 'OK', 303: 'See Other', 304: 'Not Modified', 308: 'Permanent Redirect', 400: 'Bad Request', 401: 'Unauthorized', 403: 'Forbidden', 404: 'Not Found', 405: 'Method Not Allowed', 409: 'Conflict', 413: 'Payload Too Large', 415: 'Unsupported Media Type', 422: 'Unprocessable Content', 429: 'Too Many Requests', 500: 'Internal Server Error'}
 
 
 def application(env, start):

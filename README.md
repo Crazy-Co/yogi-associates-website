@@ -10,35 +10,46 @@ The user manual for the office is [docs/Admin-panel-manual.pdf](docs/Admin-panel
 2. Website: http://localhost:8080
 3. Admin panel: http://localhost:8080/admin
 
-On the first visit, the admin panel asks you to create a sign-in. Add the other advocate under **People**.
+On the first visit, the admin panel asks you to create a sign-in. Add the other advocate under **Setup > Team**.
 
 ## Enter the real details
 
-Everything marked "sample" is a placeholder.
+Everything marked "sample" is a placeholder. The **Home** page of the panel shows what is left, and every page explains itself in three steps.
 
-1. **Website content > Advocates > Portraits and careers**: choose an advocate, press **Upload portrait**, then drag the picture to move it and use the sliders to enlarge it or change its size.
-2. Fill in the **Details table** tab. **Add row** adds a detail and **Add advocate** adds a person. Switch between **English** and **हिंदी** at the top.
-3. **Contact and hours**, **Notices and policies** and the other sections work the same way.
-4. **Preview** shows the draft. Visitors see nothing new until you press **Publish**.
-5. In the **Heading and 3D walk** tab, tick the advocates who should appear in the 3D walk. Everyone else stays in the list below it.
+1. **Website > Advocates > Photos and bios**: choose an advocate, press **Add photo**, then drag the picture to move it and use the sliders to enlarge it or change its size.
+2. Fill in the **Details** tab. **Add row** adds a detail and **Add advocate** adds a person. Cells copied from Excel can be pasted into any table.
+3. **Contact**, **Policies** and the other parts work the same way. Drag the dots to change the order of anything.
+4. Write only the English. The Hindi is written automatically and can be read and corrected under **हिंदी**. Hindi that a person wrote is never replaced.
+5. **Preview** shows the draft. Visitors see nothing new until you press **Publish**.
+6. In the **Title and 3D walk** tab, tick the advocates who should appear in the 3D walk. Everyone else stays in the list below it.
 
-## Logo, colors and pictures
+**Website > Logo and colors** holds the logo files, the colors, the heading and corner style, and the building style (Indian court or Classical). Color sets that would make text hard to read are refused.
 
-**Website content > Brand and style** holds the logo files, the colors, the heading and corner style, and the building style (Indian court or Classical). Choose a ready color set or your own three colors. Color sets that would make text hard to read are refused.
+**Undo** reverses the last change. **Setup > Backups** keeps the last 50 published versions.
 
-Practice areas, Principles, Meeting requests, Contact and Articles each have a picture you can replace, move and enlarge.
+## Meetings
 
-**Undo** reverses the last change. **History** keeps the last 50 published versions.
+Clients choose from the times set under **Timings**, where court holidays can be marked on a calendar or loaded as a whole list. A request is never a confirmed meeting until the office presses **Confirm**, or the client accepts another time the office offered. The client can save the reference number on the device, as a picture, or on WhatsApp.
 
-## Meeting requests
+Requests and messages are deleted after 12 months. Change this under **Setup > Go live**.
 
-Visitors choose from the times set under **Opening times**. A request is never a confirmed meeting until the office presses **Confirm this time**, or the visitor accepts a time the office suggested. Without an email account (**Email**), requests still arrive in the panel, but visitors receive no emails.
+## Connections (all optional, under Setup)
 
-Requests and messages are deleted after 12 months. Change this under **Launch**.
+| Connection | What it does | What it needs |
+|---|---|---|
+| Email | Replies to clients, the newsletter | A mail account; for Gmail an app password |
+| Hindi | Writes the Hindi | Nothing for about 5,000 letters a day (MyMemory). A Microsoft or Google key for more |
+| Google Meet | A video link for each video meeting, and an entry in Google Calendar | One pasted link, or a free Google Cloud project that is **published**, not in testing |
+| WhatsApp | Alerts with Confirm, Other time and Decline buttons | A Meta business app, a second number, https and hosting that never sleeps. Meta charges for each alert |
+| Google search | Verification tags, checklist | Google Search Console |
+
+Keys are stored in the database in the `data` folder and are never sent back to the browser.
+
+**Visitors** counts visits without cookies and without storing addresses. **Newsletter** adds a reader only after they confirm by email.
 
 ## Before the website goes live
 
-The **Launch** page lists what is left. These block the launch: replacing every sample detail, an advocate's approval of the notices, and a website address that starts with https://. Practice areas, experience figures and client feedback stay hidden from visitors to the live website until an advocate confirms that Bar Council rules allow them.
+**Setup > Go live** lists what is left. These block it: replacing every sample detail, an advocate's approval of the policies, and a website address that starts with https://. Practice areas, experience numbers and client reviews stay hidden from visitors to the live website until an advocate confirms that Bar Council rules allow them.
 
 ## Put it on the internet (for a developer)
 
@@ -60,17 +71,17 @@ Use a **paid** web service with a **disk**. The free plan erases the database an
    - Environment: `YA_DATA=/var/data`
    - Disk: mount path `/var/data`, 1 GB
 2. Open **Logs**, copy the setup code, open `/admin` on the new address and create the first sign-in.
-3. On the old computer use **History > Download a backup**. On the new website use **History > Bring in content from a backup**, check the draft and publish.
-4. Set opening times, email and the website address again. They are not part of the content.
+3. On the old computer use **Setup > Backups > Save a backup**. On the new website use **Load a backup** in the same place, check the draft and publish.
+4. Set timings, email, connections and the website address again. They are not part of the content.
 
 Anyone with the address can open the website from the first deploy, even in preview.
 
 ## Backup and lost passwords
 
-- **History > Download a backup** saves the database and pictures. To restore, stop the website and put the files back in the `data` folder. The backup holds visitors' personal details, so keep it private.
+- **Setup > Backups > Save a backup** saves the database and pictures. To restore, stop the website and put the files back in the `data` folder. The backup holds visitors' personal details, so keep it private.
 - Lost password: `python server.py reset-password name@example.com`
 
 ## Tests
 
-- `python -W ignore -m unittest tests.test_server` checks the server with a temporary data folder.
-- `tests/restart.sh` starts a separate test copy on port 8090. Then `node --experimental-websocket tests/browser.mjs OUT_FOLDER` uses the website and the panel in Microsoft Edge. `tests/design.mjs` checks branding, picture framing and scrolling, and `tests/fit.mjs OUT 1440x760-en` measures whether each section fits the screen. `tests/screens.mjs` looks for anything cut off, overlapping or too small to tap at 21 screen sizes, using the long sample details from `tests/fill.py`. The first two need a new test data folder each time (`%TEMP%\ya-test-data`).
+- `python -W ignore -m unittest tests.test_server tests.test_links` checks the server with a temporary data folder. `test_links` uses stand-ins for Google, Meta, the translation services and the mail server.
+- `tests/restart.sh` starts a separate test copy on port 8090. Then `node --experimental-websocket tests/browser.mjs OUT_FOLDER` uses the website and the panel in Microsoft Edge. `tests/design.mjs` checks branding, picture framing and scrolling, and `tests/fit.mjs OUT 1440x760-en` measures whether each section fits the screen. `tests/screens.mjs` looks for anything cut off, overlapping, too small to tap or hard to read against its background at 21 screen sizes, using the long sample details from `tests/fill.py`. The first two need a new test data folder each time (`%TEMP%\ya-test-data`).

@@ -1,5 +1,5 @@
 """Emails. Each one is stored first and then sent in the background, so the office can always read what was, or was not, sent."""
-import smtplib, ssl, threading
+import smtplib, ssl, time, threading
 from email.message import EmailMessage
 from . import store, booking
 
@@ -35,15 +35,21 @@ def send(i):
     try:
         r = c.execute('SELECT * FROM emails WHERE id=?', (i,)).fetchone(); m = store.get(c, 'mail')
         try:
-            deliver(m, r['to_addr'], r['subject'], r['body'], r['ics']); c.execute("UPDATE emails SET status='sent',error='' WHERE id=?", (i,))
+            deliver(m, r['to_addr'], r['subject'], r['body'], r['ics'], r['stop'] or ''); c.execute("UPDATE emails SET status='sent',error='' WHERE id=?", (i,))
         except Exception as e:
             c.execute("UPDATE emails SET status='failed',error=? WHERE id=?", (f'{type(e).__name__}: {e}'[:300], i))
     finally:
         c.close()
 
 
-def deliver(m, to, subject, body, ics=''):
+def each(ids):
+    """One after the other, with a short pause, so that the mail account is not blocked for sending too fast."""
+    for i in ids: send(i); time.sleep(1)
+
+
+def deliver(m, to, subject, body, ics='', stop=''):
     e = EmailMessage(); e['From'] = m['sender']; e['To'] = to; e['Subject'] = subject; e.set_content(body)
+    if stop: e['List-Unsubscribe'] = f'<{stop}>'; e['List-Unsubscribe-Post'] = 'List-Unsubscribe=One-Click'
     if ics: e.add_attachment(ics.encode(), maintype='text', subtype='calendar', filename='meeting.ics')
     port = int(m['port']); ctx = ssl.create_default_context()
     with (smtplib.SMTP_SSL(m['host'], port, timeout=20, context=ctx) if port == 465 else smtplib.SMTP(m['host'], port, timeout=20)) as s:
@@ -59,7 +65,7 @@ def visitor(c, kind, r, site, base):
     L = r['lang']; k = 1 if L == 'hi' else 0; subj, body = TEXT[kind][k]; g = store.get(c, 'booking')
     addr = site['contact']['address'][k]; ph = site['contact']['phones'][0] if site['contact']['phones'] else ''
     link = f"\n{('See or cancel this request', 'यह अनुरोध देखें या रद्द करें')[k]}: {base}{'/hi' if k else ''}/meeting?ref={r['ref']}&key={r['token']}\n" if base else ''
-    v = dict(name=r['name'], ref=r['ref'], slot=booking.slot_text(r['slot'], L), mode=MODE[r['mode']][k], place=f"{('Address', 'पता')[k]}: {addr}" if r['mode'] == 'chamber' else '', reply=('\n' + r['reply'] + '\n') if r['reply'] else '', link=link)
+    v = dict(name=r['name'], ref=r['ref'], slot=booking.slot_text(r['slot'], L), mode=MODE[r['mode']][k], place=f"{('Address', 'पता')[k]}: {addr}" if r['mode'] == 'chamber' else f"{('Join here', 'यहाँ जुड़ें')[k]}: {r['meet']}" if r['meet'] else '', reply=('\n' + r['reply'] + '\n') if r['reply'] else '', link=link)
     text = subj.format(**v), body.format(**v).rstrip() + f"\n\n{site['site']['name'][k]}\n{ph}\n\n{site['notices']['disclaimer'][k]}\n"
     ics = booking.ics(r, g['length'], site) if kind == 'confirmed' else ''
     return queue(c, r['email'], *text, ref=r['ref'], ics=ics)

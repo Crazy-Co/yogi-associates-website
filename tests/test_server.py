@@ -81,6 +81,16 @@ class T(unittest.TestCase):
         s.assertEqual(s.o.a('booking', {**b, 'week': {'1': [['10:00', '12:00'], ['11:00', '13:00']]}}, 'PUT')[0], 422); s.assertEqual(s.o.a('booking', {**b, 'week': {'1': [['14:00', '12:00']]}}, 'PUT')[0], 422); s.assertEqual(s.o.a('booking', {**b, 'length': 'x'}, 'PUT')[0], 422); s.assertEqual(s.o.a('booking', {**b, 'closed': [dict(date='nope')]}, 'PUT')[0], 422)
         s.o.a('booking', {**b, 'on': False}, 'PUT'); s.assertEqual(s.v('/api/requests', ask(s.slots[0]))[1]['error'], 'closed'); s.assertEqual(s.o.a('booking', keep, 'PUT')[0], 200)
 
+    def test_many_closed_days(s):
+        g = s.o.a('booking')[1]; b = g['booking']; day, t = s.slots[0].split('T'); s.assertEqual(s.v('/api/requests', ask(s.slots[0]))[0], 200); s.assertEqual(s.o.a('booking')[1]['busy'], {day: 1}); s.assertRegex(g['today'], r'^\d{4}-\d\d-\d\d$')
+        A = [dict(date='2031-03-08', reason='Holi'), dict(date='2031-01-26', reason='Republic Day'), dict(date='2031-03-08', reason='Holi again')]; s.assertEqual(s.o.a('booking', {**b, 'closed': A}, 'PUT')[0], 200); s.assertEqual([x['date'] for x in s.o.a('booking')[1]['booking']['closed']], ['2031-01-26', '2031-03-08'])
+        s.assertEqual(s.o.a('booking', {**b, 'closed': A * 501}, 'PUT')[0], 422); s.assertEqual(s.o.a('booking', b, 'PUT')[0], 200)
+
+    def test_article_pages(s):
+        g = s.o.a('content')[1]; d = g['content']; a = d['articles'][0]; d['articles'] = [{**a, 'id': f'art-{i}', 'title': [f'Title {i:02d}', f'शीर्षक {i:02d}'], 'date': f'2026-01-{i:02d}'} for i in range(1, 28)]
+        s.assertEqual(s.o.a('content', dict(content=d, rev=g['rev']), 'PUT')[0], 200); one, two, three = (s.o(f'/articles?draft=1&page={n}')[1].decode() for n in (1, 2, 3)); T = lambda h: __import__('re').findall(r'serif">Title (\d\d)', h)
+        s.assertEqual([len(T(x)) for x in (one, two, three)], [12, 12, 3]); s.assertEqual(sorted(T(one) + T(two) + T(three)), [f'{i:02d}' for i in range(1, 28)]); s.assertIn('rel="next"', one); s.assertNotIn('rel="next"', three); s.assertEqual(s.o('/articles?draft=1&page=4')[0], 404); s.o.a('discard', {})
+
     def test_content(s):
         g = s.o.a('content')[1]; d = g['content']; old = d['site']['name'][0]
         c, up = s.o.a('upload', JPG); s.assertEqual(c, 200); s.assertEqual(s.o.a('upload', b'<svg onload=x>')[0], 422); s.assertEqual(s.v(up['src'])[1], JPG); s.assertEqual(s.v('/uploads/../site.db')[0], 404); s.assertEqual(s.o.a('upload', b'\xff\xd8\xff' + b'0' * 8_000_001)[0], 413)

@@ -4,6 +4,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))));
 from wsgiref.simple_server import make_server
 from server import Server, Quiet
 from app.web import application
+from app import hindi; hindi.free = lambda L, S: ['हिंदी ' + x for x in L]  # tests never use the real translation service
 def app(env, start):
     if env['PATH_INFO'] == '/__wait': time.sleep(8); start('200 OK', []); return [b'']
     if env['PATH_INFO'] == '/__look':

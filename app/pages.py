@@ -14,11 +14,13 @@ def asset(p):
 
 
 UI = {k: v for k, v in dict(
-    home=('Home', 'मुखपृष्ठ'), about=('About', 'परिचय'), practice=('Legal practice', 'विधि कार्यक्षेत्र'), experience=('Experience', 'अनुभव'), resources=('Legal resources', 'विधिक संसाधन'), articles=('Articles', 'लेख'), contact=('Contact', 'संपर्क'), approach=('Our approach', 'दृष्टिकोण'),
+    home=('Home', 'मुखपृष्ठ'), about=('Advocates', 'अधिवक्ता'), practice=('Practice areas', 'कार्यक्षेत्र'), experience=('Experience', 'अनुभव'), resources=('Useful links', 'उपयोगी लिंक'), articles=('Articles', 'लेख'), contact=('Contact', 'संपर्क'), approach=('How we work', 'कार्यशैली'),
     request=('Request a meeting', 'मुलाकात का अनुरोध'), call=('Call', 'फ़ोन करें'), other=('हिंदी', 'English'), menu=('Open menu', 'मेन्यू खोलें'), close=('Close menu', 'मेन्यू बंद करें'), main=('Main', 'मुख्य'), skip=('Skip to the content', 'सीधे सामग्री पर जाएँ'), skipwalk=('Skip the walk', 'सीधे आगे बढ़ें'),
     meet=('Meet the advocates', 'अधिवक्ताओं का परिचय'), choose=('Choose an advocate', 'अधिवक्ता चुनें'), portrait=('Portrait of {}', '{} का चित्र'), soon=('Portrait to follow', 'चित्र शीघ्र'), more=('Read more', 'और पढ़ें'), less=('Show less', 'कम दिखाएँ'), moreart=('More articles', 'और लेख'), go=('Continue', 'आगे बढ़ें'), back=('Change the time', 'समय बदलें'), step=('Step {} of 2', 'चरण {} / 2'), career=('Career', 'कार्य-यात्रा'),
     sample=('Preview. The details on this website are samples until the office enters the real ones.', 'पूर्वावलोकन। कार्यालय द्वारा वास्तविक विवरण भरे जाने तक इस वेबसाइट के विवरण नमूना हैं।'), draft=('Draft preview. Visitors do not see these changes yet.', 'मसौदा पूर्वावलोकन। आगंतुकों को ये बदलाव अभी नहीं दिखते।'),
-    related=('Related legal resources', 'संबंधित विधिक संसाधन'), minread=('{} min read', '{} मिनट'), all=('All articles', 'सभी लेख'), category=('Category', 'श्रेणी'), date=('Published', 'प्रकाशित'), time=('Reading time', 'पढ़ने का समय'), reviewer=('Reviewed by', 'समीक्षा'), newtab=('opens the official website', 'आधिकारिक वेबसाइट खुलेगी'),
+    newst=('New articles by email', 'नए लेख ईमेल पर'), newsp=('Hear from us when a new article is posted. You can stop at any time.', 'नया लेख आने पर सूचना पाएँ। आप इसे कभी भी बंद कर सकते हैं।'), newsb=('Sign up', 'सूचना पाएँ'), newsok=('Your address is used only for this. See the', 'आपका पता केवल इसी काम आता है। देखें'),
+    updt=('Emails from our office', 'हमारे कार्यालय के ईमेल'), updq=('Would you like an email when we post a new article?', 'क्या आप नया लेख आने पर ईमेल पाना चाहेंगे?'), updyes=('Yes, confirm', 'हाँ, पुष्टि करें'), updon=('You are signed up. You will hear from us when there is a new article.', 'आप जुड़ गए हैं। नया लेख आने पर आपको सूचना मिलेगी।'), updstop=('Stop these emails', 'ये ईमेल बंद करें'), updgone=('This address is not on our list. You will get no emails.', 'यह पता हमारी सूची में नहीं है। आपको कोई ईमेल नहीं आएगा।'), artp=('Plain explanations of common legal questions.', 'आम कानूनी सवालों की सरल जानकारी।'),
+    related=('Useful links', 'उपयोगी लिंक'), minread=('{} min read', '{} मिनट'), all=('All articles', 'सभी लेख'), category=('Category', 'श्रेणी'), date=('Published', 'प्रकाशित'), time=('Reading time', 'पढ़ने का समय'), reviewer=('Reviewed by', 'समीक्षा'), newtab=('opens the official website', 'आधिकारिक वेबसाइट खुलेगी'),
     general=('General information only, not advice on your matter. Time limits depend on the facts of each case.', 'केवल सामान्य जानकारी, आपके मामले पर सलाह नहीं। समय-सीमा हर मामले के तथ्यों पर निर्भर करती है।'),
     step1=('You choose a preferred time and send the request.', 'आप पसंदीदा समय चुनकर अनुरोध भेजते हैं।'), step2=('The office checks the diary and replies.', 'कार्यालय समय देखकर उत्तर देता है।'), step3=('The meeting is fixed only when the office confirms it.', 'कार्यालय की पुष्टि के बाद ही मुलाकात तय होती है।'), prefer=('Prefer to call?', 'फ़ोन करना चाहेंगे?'), have=('Already sent a request? Check it here', 'अनुरोध भेज चुके हैं? यहाँ देखें'),
     how=('How would you like to meet?', 'आप कैसे मिलना चाहेंगे?'), chamber=('At the chamber', 'चैंबर में'), video=('Video call', 'वीडियो कॉल'), phone=('Telephone', 'टेलीफ़ोन'), when=('Choose a day and time', 'दिन और समय चुनें'), prevm=('Previous month', 'पिछला महीना'), nextm=('Next month', 'अगला महीना'), ist=('Indian Standard Time', 'भारतीय मानक समय'),
@@ -27,7 +29,7 @@ UI = {k: v for k, v in dict(
     address=('Address', 'पता'), telephone=('Telephone', 'फ़ोन'), emaill=('Email', 'ईमेल'), hours=('Office hours', 'कार्यालय समय'), directions=('Get directions', 'रास्ता देखें'), map=('Show the map', 'मानचित्र देखें'), mapnote=('Loads a map from Google', 'Google से मानचित्र खुलेगा'), short=('Send a short message', 'संक्षिप्त संदेश भेजें'), reach=('Phone or email', 'फ़ोन या ईमेल'), message=('Message', 'संदेश'), noconf=('Please leave out confidential or sensitive details.', 'कृपया गोपनीय या संवेदनशील जानकारी न लिखें।'), sendm=('Send message', 'संदेश भेजें'),
     pages=('Pages', 'पृष्ठ'), official=('Official sites', 'आधिकारिक वेबसाइटें'), notices=('Notices', 'सूचनाएँ'), privacyt=('Privacy policy', 'गोपनीयता नीति'), terms=('Terms and conditions', 'नियम एवं शर्तें'), disclaimer=('Disclaimer', 'अस्वीकरण'), prev=('Previous', 'पिछला'), next=('Next', 'अगला'), total=('Total', 'कुल'),
     notfound=('This page does not exist', 'यह पृष्ठ उपलब्ध नहीं है'), notfoundt=('The address may have changed. The home page links to everything on the website.', 'पता बदल गया होगा। मुखपृष्ठ से पूरी वेबसाइट के लिंक मिलेंगे।'), gohome=('Go to the home page', 'मुखपृष्ठ पर जाएँ'),
-    mtitle=('Your meeting request', 'आपका मुलाकात अनुरोध'), mintro=('Enter the reference number and the mobile number you used.', 'संदर्भ संख्या और वही मोबाइल नंबर लिखें जो आपने दिया था।'), ref=('Reference number', 'संदर्भ संख्या'), find=('Find my request', 'मेरा अनुरोध खोजें'), prevp=('Previous page', 'पिछला पृष्ठ'), nextp=('Next page', 'अगला पृष्ठ'), chapters=('Chapters', 'अध्याय'), privacyl=('Notices', 'सूचनाएँ')).items()}
+    mtitle=('Your meeting request', 'आपका मुलाकात अनुरोध'), mintro=('Enter the reference number and the mobile number you used.', 'संदर्भ संख्या और वही मोबाइल नंबर लिखें जो आपने दिया था।'), ref=('Reference number', 'संदर्भ संख्या'), find=('Find my request', 'मेरा अनुरोध खोजें'), prevp=('Go back', 'पीछे जाएँ'), nextp=('Go forward', 'आगे बढ़ें'), nextw=('Next', 'आगे'), hintm=('Swipe up to walk in', 'अंदर चलने के लिए ऊपर स्वाइप करें'), hintd=('Scroll to walk in', 'अंदर चलने के लिए स्क्रॉल करें'), hintb=('or press Next', 'या “आगे” दबाएँ'), saved=('Saved on this device', 'इस डिवाइस पर सहेजे गए'), chapters=('Chapters', 'अध्याय'), privacyl=('Notices', 'सूचनाएँ')).items()}
 
 ICON = dict(menu='M4 7h16M4 12h16M4 17h16', close='M6 6l12 12M18 6L6 18', phone='M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A15 15 0 0 1 4 5a1 1 0 0 1 1-1z', pin='M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z', out='M8 7h9v9M17 7L7 17', right='M5 12h14M13 6l6 6-6 6', left='M19 12H5M11 6l-6 6 6 6',
             court='M4 20h16M6 17V10M10 17V10M14 17V10M18 17V10M3 10h18L12 4z', scroll='M7 4h11v13a3 3 0 0 1-3 3H6a3 3 0 0 0 3-3V4M10 9h5M10 13h5', book='M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z', shield='M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z', home='M4 11l8-7 8 7M6 10v10h12V10M10 20v-6h4v6', brief='M4 8h16v11H4zM9 8V5h6v3M4 13h16', key='M8 15a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 11h9M18 11v3', card='M3 6h18v12H3zM3 10h18M6 15h4', people='M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 19c0-3 2.5-5 6-5s6 2 6 5M16 5.5a3 3 0 0 1 0 5M17 14c2.5.5 4 2.3 4 5', pen='M4 20l4-1L19 8l-3-3L5 16zM13 21h7', video='M3 7h12v10H3zM15 11l6-3v8l-6-3')
@@ -98,6 +100,15 @@ def md(s):
 def icons(B): return f'<link rel="icon" href="{B["icon"]}"><link rel="apple-touch-icon" href="{B["icon"]}">' if upload(B['icon']) else '<link rel="icon" href="/img/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/img/apple-touch-icon.png">'
 
 
+# added to the privacy policy for the features that are switched on, so that it always matches what the website does
+PRIVACY = {
+    'visits': ('## Counting visits\nWe count how many people visit, how they found the website and which pages they open. No cookies are used for this, and only daily totals are kept. The scrambled mark that tells two visitors apart is deleted the next day.', '## आगंतुकों की गिनती\nहम गिनते हैं कि कितने लोग आए, वेबसाइट कैसे मिली और कौन से पृष्ठ खोले गए। इसके लिए कुकी का उपयोग नहीं होता और केवल दैनिक योग रखे जाते हैं। दो आगंतुकों में अंतर करने वाला कूट-चिह्न अगले दिन हटा दिया जाता है।'),
+    'news': ('## Emails about new articles\nIf you sign up, we keep your email address and language only to tell you about new articles. We write to you only after you confirm. Every email has a link to stop, which deletes your address.', '## नए लेखों के ईमेल\nयदि आप सूचना पाना चुनते हैं, तो हम आपका ईमेल पता और भाषा केवल नए लेखों की जानकारी देने के लिए रखते हैं। आपकी पुष्टि के बाद ही ईमेल भेजे जाते हैं। हर ईमेल में बंद करने का लिंक होता है, जिससे आपका पता हटा दिया जाता है।'),
+    'google': ('## Google Calendar and Meet\nConfirmed meetings are added to the office calendar at Google with your name, the time and the reference number, and your phone number for telephone meetings. Video meetings use Google Meet.', '## Google कैलेंडर और Meet\nतय मुलाकातें आपके नाम, समय और संदर्भ संख्या के साथ कार्यालय के Google कैलेंडर में जोड़ी जाती हैं। टेलीफ़ोन मुलाकात के लिए आपका फ़ोन नंबर भी जोड़ा जाता है। वीडियो मुलाकात Google Meet पर होती है।'),
+    'chat': ('## WhatsApp alerts\nThe office is told about new requests and messages on WhatsApp. These alerts carry your name, contact number, preferred time and subject. Your description of the matter is not included.', '## WhatsApp सूचनाएँ\nनए अनुरोधों और संदेशों की सूचना कार्यालय को WhatsApp पर मिलती है। इसमें आपका नाम, संपर्क नंबर, पसंदीदा समय और विषय होता है। मामले का विवरण इसमें नहीं भेजा जाता।'),
+}
+
+
 class Page:
     def __init__(s, D, L, cfg, draft=False, every=False, style=None):
         s.D, s.L, s.cfg, s.draft = D, L, cfg, draft
@@ -127,20 +138,23 @@ class Page:
     def has(s, i): return i in s.layout
     def path(s, p): return s.root + p + s.qs
 
-    def shell(s, title, body, path='/', kind='page', desc=None, extra='', noindex=False):
+    def shell(s, title, body, path='/', kind='page', desc=None, extra='', noindex=False, ld=None, image=None):
         D, u = s.D, s.u; site = s.cfg['site']; base = site['address'].rstrip('/')
         nav = [(s.home + '#top', 'home')] + [(s.home + '#' + a, b) for a, b in [('about', 'about'), ('practice', 'practice'), ('approach', 'approach'), ('resources', 'resources'), ('articles', 'articles'), ('contact', 'contact')] if s.has(a)]
         links = ''.join(f'<a href="{h}">{u(k)}</a>' for h, k in nav)
-        other = ('' if s.k else '/hi') + (path if path != '/' or not s.k else '/')
+        other = ('' if s.k else '/hi') + (path if path != '/' or not s.k else '/'); desc = escape(desc or s.raw(D['site']['description'])); find = s.cfg['search']
         tel = D['contact']['phones'][0] if D['contact']['phones'] else ''
-        head = f'<title>{title}</title><meta name="description" content="{escape(desc or s.raw(D["site"]["description"]))}">'
+        head = f'<title>{title}</title><meta name="description" content="{desc}">'
         if not site['live'] or noindex or s.draft: head += '<meta name="robots" content="noindex">'
         if base and site['live']:
             en, hi = base + path, base + '/hi' + path
-            head += f'<link rel="canonical" href="{hi if s.k else en}"><link rel="alternate" hreflang="en-IN" href="{en}"><link rel="alternate" hreflang="hi-IN" href="{hi}"><meta property="og:url" content="{hi if s.k else en}"><meta property="og:image" content="{base}{upload(s.B["share"]) or "/img/share.png"}">'
-        head += f'<meta property="og:title" content="{title}"><meta property="og:type" content="{"article" if kind == "article" else "website"}">'
+            head += f'<link rel="canonical" href="{hi if s.k else en}"><link rel="alternate" hreflang="en-IN" href="{en}"><link rel="alternate" hreflang="hi-IN" href="{hi}"><link rel="alternate" hreflang="x-default" href="{en}"><meta property="og:url" content="{hi if s.k else en}"><meta property="og:image" content="{base}{image or upload(s.B["share"]) or "/img/share.png"}"><meta name="twitter:card" content="summary_large_image">'
+        head += f'<meta property="og:title" content="{title}"><meta property="og:type" content="{"article" if kind == "article" else "website"}"><meta property="og:description" content="{desc}"><meta property="og:site_name" content="{s.t(D["site"]["name"])}"><meta property="og:locale" content="{"hi_IN" if s.k else "en_IN"}">'
+        head += ''.join(f'<meta name="{n}" content="{escape(find[k])}">' for n, k in (('google-site-verification', 'google'), ('msvalidate.01', 'bing')) if find[k])
+        if ld and base and site['live'] and not s.draft and not noindex: extra += f'<script type="application/ld+json">{json.dumps({"@context": "https://schema.org", "@graph": ld}, ensure_ascii=False).replace("<", chr(92) + "u003c")}</script>'
         strip = '' if site['live'] and not s.draft else f'<p class="strip">{u("draft" if s.draft else "sample")}</p>'
         ask = f'<a class="btn gold small" href="{s.home}#consult">{u("request")}</a>' if s.has('consult') else ''
+        quick = f'<div class="quick" hidden>' + (f'<a class="btn line" href="tel:{escape(re.sub(r"[^0-9+]", "", tel))}">{ico("phone", 20)}{u("call")}</a>' if tel else '') + ask.replace(' small', '') + '</div>' if ask and kind in ('home', 'article', 'page') and path != '/meeting' else ''
         return f'''<!doctype html>
 <html lang="{'hi' if s.k else 'en'}"{' class="over"' if kind == 'home' else ''}>
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">{head}
@@ -151,14 +165,18 @@ class Page:
 <nav class="links" aria-label="{u('main')}">{links}</nav>
 <div class="tools"><a class="lang" lang="{'en' if s.k else 'hi'}" href="{other}{s.qs}">{u('other')}</a>{ask}<button class="burger" aria-expanded="false" aria-controls="menu" aria-label="{u('menu')}">{ico('menu', 28)}</button></div></header>
 <div class="menu" id="menu" hidden><nav aria-label="{u('main')}">{links}</nav><div class="menufoot">{ask.replace(' small', '')}<div>{f'<a class="btn line" href="tel:{escape(re.sub(r"[^0-9+]", "", tel))}">{ico("phone", 20)}{u("call")}</a>' if tel else ''}<a class="btn line lang" lang="{'en' if s.k else 'hi'}" href="{other}{s.qs}">{u('other')}</a></div></div></div>
-{strip}{body}{s.footer()}
+{strip}{body}{s.footer(kind)}{quick}
 <script src="{asset('/js/site.js')}" defer></script></body></html>'''
 
-    def footer(s):
+    def join(s):
+        u = s.u
+        return f'''<form class="news" novalidate><div><h2>{u('newst')}</h2><p>{u('newsp')}</p></div><div class="nfield"><label class="vh" for="news-email">{u('email')}</label><input id="news-email" name="email" type="email" autocomplete="email" maxlength="120" placeholder="{u('email')}" aria-describedby="news-err"><label class="trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label><button class="btn gold">{u('newsb')}</button><span class="err" id="news-err" role="alert" hidden></span><p class="done" role="status" hidden></p><small>{u('newsok')} <a href="{s.path('/privacy')}">{u('privacy')}</a>.</small></div></form>''' if s.cfg['news']['on'] else ''
+
+    def footer(s, kind=''):
         D, u = s.D, s.u
         col = lambda T, L: f'<div><h2>{T}</h2>' + ''.join(f'<a href="{h}">{x}</a>' for x, h in L) + '</div>'
         pages = [(u(k), s.home + '#' + k) for k in ('about', 'practice', 'approach', 'resources', 'articles', 'contact') if s.has(k)]
-        return f'''<footer><div class="wrap"><div class="fgrid"><div class="fbrand">{s.logo(58)}<p class="serif">{s.t(D['site']['name'])}</p><p>{s.t(D['site']['tagline'])}</p></div>{col(u('pages'), pages)}{col(u('official'), [(s.t(l['name']), escape(weburl(l['url']))) for l in D['links'][:4] if weburl(l['url'])])}{col(u('notices'), [(u('privacyt'), s.path('/privacy')), (u('terms'), s.path('/terms')), (u('disclaimer'), s.path('/disclaimer'))])}</div>
+        return f'''<footer><div class="wrap">{'' if kind == 'updates' else s.join()}<div class="fgrid"><div class="fbrand">{s.logo(58)}<p class="serif">{s.t(D['site']['name'])}</p><p>{s.t(D['site']['tagline'])}</p></div>{col(u('pages'), pages)}{col(u('official'), [(s.t(l['name']), escape(weburl(l['url']))) for l in D['links'][:4] if weburl(l['url'])])}{col(u('notices'), [(u('privacyt'), s.path('/privacy')), (u('terms'), s.path('/terms')), (u('disclaimer'), s.path('/disclaimer'))])}</div>
 <p>{s.t(D['notices']['disclaimer'])}</p><p>© {store.today().year} {s.t(D['site']['name'])}. {s.t(D['notices']['conduct'])}</p></div></footer>'''
 
     # ---------- sections ----------
@@ -222,8 +240,9 @@ class Page:
         link = lambda a: s.path('/articles/' + a['id'])
         lead = f'<a class="lead-card reveal" href="{link(A[0])}"><i class="shot">{s.apic(A[0])}</i><span><small>{s.meta(A[0])}</small><b class="serif">{t(A[0]["title"])}</b></span></a>'
         rest = ''.join(f'<a{" class=later" if i > 4 else ""} href="{link(a)}"><small>{s.meta(a)}</small><b class="serif">{t(a["title"])}</b></a>' for i, a in enumerate(A[1:])) + (f'<button type="button" class="btn ink small" id="morearticles">{s.u("moreart")}</button>' if len(A) > 6 else '')
+        every = f'<a class="more" href="{s.path("/articles")}">{s.u("all")} {ico("right", 18)}</a>'
         note = t(s.D['headings']['articles']['text'])
-        return f'<section class="tint fit" id="articles" aria-labelledby="h-articles"><div class="wrap"><div class="sechead"><h2 id="h-articles">{t(s.D["headings"]["articles"]["title"])}</h2></div><div class="split75">{lead}<div class="artlist">{rest}</div></div><p class="mute">{note}</p></div></section>'
+        return f'<section class="tint fit" id="articles" aria-labelledby="h-articles"><div class="wrap"><div class="sechead"><h2 id="h-articles">{t(s.D["headings"]["articles"]["title"])}</h2></div><div class="split75">{lead}<div class="artlist">{rest}</div></div><p class="mute artnote"><span>{note}</span>{every}</p></div></section>'
 
     def testimonials(s):
         t = s.t; Q = [q for q in s.D['testimonials'] if q.get('consent') or s.draft]
@@ -275,30 +294,57 @@ class Page:
 <div class="scene on" data-scene="hero"><h1>{t(D['site']['headline'])}</h1><i class="rule"></i>{f'<p class="who">{names}</p>' if names else ''}<p>{t(D['site']['place'])}</p><p class="intro">{t(D['site']['intro'])}</p><div class="btns">{ask}<a class="btn line" href="#about">{u('meet')}</a></div></div>
 {f'<div class="scene" data-scene="consult"><h2>{t(D["headings"]["consult"]["title"])}</h2><p>{u("step3")}</p><ul class="modes">{modes}</ul><div class="btns">{ask}</div></div>' if s.has('consult') else ''}
 <div class="scene" data-scene="office"><h2>{t(D['site']['name'])}</h2><p>{t(C['address'])}<br>{tel}<br>{t(C['hours'])}</p></div>
-<button class="turn" id="prev" aria-label="{u('prevp')}" hidden>{ico('left', 22)}</button><button class="turn" id="next" aria-label="{u('nextp')}" hidden>{ico('right', 22)}</button>
-<a class="skipwalk" href="#main">{u('skipwalk')} {ico('right', 18)}</a><nav class="chapters" aria-label="{u('chapters')}"></nav></div></div>'''
+<div class="hint" aria-hidden="true"><i class="finger"></i><i class="wheel"></i><b class="ht">{u('hintm')}</b><b class="hw">{u('hintd')}</b><span>{u('hintb')}</span></div>
+<div class="steer"><a class="skipwalk" href="#main">{u('skipwalk')}</a><button class="turn" id="prev" aria-label="{u('prevp')}">{ico('left', 22)}</button><button class="turn" id="next" aria-label="{u('nextp')}"><span>{u('nextw')}</span>{ico('right', 22)}</button></div><nav class="chapters" aria-label="{u('chapters')}"></nav></div></div>'''
         data = json.dumps(scene, ensure_ascii=False).replace('<', '\\u003c')
-        people = [{'@type': 'Attorney', 'name': a['name'][0], 'address': C['address'][0], 'telephone': C['phones'][:1]} for a in D['advocates']]
-        ld = json.dumps({'@context': 'https://schema.org', '@graph': people}, ensure_ascii=False).replace('<', '\\u003c') if s.cfg['site']['live'] else ''
         extra = f'<link rel="preload" as="image" href="{s.img("hero")}" media="(min-width:701px)"><link rel="preload" as="image" href="{s.img("m1")}" media="(max-width:700px)">'
-        body = f'{hero}<main id="main">{secs}</main><script type="application/json" id="scene-data">{data}</script>{f"""<script type="application/ld+json">{ld}</script>""" if ld else ""}<script src="{asset("/js/hero.js")}" defer></script>'
-        return s.shell(f'{t(D["site"]["name"])}, {t(D["site"]["tagline"])}', body, '/', 'home', extra=extra)
+        body = f'{hero}<main id="main">{secs}</main><script type="application/json" id="scene-data">{data}</script><script src="{asset("/js/hero.js")}" defer></script>'
+        return s.shell(t(D['site'].get('title')) or f'{t(D["site"]["name"])}, {t(D["site"]["tagline"])}', body, '/', 'home', extra=extra, ld=[s.office(), {'@type': 'WebSite', '@id': s.web('/') + '#site', 'url': s.web('/'), 'name': s.raw(D['site']['name']), 'inLanguage': ['en-IN', 'hi-IN'], 'publisher': {'@id': s.web('/', True) + '#office'}}])
+
+    # ---------- facts for search engines (schema.org). Only what the page itself says ----------
+    def web(s, p='/', main=False): return s.cfg['site']['address'].rstrip('/') + ('' if main else s.root) + p
+
+    def office(s):
+        D, C, raw, top = s.D, s.D['contact'], s.raw, s.web('/', True); base = s.cfg['site']['address'].rstrip('/')
+        o = {'@type': 'LegalService', '@id': top + '#office', 'name': raw(D['site']['name']), 'url': top, 'description': raw(D['site']['description']), 'image': base + (upload(s.B['share']) or '/img/share.png'), 'logo': base + (upload(s.B['logoLight'] or s.B['logo']) or '/img/apple-touch-icon.png'), 'address': raw(C['address']), 'telephone': C['phones'], 'email': C['email'], 'sameAs': s.cfg['search']['profiles'], 'knowsLanguage': ['en', 'hi'],
+             'employee': [{k: v for k, v in {'@type': 'Person', '@id': f'{top}#{a["id"]}', 'name': raw(a['name']), 'jobTitle': raw(a['designation']), 'image': base + a['portrait']['src'] if a.get('portrait') and upload(a['portrait'].get('src')) else '', 'worksFor': {'@id': top + '#office'}}.items() if v} for a in D['advocates']]}
+        if s.has('practice'): o['knowsAbout'] = [raw(p['name']) for p in D['practice']]
+        return {k: v for k, v in o.items() if v}
+
+    def trail(s, *P): return {'@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'name': n, 'item': s.web(p)} for i, (n, p) in enumerate([(s.raw(s.D['site']['name']), '/'), *P])]}
+
+    def article_list(s, n=1):
+        t, u = s.t, s.u; A = s.list_articles(); last = max(1, -(-len(A) // 12))
+        if not 1 <= n <= last: return None
+        A = A[12 * n - 12:12 * n]; at = lambda i: s.root + '/articles' + ('?' + '&amp;'.join(x for x in ('draft=1' if s.draft else '', f'page={i}' if i > 1 else '') if x)).rstrip('?')
+        turn = f'<nav class="pager" aria-label="{u("articles")}">' + (f'<a class="btn ink" rel="prev" href="{at(n - 1)}">{ico("left", 18)}{u("prev")}</a>' if n > 1 else '') + f'<span>{n} / {last}</span>' + (f'<a class="btn ink" rel="next" href="{at(n + 1)}">{u("next")}{ico("right", 18)}</a>' if n < last else '') + '</nav>' if last > 1 else ''; link = lambda a: s.path('/articles/' + a['id'])
+        body = f'''<main id="main" class="ivory"><div class="wrap read"><a class="back" href="{s.home}">{ico('left', 20)} {u('home')}</a><h1>{u('articles')}</h1><p class="lead">{t(s.D['headings']['articles']['text']) or u('artp')}</p><div class="artlist all">{''.join(f'<a href="{link(a)}"><small>{s.meta(a)}</small><b class="serif">{t(a["title"])}</b><span>{escape(s.start(a))}</span></a>' for a in A)}</div>{turn}</div></main>'''
+        return s.shell(f'{u("articles")}{f" ({n})" if n > 1 else ""} | {t(s.D["site"]["name"])}', body, '/articles' + (f'?page={n}' if n > 1 else ''), desc=s.raw(s.D['headings']['articles']['text']) or UI['artp'][s.k], ld=[s.trail((UI['articles'][s.k], '/articles'))])
+
+    def start(s, a):  # the first words of an article, without the editor's marks
+        x = re.sub(r'\s+', ' ', re.sub(r'\[([^\]]+)\]\([^)]+\)', r'\1', re.sub(r'^(## .*|- )|\*\*', '', s.raw(a['body']), flags=re.M))).strip(); return x if len(x) < 158 else x[:156].rsplit(' ', 1)[0] + '…'
+
+    def updates(s):
+        u = s.u
+        return s.shell(f'{u("updt")} | {s.t(s.D["site"]["name"])}', f'''<main id="main" class="ivory"><div class="wrap read" id="updates"><h1>{u('updt')}</h1><p class="lead" role="status" data-waiting="{u('updq')}" data-on="{u('updon')}" data-gone="{u('updgone')}">{u('updgone')}</p><div class="btns"><button class="btn navy" data-act="confirm" hidden>{u('updyes')}</button><button class="btn ink" data-act="stop" hidden>{u('updstop')}</button><a class="btn ink" href="{s.home}">{u('gohome')}</a></div></div></main>''', '/updates', 'updates', noindex=True)
 
     def article(s, aid):
         a = next((x for x in s.D['articles'] if x['id'] == aid and (x.get('show') or s.draft)), None)
         if not a: return None
         t, u = s.t, s.u; rows = [(u('category'), t(a['category'])), (u('date'), booking.day_text(a['date'], s.L)), (u('time'), u('minread', s.minutes(a)))] + ([(u('reviewer'), t(a['reviewer']))] if s.raw(a.get('reviewer') or '') else [])
-        body = f'''<main id="main" class="ivory"><article class="wrap read"><a class="back" href="{s.home}#articles">{ico('left', 20)} {u('all')}</a><h1>{t(a['title'])}</h1><div class="wide-pic">{s.apic(a)}</div><div class="readgrid"><dl>{''.join(f'<div><dt>{x}</dt><dd>{y}</dd></div>' for x, y in rows)}</dl><div><div class="prose">{md(s.raw(a['body']))}</div><p class="general">{u('general')}</p></div></div></article></main>'''
-        return s.shell(f'{t(a["title"])} | {t(s.D["site"]["name"])}', body, '/articles/' + aid, 'article', desc=re.sub(r'[#*\-]+\s?|\s+', ' ', s.raw(a['body']))[:155].strip())
+        body = f'''<main id="main" class="ivory"><article class="wrap read"><a class="back" href="{s.path('/articles')}">{ico('left', 20)} {u('all')}</a><h1>{t(a['title'])}</h1><div class="wide-pic">{s.apic(a)}</div><div class="readgrid"><dl>{''.join(f'<div><dt>{x}</dt><dd>{y}</dd></div>' for x, y in rows)}</dl><div><div class="prose">{md(s.raw(a['body']))}</div><p class="general">{u('general')}</p></div></div></article></main>'''
+        return s.shell(f'{t(a["title"])} | {t(s.D["site"]["name"])}', body, '/articles/' + aid, 'article', desc=s.start(a), image=upload((a.get('image') or {}).get('src') if isinstance(a.get('image'), dict) else a.get('image')), ld=[s.trail((UI['articles'][s.k], '/articles'), (s.raw(a['title']), '/articles/' + aid)),
+            {k: v for k, v in {'@type': 'Article', 'headline': s.raw(a['title'])[:110], 'description': s.start(a), 'datePublished': a['date'], 'inLanguage': 'hi-IN' if s.k else 'en-IN', 'mainEntityOfPage': s.web('/articles/' + aid), 'articleSection': s.raw(a['category']), 'reviewedBy': {'@type': 'Person', 'name': s.raw(a['reviewer'])} if s.raw(a.get('reviewer') or '') else '', 'author': {'@type': 'LegalService', '@id': s.web('/', True) + '#office', 'name': s.raw(s.D['site']['name']), 'url': s.web('/', True)}, 'publisher': {'@id': s.web('/', True) + '#office'}, 'image': s.cfg['site']['address'].rstrip('/') + (upload((a.get('image') or {}).get('src') if isinstance(a.get('image'), dict) else a.get('image')) or f'/img/hero-{s.style}.jpg')}.items() if v}])
 
     def notice(s, k):
         title = {'privacy': 'privacyt', 'terms': 'terms', 'disclaimer': 'disclaimer'}[k]; x = s.raw(s.D['notices'][k])
         x = x.replace('{retention}', UI['months'][s.k].format(s.cfg['site']['retention'])).replace('{email}', s.D['contact']['email'])
+        if k == 'privacy': x += '\n\n' + '\n\n'.join(v[s.k] for on, v in ((True, PRIVACY['visits']), (s.cfg['news']['on'], PRIVACY['news']), (s.cfg['google'], PRIVACY['google']), (s.cfg['chat'], PRIVACY['chat'])) if on)
         if k == 'disclaimer': x += '\n\n' + s.raw(s.D['notices']['conduct'])
         return s.shell(f'{s.u(title)} | {s.t(s.D["site"]["name"])}', f'<main id="main" class="ivory"><div class="wrap read"><h1>{s.u(title)}</h1><div class="prose">{md(x)}</div></div></main>', '/' + k)
 
     def meeting(s):
         u = s.u
-        return s.shell(f'{u("mtitle")} | {s.t(s.D["site"]["name"])}', f'''<main id="main" class="ivory"><div class="wrap read" id="meeting"><h1>{u('mtitle')}</h1><form id="find" novalidate><p class="lead">{u('mintro')}</p><label>{u('ref')}<input name="ref" autocomplete="off" maxlength="24" required placeholder="YA-270105-123"></label><label>{u('mobile')}<input name="phone" type="tel" autocomplete="tel" maxlength="30" required></label><span class="err" role="alert" hidden></span><button class="btn navy">{u('find')}</button></form><div id="found" tabindex="-1" hidden></div></div></main>''', '/meeting', noindex=True)
+        return s.shell(f'{u("mtitle")} | {s.t(s.D["site"]["name"])}', f'''<main id="main" class="ivory"><div class="wrap read" id="meeting"><h1>{u('mtitle')}</h1><form id="find" novalidate><p class="lead">{u('mintro')}</p><label>{u('ref')}<input name="ref" autocomplete="off" maxlength="24" required placeholder="YA-270105-123"></label><label>{u('mobile')}<input name="phone" type="tel" autocomplete="tel" maxlength="30" required></label><span class="err" role="alert" hidden></span><button class="btn navy">{u('find')}</button></form><div id="found" tabindex="-1" hidden></div><section id="kept" hidden><h2>{u('saved')}</h2><ul></ul></section></div></main>''', '/meeting', noindex=True)
 
     def missing(s): return s.shell(f'{s.u("notfound")} | {s.t(s.D["site"]["name"])}', f'<main id="main" class="ivory"><div class="wrap read"><h1>{s.u("notfound")}</h1><p class="lead">{s.u("notfoundt")}</p><p><a class="btn navy" href="{s.home}">{s.u("gohome")}</a></p></div></main>', '/', noindex=True)

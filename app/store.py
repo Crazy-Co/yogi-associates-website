@@ -20,7 +20,16 @@ CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY, name TEXT NOT NULL, ema
 CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY, user_id INTEGER NOT NULL, expires INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS hits(k TEXT NOT NULL, at INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS hits_k ON hits(k, at);
+CREATE TABLE IF NOT EXISTS hindi(en TEXT NOT NULL, hi TEXT NOT NULL, kind TEXT NOT NULL, PRIMARY KEY(en, hi));
+CREATE INDEX IF NOT EXISTS hindi_hi ON hindi(hi);
+CREATE TABLE IF NOT EXISTS subscribers(id INTEGER PRIMARY KEY, email TEXT UNIQUE NOT NULL COLLATE NOCASE, lang TEXT NOT NULL, token TEXT NOT NULL, status TEXT NOT NULL, at INTEGER NOT NULL, asked INTEGER);
+CREATE TABLE IF NOT EXISTS posts(id TEXT PRIMARY KEY, at INTEGER NOT NULL, by_user TEXT);
+CREATE TABLE IF NOT EXISTS visits(day TEXT NOT NULL, kind TEXT NOT NULL, name TEXT NOT NULL DEFAULT '', n INTEGER NOT NULL, PRIMARY KEY(day, kind, name));
+CREATE TABLE IF NOT EXISTS seen(day TEXT NOT NULL, who TEXT NOT NULL, PRIMARY KEY(day, who));
 '''
+
+# columns that later versions added to older tables
+ADDED = [('requests', 'meet', "TEXT DEFAULT ''"), ('requests', 'event', "TEXT DEFAULT ''"), ('emails', 'stop', "TEXT DEFAULT ''")]
 
 DEFAULTS = {
     'booking': {'on': True, 'week': {'1': [['10:30', '13:00'], ['14:00', '17:00']], '2': [['10:30', '13:00'], ['14:00', '17:00']], '3': [['10:30', '13:00'], ['14:00', '17:00']],
@@ -28,6 +37,11 @@ DEFAULTS = {
                 'length': 45, 'gap': 15, 'notice': 24, 'ahead': 60, 'closed': [], 'modes': ['chamber', 'video', 'phone']},
     'mail': {'host': '', 'port': 587, 'user': '', 'password': '', 'sender': '', 'office': ''},
     'site': {'live': False, 'address': '', 'retention': 12, 'privacy_reviewed': False},
+    'translate': {'on': True, 'by': 'free', 'key': '', 'region': ''},
+    'google': {'link': '', 'client_id': '', 'secret': '', 'refresh': '', 'all': False, 'error': ''},
+    'chat': {'on': False, 'phone_id': '', 'token': '', 'secret': '', 'verify': '', 'account': '', 'people': []},
+    'news': {'on': True, 'auto': False},
+    'search': {'google': '', 'bing': '', 'profiles': []},
     'compliance': {},  # section -> {by, at}; needed before a restricted section can appear on the live website
 }
 RESTRICTED = ('practice', 'statistics', 'testimonials')
@@ -49,8 +63,13 @@ def setup():
     c = connect()
     c.execute('PRAGMA journal_mode=WAL')
     c.executescript(SCHEMA)
+    for t, k, kind in ADDED:
+        if k not in [r['name'] for r in c.execute(f'PRAGMA table_info({t})')]: c.execute(f'ALTER TABLE {t} ADD COLUMN {k} {kind}')
+    body = open(os.path.join(ROOT, 'content', 'default.json'), encoding='utf8').read()
+    if not c.execute('SELECT 1 FROM hindi').fetchone():
+        from . import hindi
+        hindi.seed(c, json.loads(body))
     if not c.execute('SELECT 1 FROM versions').fetchone():
-        body = open(os.path.join(ROOT, 'content', 'default.json'), encoding='utf8').read()
         c.execute('INSERT INTO versions(body,by_user,at) VALUES(?,?,?)', (json.dumps(json.loads(body), ensure_ascii=False), 'Sample content', now()))
     if not get(c, 'secret'):
         put(c, 'secret', secrets.token_hex(32))
@@ -80,6 +99,7 @@ def upgrade(d):
     """Adds what older saved content does not have yet, so every earlier version still opens."""
     d['brand'] = {**copy.deepcopy(BRAND), **(d.get('brand') or {})}; d.setdefault('pictures', {})
     for a in d.get('advocates', []): a.setdefault('walk', True)
+    d['site'].setdefault('title', ['', ''])
     return d
 
 
@@ -136,6 +156,9 @@ def tidy(c):
     c.execute('DELETE FROM requests WHERE at<? AND slot<?', old)
     c.execute('DELETE FROM messages WHERE at<?', (cut,))
     c.execute('DELETE FROM emails WHERE at<? AND ref NOT IN (SELECT ref FROM requests)', (cut,))
+    c.execute("DELETE FROM subscribers WHERE status='waiting' AND at<?", (now() - 30 * 86400,))
+    c.execute("DELETE FROM emails WHERE (ref='news' OR ref LIKE 'post:%') AND at<?", (now() - 30 * 86400,))
+    c.execute('DELETE FROM seen WHERE day<>?', (today().isoformat(),))
     c.execute('DELETE FROM hits WHERE at<?', (now() - 86400,))
     c.execute('DELETE FROM sessions WHERE expires<?', (now(),))
     return len(refs)

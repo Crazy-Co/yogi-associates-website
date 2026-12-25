@@ -13,7 +13,7 @@ def pair(v, where, n=400):
     if isinstance(v, str): v = [v, v]
     if not (isinstance(v, list) and len(v) == 2 and all(isinstance(x, str) for x in v)): raise Bad(f'{where}: text is missing')
     v = [x.replace('\r', '').strip('\x00') for x in v]
-    for x in v:
+    for x, n in zip(v, (n, n * 8 // 5)):  # the same words are often longer in Hindi
         if len(x) > n: raise Bad(f'{where}: please keep this under {n} characters')
     return v
 
@@ -67,7 +67,7 @@ def clean(d):
 def _clean(d):
     store.upgrade(d); o = {'brand': brand(d['brand']), 'pictures': {k: picture(d['pictures'].get(k), True) for k in ('practice', 'approach', 'consult', 'contact') if d['pictures'].get(k)}}; s = d['site']; seen = set(SECTIONS) | {'top', 'main', 'menu', 'stage', 'track', 'view', 'ask', 'msg', 'days', 'times', 'sent'}
     icon = lambda i: i if i in pages.ICON else 'scroll'
-    o['site'] = {k: pair(s[k], 'Home page') for k in ('name', 'tagline', 'headline', 'place', 'intro', 'description')} | {'style': 'classical' if s.get('style') == 'classical' else 'indian'}
+    o['site'] = {k: pair(s[k], 'Home page') for k in ('name', 'title', 'tagline', 'headline', 'place', 'intro', 'description')} | {'style': 'classical' if s.get('style') == 'classical' else 'indian'}
     if not o['site']['name'][0].strip(): raise Bad('Home page: the office name is empty')
     o['headings'] = {k: {'title': pair(d['headings'][k]['title'], 'Section heading'), 'text': pair(d['headings'][k]['text'], 'Section introduction', 800)} for k in SECTIONS}
     ds = set(); o['details'] = [{'id': ident(x['id'], 'Advocate details', ds), 'label': pair(x['label'], 'Advocate details', 80)} for x in few(d['details'], 20, 'Advocate details')]
@@ -101,7 +101,7 @@ def _clean(d):
     return o
 
 
-def config(c): return {k: store.get(c, k) for k in ('site', 'booking', 'compliance')}
+def config(c): return {k: store.get(c, k) for k in ('site', 'booking', 'compliance', 'search', 'news')} | {'google': bool(store.get(c, 'google')['refresh']), 'chat': bool(store.get(c, 'chat')['on'])}
 
 
 def try_all(d, cfg):
@@ -109,12 +109,13 @@ def try_all(d, cfg):
     for L in ('en', 'hi'):
         p = pages.Page(d, L, cfg, draft=True, every=True); p.homepage()
         for a in d['articles']: p.article(a['id'])
+        p.article_list()
         for k in ('privacy', 'terms', 'disclaimer'): p.notice(k)
 
 
 def samples(d):
     """Where sample wording is still in the text: [(section, words)]."""
-    names = dict(site='Home page', headings='Section headings', details='Advocates', advocates='Advocates', practice='Practice areas', principles='Principles', links='Official links', articles='Articles', figures='Experience figures', matters='Experience figures', testimonials='Client feedback', custom='Extra sections', contact='Contact and hours', notices='Notices')
+    names = dict(site='Home page', headings='Section titles', details='Advocates', advocates='Advocates', practice='Practice areas', principles='Our values', links='Useful links', articles='Articles', figures='Experience', matters='Experience', testimonials='Client reviews', custom='Extra sections', contact='Contact', notices='Policies')
     shown = {x['id'] for x in d['layout'] if x['show']}; out = []
     def walk(o, k):
         if isinstance(o, dict): [walk(v, k) for v in o.values()]
@@ -132,7 +133,7 @@ def untranslated(d):
         nonlocal n
         if isinstance(o, dict): [walk(v) for v in o.values()]
         elif isinstance(o, list):
-            if len(o) == 2 and all(isinstance(x, str) for x in o): n += bool(o[0].strip() and not o[1].strip())
+            if len(o) == 2 and all(isinstance(x, str) for x in o): n += bool(re.search('[A-Za-z]{2}', o[0]) and not o[1].strip())
             else: [walk(v) for v in o]
     walk({k: v for k, v in d.items() if k != 'layout'}); return n
 
@@ -141,13 +142,29 @@ def checks(c, d, secure):
     """The launch list. `must` items block the launch."""
     S, ok, m = store.get(c, 'site'), store.get(c, 'compliance'), store.get(c, 'mail'); L = {x['id']: x['show'] for x in d['layout']}; sm = samples(d); out = []
     add = lambda done, must, text, where, more='': out.append(dict(done=bool(done), must=must, text=text, where=where, more=more))
-    add(not sm, True, 'Replace every sample detail with real ones', 'advocates', '; '.join(sorted({f'{a}' for a, _ in sm})))
-    miss = [a['name'][0] for a in d['advocates'] if not a['portrait']]; add(not miss, False, 'Upload a portrait of each advocate', 'advocates', ', '.join(miss))
-    n = untranslated(d); add(not n, False, 'Fill in the Hindi text everywhere', 'home', f'{n} left' if n else '')
-    for k, t in (('practice', 'practice areas'), ('statistics', 'experience figures'), ('testimonials', 'client feedback')):
-        if L.get(k): add(k in ok, False, f'Confirm that the {t} may be published under the Bar Council rules. Until then visitors will not see them', 'launch')
-    add(S['privacy_reviewed'], True, 'An advocate has read the privacy policy, terms, disclaimer and conduct notice', 'notices')
-    add(S['address'].startswith('https://'), True, 'Enter the website address. It must start with https://', 'launch')
-    add(secure or not S['address'], False, 'Open the admin panel over https', 'launch') if S['address'] else None
-    add(m['host'] and m['sender'], False, 'Set up email, so visitors hear back automatically', 'email')
+    add(not sm, True, 'Replace the sample details with your real ones', 'advocates', 'Still in: ' + ', '.join(sorted({a for a, _ in sm})))
+    add(S['privacy_reviewed'], True, 'An advocate has read the policies', 'notices')
+    add(S['address'].startswith('https://'), True, 'Enter your website address, starting with https://', 'launch')
+    miss = [a['name'][0] for a in d['advocates'] if not a['portrait']]; add(not miss, False, 'Add a photo of each advocate', 'photos', ', '.join(miss))
+    n = untranslated(d); add(not n, False, 'Hindi is ready everywhere', 'hindi', f'{n} left' if n else '')
+    for k, t in (('practice', 'practice areas'), ('statistics', 'experience numbers'), ('testimonials', 'client reviews')):
+        if L.get(k): add(k in ok, False, f'Confirm that the {t} may be shown under the Bar Council rules. Visitors do not see them until then', 'launch')
+    if S['address']: add(secure, False, 'Open this panel over https', 'launch')
+    add(m['host'] and m['sender'], False, 'Connect email, so visitors get replies', 'email')
+    return out
+
+
+def found(c, d):
+    """How well search engines can find and show the website: [(done, text, where, more)]."""
+    S, F, i = store.get(c, 'site'), store.get(c, 'search'), d['site']; t = i['title'][0] or f"{i['name'][0]}, {i['tagline'][0]}"; x = i['description'][0]; A = [a for a in d['articles'] if a['show']]; out = []
+    add = lambda done, text, where, more: out.append(dict(done=bool(done), text=text, where=where, more=more))
+    add(S['live'] and S['address'], 'The website is live', 'launch', 'Google cannot list it while it is in preview.')
+    add(F['google'], 'Google knows the website is yours', 'search', 'Follow the steps for Google Search Console on this page.')
+    add(25 <= len(t) <= 65, 'The title has a good length', 'home', f'It has {len(t)} letters. 25 to 65 is best.')
+    add(70 <= len(x) <= 165, 'The description has a good length', 'home', f'It has {len(x)} letters. 70 to 165 is best.')
+    add(all(a['portrait'] for a in d['advocates']), 'Every advocate has a photo', 'photos', 'Photos make the page more useful.')
+    add(all(len(a['bio'][0]) >= 200 for a in d['advocates']), 'Every advocate has a full bio', 'photos', 'Write at least three or four sentences for each.')
+    add(len(A) >= 5, 'At least five articles', 'articles', f'You have {len(A)}. Helpful articles are the best way to be found.')
+    add(A and max(a['date'] for a in A) >= (store.today() - dt.timedelta(90)).isoformat(), 'A new article in the last three months', 'articles', 'Regular new articles bring people back.')
+    add(not untranslated(d), 'Hindi pages are complete', 'hindi', 'People also search in Hindi.')
     return out

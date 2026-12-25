@@ -107,7 +107,7 @@ def slot_text(s, L): return f"{day_text(s[:10], L, True)}, {time_text(s[11:], L)
 def ics(r, length, site, method='PUBLISH'):
     a = dt.datetime.fromisoformat(r['slot']).replace(tzinfo=IST); u = lambda d: d.astimezone(dt.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
     esc = lambda s: str(s).replace('\\', '\\\\').replace(';', '\\;').replace(',', '\\,').replace('\r', '').replace('\n', '\\n')
-    where = site['contact']['address'][0] if r['mode'] == 'chamber' else {'video': 'Video call', 'phone': 'Telephone'}[r['mode']]
+    where = site['contact']['address'][0] if r['mode'] == 'chamber' else r['meet'] or {'video': 'Video call', 'phone': 'Telephone'}[r['mode']]
     rows = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Yogi Associates//Website//EN', 'METHOD:' + method, 'BEGIN:VEVENT', f"UID:{r['ref']}@yogi-associates", 'DTSTAMP:' + u(dt.datetime.now(IST)),
             'DTSTART:' + u(a), 'DTEND:' + u(a + dt.timedelta(minutes=length)), 'SUMMARY:' + esc(f"{site['site']['name'][0]}: meeting {r['ref']}"), 'LOCATION:' + esc(where), 'DESCRIPTION:' + esc(r['reply'] or ''), 'END:VEVENT', 'END:VCALENDAR']
     out = []
