@@ -6,7 +6,7 @@ from . import store, auth, booking, mail, pages, content, hindi, meet, news, cha
 for a, b in (('.woff2', 'font/woff2'), ('.js', 'text/javascript'), ('.svg', 'image/svg+xml'), ('.webp', 'image/webp'), ('.css', 'text/css')): mimetypes.add_type(b, a)
 RENDER = os.environ.get('RENDER') == 'true'  # Render.com: every visit comes through its own https proxy, which names the visitor in CF-Connecting-IP
 PROXY = RENDER or os.environ.get('YA_PROXY') == '1'  # set only when a reverse proxy in front adds X-Forwarded-For and X-Forwarded-Proto
-CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-src 'self' https://www.google.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'"
+CSP = "default-src 'self'; connect-src 'self' https://api.mymemory.translated.net; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-src 'self' https://www.google.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'"
 BODY, UPLOAD, IMPORT = 2_000_000, 8_000_000, 200_000_000
 _gz, _lock = {}, threading.Lock()
 
@@ -266,10 +266,10 @@ def admin(q, p):
             new = []
         return dict(published=ok, rev=store.draft(c)[1], sent=sent, fresh=[dict(id=a['id'], title=a['title'][0]) for a in new] if N['on'] and can_send(q) == '' else [], readers=readers(c))
     if p == 'hindi' and M == 'POST':
-        L = q.json().get('texts')
-        if not isinstance(L, list) or not all(isinstance(x, str) and len(x) <= 40000 for x in L): raise Stop(400, 'The texts could not be read.')
-        if not store.get(c, 'translate')['on']: return dict(done={}, why='off')
-        done, why = hindi.many(c, L[:200]); return dict(done=done, why=why)
+        f = q.json(); L, G = f.get('texts'), f.get('got')
+        if not isinstance(L, list) or not all(isinstance(x, str) and len(x) <= 40000 for x in L) or G is not None and not (isinstance(G, dict) and all(isinstance(v, str) and len(v) <= 4000 for v in G.values())): raise Stop(400, 'The texts could not be read.')
+        if not store.get(c, 'translate')['on']: return dict(done={}, why='off', need=[])
+        done, why, need = hindi.many(c, L[:200], got=G); return dict(done=done, why=why, need=need)
     if p == 'hindi/keep' and M == 'POST': f = q.json(); hindi.keep(c, str(f.get('en') or ''), str(f.get('hi') or '')); return dict(ok=True)
     if p == 'discard' and M == 'POST': c.execute('DELETE FROM draft'); return dict(ok=True)
     if p == 'versions': return dict(versions=[dict(r) for r in c.execute('SELECT id,by_user,at FROM versions ORDER BY id DESC')])

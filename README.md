@@ -38,7 +38,7 @@ Requests and messages are deleted after 12 months. Change this under **Setup > G
 | Connection | What it does | What it needs |
 |---|---|---|
 | Email | Replies to clients, the newsletter | A mail account; for Gmail an app password |
-| Hindi | Writes the Hindi | Nothing for about 5,000 letters a day (MyMemory). A Microsoft or Google key for more |
+| Hindi | Writes the Hindi | Nothing. Chrome and Edge translate on the device after one download. Other browsers use MyMemory, about 5,000 letters a day |
 | Google Meet | A video link for each video meeting, and an entry in Google Calendar | One pasted link, or a free Google Cloud project that is **published**, not in testing |
 | WhatsApp | Alerts with Confirm, Other time and Decline buttons | A Meta business app, a second number, https and hosting that never sleeps. Meta charges for each alert |
 | Google search | Verification tags, checklist | Google Search Console |

@@ -8,6 +8,7 @@ FREE = 'https://api.mymemory.translated.net/get'; AZURE = 'https://api.cognitive
 
 
 class Full(Exception): pass   # the service's daily or monthly allowance is used up
+class Need(Exception): pass   # sentences that the browser is asked to translate
 
 
 def fetch(url, body=None, head=None, timeout=20):
@@ -106,6 +107,16 @@ def free(L, S):
     return [' '.join(next(done) for _ in x) for x in parts]
 
 
+def browser(L, S):
+    """The office's own browser translates. It gets the same short sentences as the free service, and sends them back in S['got']."""
+    parts = [[p.strip() for p in pieces(x)] for x in L]; miss = [p for x in parts for p in x if p not in S['got']]
+    if miss: raise Need(miss)
+    out = [' '.join(S['got'][p] for p in x) for x in parts]
+    for a, b in zip(L, out):   # a link or a word such as {email} must not get lost on the way
+        if any(k not in from_html(b) for k in re.findall(r'\{[a-z]+\}|https?://[^\s<"]+', a)): raise RuntimeError('A part of the text got lost')
+    return out
+
+
 def azure(L, S):
     h = {'Ocp-Apim-Subscription-Key': S['key'], **({'Ocp-Apim-Subscription-Region': S['region']} if S['region'] else {})}
     return [x['translations'][0]['text'] for x in fetch(AZURE + '?api-version=3.0&from=en&to=hi&textType=html', [{'Text': x} for x in L], h)]
@@ -130,9 +141,11 @@ def translate(S, texts, known=lambda line: None):
     return ['\n'.join(a if k is None else a + from_html(out[k]) for a, k in r) for r in rows]
 
 
-def many(c, texts, seconds=15):
-    """{English: Hindi} for as many texts as fit into the time, and the reason when some are left."""
-    S = store.get(c, 'translate'); done, why, end = {}, '', time.time() + seconds
+def many(c, texts, seconds=15, got=None):
+    """{English: Hindi} for as many texts as fit into the time, the reason when some are left, and the sentences the browser should translate.
+    got: {sentence: Hindi} from the browser. With it, this server asks no service itself."""
+    S = store.get(c, 'translate'); done, why, need, end = {}, '', [], time.time() + seconds
+    if got is not None and S['by'] == 'free': S = {**S, 'by': 'browser', 'got': got}
     def known(t): r = c.execute('SELECT hi FROM hindi WHERE en=? ORDER BY kind DESC, rowid DESC', (t,)).fetchone(); return r and r['hi']  # a person's wording comes first
     for t in dict.fromkeys(texts):
         if h := known(t): done[t] = h; continue
@@ -142,7 +155,9 @@ def many(c, texts, seconds=15):
             if not DEV.search(hi): raise RuntimeError('The answer was not in Hindi')
             for a, b in [(t, hi)] + lines(t, hi): c.execute("INSERT OR IGNORE INTO hindi(en,hi,kind) VALUES(?,?,'auto')", (a, b))
             done[t] = hi
+        except Need as e: need += e.args[0]
         except Full: why = 'full'
         except urllib.error.HTTPError as e: why = 'full' if e.code in (403, 429) and S['by'] != 'google' else 'key' if e.code in (400, 401, 403) else 'net'
-        except Exception as e: why = 'net'
-    return done, why
+        except Exception as e:
+            if S['by'] != 'browser': why = 'net'   # one bad sentence from the browser does not stop the others
+    return done, why, list(dict.fromkeys(need))

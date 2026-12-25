@@ -57,11 +57,16 @@ class Links(unittest.TestCase):
         s.save(lambda d: d['site']['tagline'].__setitem__(1, d['site']['tagline'][1] or 'नमूना'))  # a new site may start without a Hindi tagline
         g = s.o.a('content')[1]; s.assertEqual((g['todo'], g['check']), ([], []), 'the text that came with the website is complete')
         r = s.save(lambda d: d['site']['intro'].__setitem__(0, 'A new line of English.')); s.assertEqual([x[0] for x in r['todo']], ['A new line of English.']); s.assertEqual(s.o.a('content')[1]['content']['site']['intro'][1], '', 'outdated Hindi is never shown')
-        t = s.o.a('hindi', dict(texts=['A new line of English.']))[1]; s.assertEqual(t, dict(done={'A new line of English.': 'हिंदी A new line of English.'}, why='')); n = len(LOG); s.o.a('hindi', dict(texts=['A new line of English.'])); s.assertEqual(len(LOG), n, 'translated once only')
+        t = s.o.a('hindi', dict(texts=['A new line of English.']))[1]; s.assertEqual(t, dict(done={'A new line of English.': 'हिंदी A new line of English.'}, why='', need=[])); n = len(LOG); s.o.a('hindi', dict(texts=['A new line of English.'])); s.assertEqual(len(LOG), n, 'translated once only')
         r = s.save(lambda d: d['site'].update(intro=['A new line of English.', 'हिंदी A new line of English.'])); s.assertEqual((r['todo'], r['check']), ([], []))
         s.save(lambda d: d['site']['intro'].__setitem__(1, 'मेरा अपना वाक्य')); r = s.save(lambda d: d['site']['intro'].__setitem__(0, 'Changed again.')); s.assertEqual(r['check'], [['Changed again.', 'मेरा अपना वाक्य']]); s.assertEqual(s.o.a('content')[1]['content']['site']['intro'][1], 'मेरा अपना वाक्य', 'a person\'s Hindi is kept')
         s.o.a('hindi/keep', dict(en='Changed again.', hi='मेरा अपना वाक्य')); s.assertEqual(s.o.a('content')[1]['check'], [])
-        STATE['full'] = True; s.assertEqual(s.o.a('hindi', dict(texts=['Something else entirely']))[1], dict(done={}, why='full')); s.assertEqual(s.v.a('hindi', dict(texts=['x']))[0], 401)
+        STATE['full'] = True; s.assertEqual(s.o.a('hindi', dict(texts=['Something else entirely']))[1], dict(done={}, why='full', need=[])); s.assertEqual(s.v.a('hindi', dict(texts=['x']))[0], 401)
+    def test_hindi_from_the_browser(s):
+        """The browser translates the sentences that the server names, and the server puts them together."""
+        t = 'First new sentence. Write to {email}.\n\n- **Bold** point about papers'; r = s.o.a('hindi', dict(texts=[t], got={}))[1]; s.assertEqual((r['done'], r['why'], len(r['need'])), ({}, '', 2)); s.assertEqual([l for l in LOG if l[1] == '/get'], [], 'no service is asked from the server')
+        r = s.o.a('hindi', dict(texts=[t], got={x: 'हिंदी ' + x for x in r['need']}))[1]; s.assertEqual(r['done'][t], 'हिंदी First new sentence. Write to {email}.\n\n- हिंदी **Bold** point about papers'); s.assertEqual(r['need'], [])
+        u = 'Another line for {email} here'; n = s.o.a('hindi', dict(texts=[u], got={}))[1]['need']; s.assertEqual(s.o.a('hindi', dict(texts=[u], got={n[0]: 'यहाँ कुछ खो गया'}))[1]['done'], {}, 'a lost {email} is refused'); s.assertEqual(s.o.a('hindi', dict(texts=[u], got={'a': 5}))[0], 400); s.assertEqual(s.v.a('hindi', dict(texts=[u], got={}))[0], 401)
     def test_long_text_keeps_known_lines(s):
         d = s.o.a('content')[1]['content']; en, hi = d['notices']['privacy']; L = en.split('\n'); L[0] += ' Extra words.'; got = s.o.a('hindi', dict(texts=['\n'.join(L)]))[1]['done']['\n'.join(L)]
         if len(en.split('\n')) == len(hi.split('\n')): s.assertEqual(got.split('\n')[1:], hi.split('\n')[1:]); s.assertLess(len(LOG), 6)
