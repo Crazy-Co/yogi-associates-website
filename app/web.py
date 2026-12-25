@@ -1,12 +1,13 @@
 """Routes. A plain WSGI application, so it runs on its own or behind any Python web host."""
-import os, re, io, json, gzip, time, hmac, hashlib, secrets, zipfile, mimetypes, threading, traceback, urllib.parse as up, datetime as dt
+import os, shutil, sqlite3, zlib, re, io, json, gzip, time, hmac, hashlib, secrets, zipfile, mimetypes, threading, traceback, urllib.parse as up, datetime as dt
 from http.cookies import SimpleCookie
 from . import store, auth, booking, mail, pages, content
 
 for a, b in (('.woff2', 'font/woff2'), ('.js', 'text/javascript'), ('.svg', 'image/svg+xml'), ('.webp', 'image/webp'), ('.css', 'text/css')): mimetypes.add_type(b, a)
-PROXY = os.environ.get('YA_PROXY') == '1'  # set only when a reverse proxy in front adds X-Forwarded-For and X-Forwarded-Proto
+RENDER = os.environ.get('RENDER') == 'true'  # Render.com: every visit comes through its own https proxy, which names the visitor in CF-Connecting-IP
+PROXY = RENDER or os.environ.get('YA_PROXY') == '1'  # set only when a reverse proxy in front adds X-Forwarded-For and X-Forwarded-Proto
 CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-src 'self' https://www.google.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'"
-BODY, UPLOAD = 2_000_000, 8_000_000
+BODY, UPLOAD, IMPORT = 2_000_000, 8_000_000, 200_000_000
 _gz, _lock = {}, threading.Lock()
 
 
@@ -18,7 +19,7 @@ class Req:
     def __init__(s, env):
         s.env, s.path, s.method = env, env.get('PATH_INFO', '/').encode('latin1').decode('utf8', 'replace'), env['REQUEST_METHOD']
         s.q = {k: v[0] for k, v in up.parse_qs(env.get('QUERY_STRING', '')).items()}
-        fwd = env.get('HTTP_X_FORWARDED_FOR', '').split(',')[-1].strip() if PROXY else ''
+        fwd = (RENDER and env.get('HTTP_CF_CONNECTING_IP', '').strip() or env.get('HTTP_X_FORWARDED_FOR', '').split(',')[-1].strip()) if PROXY else ''
         s.ip = fwd or env.get('REMOTE_ADDR', ''); s.secure = (env.get('HTTP_X_FORWARDED_PROTO') if PROXY else env.get('wsgi.url_scheme')) == 'https'
         s.host = env.get('HTTP_HOST', ''); s.local = s.ip in ('127.0.0.1', '::1') and re.sub(r':\d+$', '', s.host) in ('127.0.0.1', 'localhost', '[::1]') and not env.get('HTTP_X_FORWARDED_FOR')
         s.cookies = SimpleCookie()
@@ -283,6 +284,7 @@ def admin(q, p):
         n = hashlib.sha256(b).hexdigest()[:24] + '.' + ext; path = os.path.join(store.UPLOADS, n)
         if not os.path.exists(path): open(path + '.part', 'wb').write(b); os.replace(path + '.part', path)
         return dict(src='/uploads/' + n)
+    if p == 'import' and M == 'POST': return bring(c, q.body(IMPORT), u['name'])
     if p == 'backup':
         tmp = os.path.join(store.DATA, f'backup-{secrets.token_hex(4)}.db')
         try:
@@ -292,8 +294,30 @@ def admin(q, p):
                 for n in os.listdir(store.UPLOADS): f.write(os.path.join(store.UPLOADS, n), 'data/uploads/' + n)
         finally:
             if os.path.exists(tmp): os.remove(tmp)
-        return File(z.getvalue(), 'application/zip', f'yogi-associates-backup-{store.today().isoformat()}.zip')
+        return File(z.getvalue(), 'application/zip', f'website-backup-{store.today().isoformat()}.zip')
     raise Stop(404, 'Not found.')
+
+
+def bring(c, raw, name):
+    """Takes the website content and pictures out of a backup and makes them the draft. Visitors, sign-ins and settings are left behind."""
+    bad = Stop(422, 'This is not a backup of this website. Choose the zip file from History > Download a backup.'); tmp = os.path.join(store.DATA, f'import-{secrets.token_hex(4)}.db')
+    try:
+        z = zipfile.ZipFile(io.BytesIO(raw)); pics = [i for i in z.infolist() if re.fullmatch(r'data/uploads/[a-f0-9]{24}\.(jpg|png|webp)', i.filename)]
+        if z.getinfo('data/site.db').file_size > 500_000_000 or len(pics) > 2000 or any(i.file_size > UPLOAD for i in pics): raise bad
+        with z.open('data/site.db') as a, open(tmp, 'wb') as b: shutil.copyfileobj(a, b)
+        o = sqlite3.connect(f'file:{up.quote(tmp)}?mode=ro', uri=True)
+        try: body = (o.execute('SELECT body FROM draft').fetchone() or o.execute('SELECT body FROM versions ORDER BY id DESC LIMIT 1').fetchone())[0]
+        finally: o.close()
+        d = content.clean(store.upgrade(json.loads(body))); content.try_all(d, content.config(c)); n = 0
+        for i in pics:
+            b, to = z.read(i), os.path.join(store.UPLOADS, i.filename[13:])
+            if hashlib.sha256(b).hexdigest()[:24] == i.filename[13:37] and not os.path.exists(to): open(to + '.part', 'wb').write(b); os.replace(to + '.part', to); n += 1
+    except (zipfile.BadZipFile, zlib.error, KeyError, TypeError, ValueError, RuntimeError, NotImplementedError, sqlite3.Error): raise bad
+    except content.Bad as e: raise Stop(422, str(e))
+    finally:
+        if os.path.exists(tmp): os.remove(tmp)
+    if store.save_draft(c, d, store.draft(c)[1], name) is None: raise Stop(409, 'Someone else has just changed the content. Try again.')
+    return dict(ok=True, pictures=n)
 
 
 class File:
@@ -349,6 +373,7 @@ def answer(q):
     if p == '/favicon.ico' and (own := pages.upload(store.published(q.c)['brand']['icon'])): return static(q, own[9:], store.UPLOADS, 'public, max-age=3600') or missing(q)
     if p == '/favicon.ico': return static(q, 'img/favicon.ico', pages.PUB, 'public, max-age=86400')
     c = q.c; cfg = content.config(c); live = cfg['site']['live']; base = cfg['site']['address'].rstrip('/')
+    if p == '/healthz': store.get(q.c, 'secret'); return 200, [('Content-Type', 'text/plain'), ('Cache-Control', 'no-store')], b'ok'
     if p == '/robots.txt': return 200, [('Content-Type', 'text/plain')], (f'User-agent: *\nDisallow: /admin\nDisallow: /api/\nSitemap: {base}/sitemap.xml\n' if live else 'User-agent: *\nDisallow: /\n').encode()
     dr = q.q.get('draft') == '1' and q.user() is not None; D = store.draft(c)[0] if dr else store.published(c)
     if p == '/sitemap.xml' and live:

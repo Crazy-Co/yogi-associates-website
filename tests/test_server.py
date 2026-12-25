@@ -145,6 +145,20 @@ class T(unittest.TestCase):
             time.sleep(.1); e = s.o.a('mail')[1]['emails'][0]
             if e['status'] == 'failed': break
         s.assertEqual(e['status'], 'failed'); s.o.a('mail', dict(host='', port=587), 'PUT')
+    def test_import(s):
+        code, d = s.o.a('content'); mine = d['content']; mine['site']['name'] = ['Moved Office', 'नया कार्यालय']; src = s.o.a('upload', JPG)[1]['src']; mine['pictures']['consult'] = {'src': src}
+        assert s.o.a('content', dict(content=mine, rev=d['rev']), 'PUT')[0] == 200; _, z = s.o.a('backup'); os.remove(os.path.join(store.UPLOADS, src[9:])); wipe('draft')
+        assert s.v.a('import', z)[0] == 401; assert s.o.a('import', z) == (200, dict(ok=True, pictures=1)); got = s.o.a('content')[1]; assert got['draft'] and got['content']['site']['name'][0] == 'Moved Office'; assert os.path.exists(os.path.join(store.UPLOADS, src[9:]))
+        assert b'Moved Office' not in s.v('/')[1]; wipe('draft')
+        b = io.BytesIO(); f = zipfile.ZipFile(b, 'w'); f.writestr('data/site.db', b'not a database'); f.writestr('data/uploads/../../x.jpg', JPG); f.close()
+        for bad in (b'nonsense', b.getvalue(), z[:len(z) // 2]): assert s.o.a('import', bad)[0] == 422
+        assert not s.o.a('content')[1]['draft'] and not [n for n in os.listdir(store.DATA) if n.startswith('import-')]
+    def test_hosting(s):
+        assert s.v('/healthz') == (200, b'ok'); old = web.PROXY, web.RENDER; web.PROXY = web.RENDER = True
+        try:
+            env = dict(PATH_INFO='/', REQUEST_METHOD='GET', REMOTE_ADDR='127.0.0.1', HTTP_HOST='localhost', HTTP_X_FORWARDED_FOR='1.1.1.1, 2.2.2.2', HTTP_X_FORWARDED_PROTO='https'); q = web.Req({**env, 'HTTP_CF_CONNECTING_IP': '7.7.7.7'}); assert (q.ip, q.secure, q.local) == ('7.7.7.7', True, False); assert web.Req(env).ip == '2.2.2.2'
+            web.RENDER = False; assert web.Req({**env, 'HTTP_CF_CONNECTING_IP': '7.7.7.7'}).ip == '2.2.2.2'
+        finally: web.PROXY, web.RENDER = old
     def test_pages(s):
         d = s.o.a('content')[1]['content']
         for p in ['/', '/privacy', '/terms', '/disclaimer', '/meeting'] + ['/articles/' + a['id'] for a in d['articles']]:

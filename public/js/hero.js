@@ -2,7 +2,8 @@
 {
   const D = JSON.parse(document.getElementById('scene-data').textContent), $ = q => document.querySelector(q), L = D.L, root = document.documentElement;
   const track = $('#track'), stage = $('#stage'), shade = $('.shade'), canvas = $('#view'), prev = $('#prev'), next = $('#next'), bar = $('.chapters');
-  const calm = matchMedia('(prefers-reduced-motion: reduce)'), small = innerWidth < innerHeight * .8 || innerWidth < 700;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)'), layout = () => { // one page or two, how much of the height a page takes, and larger type where a page would be small
+    const w = innerWidth, h = innerHeight, small = w < h * .8 || w < 700 && h >= 480, fill = h < 480 ? .74 : 0, px = Math.min(h * (fill || .71), w * .84 / (small ? 1 : 2) * 1275 / 900) / 1275; return { small, fill, grow: Math.round(Math.min(1.5, Math.max(1, 13 / (36 * px))) * 20) / 20 }; }, first = layout(), small = first.small;
   const scenes = Object.fromEntries([...document.querySelectorAll('.scene')].map(s => [s.dataset.scene, s]));
   const words = { hero: ['Arrival', 'आगमन'], about: ['Advocates', 'अधिवक्ता'], practice: ['Practice', 'कार्यक्षेत्र'], experience: ['Experience', 'अनुभव'], consult: ['Consultation', 'परामर्श'], office: ['Office', 'कार्यालय'] };
   let scene = null, on = false, P = 0, last = 0, slow = 0, ratio = Math.min(devicePixelRatio || 1, small ? 2 : 1.5), chapters = [], pages = [], rests = [];
@@ -38,7 +39,7 @@
     for (const f of D.files) await load(f);
     const sample = L ? 'अधिवक्ता' : 'Advocate';
     const [pics] = await Promise.all([Promise.all([...D.advocates.filter(a => a.portrait).map(a => a.portrait.src), D.logo, D.logoLight].filter(Boolean).map(picture)), Promise.race([Promise.all(['500', '600'].flatMap(w => [document.fonts.load(`${w} 40px ${serif}`, sample), document.fonts.load(`${w} 40px ${sans}`, sample)]).concat(document.fonts.load(`400 40px ${sans}`, sample))), new Promise(r => setTimeout(r, 4000))])]);
-    const seen = Object.fromEntries(pics.filter(p => p[1])), books = makeBooks(D, L, small, seen);
+    const seen = Object.fromEntries(pics.filter(p => p[1])), books = makeBooks(D, L, small, seen, first.grow, first.fill);
     scene = createCourthouse(canvas, { style: D.style, shadow: small ? 1024 : 2048, ratio, dust: small ? 90 : 260, mirror: !small, books, theme: D.theme, logo: D.logo && seen[D.logo] });
     // chapters: a place to jump to, where it starts, and the words that belong to it
     chapters = [{ id: 'hero', from: 0, stop: .018 }, ...books.map((b, i) => ({ id: b.id, from: i ? b.from + .005 : .15, stop: scene.rests[i][Math.min(1, scene.rests[i].length - 1)] })), { id: 'consult', from: .79, stop: .86 }, { id: 'office', from: .935, stop: 1 }].filter(c => c.id !== 'consult' || scenes.consult);
@@ -48,8 +49,10 @@
     // Open the long track without moving what the visitor is already reading.
     const y = scrollY, before = track.offsetHeight; track.style.height = `${Math.round(Math.min(small ? 26 : 30, Math.max(9, 6.8 + .87 * books.turns)) * 100)}vh`; root.classList.add('walk');
     if (y > before * .6) scrollTo({ top: y + track.offsetHeight - before, behavior: 'auto' });
+    const back = sessionStorage.getItem('walk'); sessionStorage.removeItem('walk'); if (back) scrollTo({ top: track.offsetTop + back * span(), behavior: 'instant' });
     P = target(); size(); show(P); on = true; requestAnimationFrame(frame); requestAnimationFrame(() => canvas.classList.add('on'));
-    addEventListener('resize', size); document.dispatchEvent(new Event('walk'));
+    // A very different shape, such as a turned phone, needs different book pages: reload in the same place, but never while a form is being filled in.
+    let later; addEventListener('resize', () => { size(); clearTimeout(later); later = setTimeout(() => { const n = layout(); if (n.small === first.small && Math.abs(n.grow - first.grow) < .2 && n.fill === first.fill || scrollY > track.offsetTop + span() + 4 || [...document.querySelectorAll('form input:not([type=radio],[type=checkbox]),form textarea')].some(x => x.value)) return; sessionStorage.setItem('walk', target()); location.reload(); }, 500); }); document.dispatchEvent(new Event('walk'));
   }
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); on = false; canvas.classList.remove('on'); });
   canvas.addEventListener('webglcontextrestored', () => location.reload());

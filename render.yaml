@@ -1,0 +1,19 @@
+# Render.com settings: New > Blueprint > this repository. A disk needs a paid plan.
+services:
+  - type: web
+    name: yogi-associates-website
+    runtime: python
+    region: singapore
+    plan: 0.5c-512mb
+    buildCommand: python -m compileall -q app server.py
+    startCommand: python server.py $PORT --public
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.10
+      - key: YA_DATA
+        value: /var/data
+    disk:
+      name: website-data
+      mountPath: /var/data
+      sizeGB: 1

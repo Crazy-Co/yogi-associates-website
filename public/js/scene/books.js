@@ -59,7 +59,7 @@ function createBooks(T, S, cam, specs, SLOT, SY, tint = {}) {
     let shade = 0;
     books.forEach((B, b) => { const s = B.spec, q = (p - s.from) / (s.to - s.from); B.visible = q > -1.2 && q < 2.2 && p > .1 && p < .84; if (!B.visible) return;
       const single = s.single, asp = cam.aspect, tan = Math.tan(cam.fov * Math.PI / 360);
-      const D = single ? Math.max(W / .84 / (2 * tan * asp), HT / .72 / (2 * tan)) : Math.max(2 * W / .84 / (2 * tan * asp), HT / .71 / (2 * tan));
+      const D = single ? Math.max(W / .84 / (2 * tan * asp), HT / (s.fill || .72) / (2 * tan)) : Math.max(2 * W / .84 / (2 * tan * asp), HT / (s.fill || .71) / (2 * tan));
       const fly = part(q, .05, .22), go = part(q, .87, .98), out = Math.min(part(q, 0, .06), 1 - part(q, .97, 1)), open = part(q, .19, .3), shut = part(q, .82, .89), drift = (cl(q, .22, .87) - .545) * .16 * (b % 2 ? -1 : 1) * (single ? 0 : 1);
       B.pose(open, turnAt(q, B.n), shut);
       const near = fly * (1 - go), end = q > .545; shelf(SLOT[b * 2 + (end ? 1 : 0)], out, end); a.copy(v);
