@@ -14,11 +14,11 @@ On the first visit, the admin panel asks you to create a sign-in. Add the other 
 
 Everything marked "sample" is a placeholder.
 
-1. **Website content > Advocates**: open an advocate, press **Upload portrait**, then drag the picture to move it and use the sliders to enlarge it or change its size.
-2. Fill in the details table. **Add row** adds a detail and **Add advocate** adds a column. Switch between **English** and **हिंदी** at the top.
+1. **Website content > Advocates > Portraits and careers**: choose an advocate, press **Upload portrait**, then drag the picture to move it and use the sliders to enlarge it or change its size.
+2. Fill in the **Details table** tab. **Add row** adds a detail and **Add advocate** adds a person. Switch between **English** and **हिंदी** at the top.
 3. **Contact and hours**, **Notices and policies** and the other sections work the same way.
 4. **Preview** shows the draft. Visitors see nothing new until you press **Publish**.
-5. At the top of the same page, tick the advocates who should appear in the 3D walk. Everyone else stays in the list below it.
+5. In the **Heading and 3D walk** tab, tick the advocates who should appear in the 3D walk. Everyone else stays in the list below it.
 
 ## Logo, colors and pictures
 
