@@ -1,0 +1,284 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Yogi Associates website: user manual for the admin panel</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+@page{size:A4;margin:17mm 16mm 18mm;@bottom-left{content:"Admin panel manual";font:8pt "Segoe UI",sans-serif;color:#6b6f75}@bottom-right{content:counter(page);font:600 9pt "Segoe UI",sans-serif;color:#101D2B}}
+@page cover{margin:0;@bottom-left{content:none}@bottom-right{content:none}}
+:root{--n:#101D2B;--g:#C5A46D;--i:#F7F3EA;--l:#ddd3c1;--m:#5b626b}
+*{box-sizing:border-box}body{margin:0;font:10.2pt/1.5 "Segoe UI","Nirmala UI",sans-serif;color:#1c232b;-webkit-print-color-adjust:exact}
+h1,h2,.cover b{font-family:"Cormorant Garamond",Georgia,serif;color:var(--n);font-weight:600;line-height:1.15}
+h1{font-size:25pt;margin:0 0 4mm;padding-bottom:2.5mm;border-bottom:1.5pt solid var(--g);break-before:page;break-after:avoid}h1 small{display:block;font:600 8.5pt "Segoe UI",sans-serif;color:#8a6a34;margin-bottom:1mm}
+h2{font-size:16.5pt;margin:7mm 0 2mm;break-after:avoid}h3{font-size:10.8pt;margin:4.5mm 0 1mm;color:var(--n);break-after:avoid}
+p{margin:0 0 2.6mm;orphans:3;widows:3}ul,ol{margin:0 0 3mm;padding-left:5.5mm}li{margin:0 0 1mm;break-inside:avoid}
+b.k{font-weight:600;color:var(--n);background:#efe7d8;border-radius:2pt;padding:0 1.3mm;white-space:nowrap}code{font:9pt Consolas,monospace;background:#f1efe9;padding:0 1mm}
+.shot{break-inside:avoid;margin:2.5mm 0 5mm}.shot img{display:block;width:100%;border:.6pt solid #b9b2a4}.sec .shot img{width:88%}
+.side{display:grid;grid-template-columns:var(--c,46%) 1fr;gap:6mm;align-items:start}.side img{width:100%}.side ol.key{columns:1;margin:0}
+ol.key{list-style:none;padding:0;margin:2.5mm 0 0;columns:2;column-gap:7mm;counter-reset:k;font-size:9.4pt;line-height:1.42}ol.key li{counter-increment:k;position:relative;padding-left:7mm;margin-bottom:1mm;min-height:5.8mm}ol.key li::before{content:counter(k);position:absolute;left:0;top:0;width:5mm;height:5mm;border-radius:50%;background:#B3261E;color:#fff;font:700 8pt/5mm "Segoe UI",sans-serif;text-align:center}
+table{border-collapse:collapse;width:100%;margin:1mm 0 4mm;font-size:9.3pt;line-height:1.4}th,td{border:.5pt solid var(--l);padding:1.5mm 2mm;text-align:left;vertical-align:top}thead{display:table-header-group}thead th{background:var(--n);color:#fff;font-weight:600}tbody th{font-weight:600;background:var(--i);width:30%}tr{break-inside:avoid}
+.note{border-left:2.5pt solid var(--g);background:var(--i);padding:2.2mm 3.5mm;margin:0 0 4mm;break-inside:avoid}.warn{border-color:#B3261E;background:#fbefed}.note p:last-child,.note ul:last-child{margin-bottom:0}.note b:first-child{color:var(--n)}
+ul.check{list-style:none;padding:0}ul.check li{padding-left:7mm;position:relative;margin-bottom:1.7mm}ul.check li::before{content:"";position:absolute;left:0;top:.7mm;width:3.6mm;height:3.6mm;border:.9pt solid var(--n);background:#fff}
+.sizes td:not(:last-child){white-space:nowrap}.two{display:grid;grid-template-columns:1fr 1fr;gap:6mm}.two>div{break-inside:avoid}.do h3{color:#256b3c}.dont h3{color:#B3261E}.phones{display:grid;grid-template-columns:repeat(4,1fr);gap:4mm}.phones .shot{margin:0}.phones ol.key{columns:1;font-size:8.8pt}
+.note:has(+.shot),p:has(+.shot){break-after:avoid}.cover{page:cover;height:297mm;background:var(--n);color:#F5F1E8;padding:30mm 24mm;display:flex;flex-direction:column}.cover b{color:#F5F1E8;font-size:46pt;display:block;margin:34mm 0 6mm}.cover span{color:#E3C891;font-size:13pt}.cover p{font-size:12pt;max-width:120mm}.cover hr{width:34mm;border:0;border-top:2pt solid var(--g);margin:8mm 0}.cover small{margin-top:auto;font-size:9.5pt;color:#c9c5ba}
+#toc a{display:flex;align-items:baseline;gap:3mm;color:inherit;text-decoration:none;padding:1.9mm 0;border-bottom:.5pt solid var(--l);font-size:11pt}#toc a b{width:8mm;color:#8a6a34}#toc a i{margin-left:auto;font-style:normal;font-weight:600}a{color:#1d4f7c}
+</style></head><body>
+
+<div class="cover"><span>Yogi Associates website</span><b>User manual for the admin panel</b><hr><p>How to answer meeting requests, change the website, and keep everything safe and up to date.</p><p>For the advocates and the office staff who run the website. No technical knowledge is needed.</p><small>All names, numbers and requests in the pictures are samples.</small></div>
+
+<h1 id="c-toc">Contents</h1><nav id="toc">
+<a href="#c-start"><b>1</b>Start here<i></i></a><a href="#c-requests"><b>2</b>Meeting requests<i></i></a><a href="#c-messages"><b>3</b>Messages<i></i></a><a href="#c-times"><b>4</b>Opening times<i></i></a><a href="#c-edit"><b>5</b>Website content: how editing works<i></i></a><a href="#c-sections"><b>6</b>Website content: every section<i></i></a><a href="#c-pictures"><b>7</b>Pictures and the right sizes<i></i></a><a href="#c-brand"><b>8</b>Brand and style<i></i></a><a href="#c-email"><b>9</b>Email<i></i></a><a href="#c-launch"><b>10</b>Launch<i></i></a><a href="#c-people"><b>11</b>People and passwords<i></i></a><a href="#c-history"><b>12</b>History and backups<i></i></a><a href="#c-phone"><b>13</b>Using the panel on a phone<i></i></a><a href="#c-routine"><b>14</b>Routines and must-check lists<i></i></a><a href="#c-rules"><b>15</b>Dos, don’ts and best practice<i></i></a><a href="#c-trouble"><b>16</b>When something goes wrong<i></i></a><a href="#c-host"><b>17</b>Where the website runs<i></i></a><a href="#c-words"><b>18</b>Words used in this manual<i></i></a></nav>
+<div class="note" style="margin-top:7mm"><b>In a hurry?</b> Read chapter 1, then the “before every publish” list in chapter 14. Red numbers in the pictures match the numbered notes beside or below them.</div>
+
+<h1 id="c-start"><small>Chapter 1</small>Start here</h1>
+<p>The admin panel is the private side of the website. Visitors never see it. From it you answer meeting requests and change everything on the website, in English and Hindi.</p>
+<h2>Open the panel</h2>
+<p><b>On the office computer:</b> double-click <code>start.bat</code> in the website folder. A black window opens, and then the website. Keep the black window open: closing it stops the website. The panel is at <code>http://localhost:8080/admin</code>. This address works only on that computer.</p>
+<p><b>On the internet:</b> add <code>/admin</code> to the end of your website address.</p>
+<h2>The first sign-in</h2>
+<div class="shot side" style="--c:42%"><img src="shots/setup.jpg" alt=""><div><ol class="key"><li><b>Your name.</b> It is recorded when you answer a request, publish or confirm something.</li><li><b>Email address.</b> You sign in with it.</li><li><b>Password.</b> At least 10 characters. A few unrelated words are easy to remember and hard to guess.</li><li><b>Create sign-in.</b> The panel opens.</li></ol><p style="margin-top:4mm">This form appears only once. After that, the same address shows <b class="k">Sign in</b>.</p><p>On an internet server the form also asks for a <b>setup code</b>. Whoever put the website online finds it in the server’s log, or in the file <code>setup-code.txt</code> in its data folder.</p></div></div>
+<p>You stay signed in for 7 days on the same browser. Always press <b class="k">Sign out</b> on a shared computer. After 10 wrong tries you have to wait 15 minutes.</p>
+<h2>The panel at a glance</h2>
+<div class="shot"><img src="shots/glance.jpg" alt=""><ol class="key"><li><b>Logo.</b> Takes you back to Meeting requests.</li><li><b>Meeting requests.</b> The number shows how many are awaiting a first reply. <b>Messages</b>, beside it, counts messages not yet marked as answered.</li><li><b>Website content.</b> Text, tables, pictures, logo and colors.</li><li><b>Opening times.</b> When visitors may ask to meet. <b>Email</b> is next to it.</li><li><b>Launch.</b> What is left before the website goes live. <b>People</b> and <b>History</b> follow.</li><li><b>Open website.</b> Shows the website in a new tab, as visitors see it.</li><li><b>Sign out.</b></li><li><b>Search</b> by name, mobile number, email or reference.</li><li><b>To answer, Coming up, All.</b> Choose which requests to list.</li><li><b>A request.</b> Click it to open it.</li></ol></div>
+<h2>Your first hour, in the best order</h2>
+<ol><li>Create the first sign-in, then add the other advocate under <b class="k">People</b>.</li><li>In <b class="k">Website content</b>, open <b>Contact and hours</b>. Enter the real address, telephone numbers and email address.</li><li>Open <b>Advocates</b>. Fill in the details table, biographies and career timelines, and upload the portraits.</li><li>Check <b>Home page</b> and <b>Practice areas</b>. Then fill in the Hindi text everywhere.</li><li>Have an advocate read <b>Notices and policies</b>.</li><li>Press <b class="k">Preview</b>, look at everything, then <b class="k">Publish</b>.</li><li>Set your <b class="k">Opening times</b>, including closed dates.</li><li>Set up <b class="k">Email</b> and send yourself a test.</li><li>Open <b class="k">Launch</b> and finish what it lists.</li><li>Open <b class="k">History</b> and press <b class="k">Download a backup</b>.</li></ol>
+
+<h1 id="c-requests"><small>Chapter 2</small>Meeting requests</h1>
+<p>A visitor chooses a day and time from your opening times and sends a request. <b>A request is not an appointment.</b> The website tells the visitor so. The meeting is fixed only when you confirm it, or when the visitor accepts another time that you suggested.</p>
+<p><b class="k">To answer</b> lists requests that are still open. <b class="k">Coming up</b> lists confirmed meetings from today onwards, the nearest first. <b class="k">All</b> lists everything. While you stay on the list, it checks for new requests every minute.</p>
+<div class="shot"><img src="shots/request.jpg" alt=""><ol class="key"><li><b>Name and reference.</b> The visitor has the same reference.</li><li><b>Confirm this time.</b> Fixes the meeting.</li><li><b>Suggest another time.</b> Offers a different open time.</li><li><b>Decline.</b> Refuses the request.</li><li><b>Details.</b> Click the mobile number to call, or the email address to write.</li></ol></div>
+<h2>Answering a request</h2>
+<div class="shot side" style="--c:54%"><img src="shots/confirm.jpg" alt=""><div><h3 style="margin-top:0">Confirm</h3><ol class="key"><li><b>Message to the visitor</b>, if you want one. For a video call, paste the call link here. For a telephone meeting, say who will call and from which number.</li><li><b>Confirm.</b> Nothing is sent before you press this.</li><li><b>Back</b>, without changing anything.</li></ol></div></div>
+<div class="shot side" style="--c:54%"><img src="shots/suggest.jpg" alt=""><div><h3 style="margin-top:0">Suggest another time</h3><ol class="key"><li><b>Day</b> and</li><li><b>Time.</b> Only free times from your opening times are offered.</li><li><b>Message to the visitor</b>, if you want one.</li><li><b>Send suggestion.</b> The visitor accepts or cancels it on the website.</li></ol></div></div>
+<p><b>Decline</b> works like Confirm. The email tells the visitor that this is not advice on their matter and that, if a deadline is near, they should speak to another advocate soon.</p>
+<div class="note"><b>Is email set up?</b> If it is, the panel says “Done. An email is on its way to the visitor.” If not, it says “Done. Email is not set up, so please tell the visitor yourself.” Then call the visitor. They can also check on the website, on the page “Already sent a request? Check it here”, with the reference and their mobile number.</div>
+<h2>What each status means</h2>
+<table><thead><tr><th>Status</th><th>Meaning</th><th>What you can do</th></tr></thead><tbody>
+<tr><th>Awaiting reply</th><td>New. The time is held for this visitor.</td><td>Confirm, suggest another time, or decline.</td></tr>
+<tr><th>New time suggested</th><td>You offered another time, which is now held. The visitor has not answered yet.</td><td>Wait, confirm it yourself (for example after a call), suggest another, or decline.</td></tr>
+<tr><th>Confirmed</th><td>The meeting is fixed.</td><td>Suggest another time, mark it completed, or cancel.</td></tr>
+<tr><th>Declined</th><td>You refused. The time is free again.</td><td>Nothing more. The visitor may send a new request.</td></tr>
+<tr><th>Cancelled</th><td>You or the visitor cancelled. The time is free again.</td><td>Nothing more.</td></tr>
+<tr><th>Completed</th><td>You marked the meeting as held. No email is sent.</td><td>Nothing more.</td></tr></tbody></table>
+<div class="note warn"><b>Declined, Cancelled and Completed cannot be undone.</b> Read the name and time again before you press.</div>
+<h2>A confirmed meeting</h2>
+<div class="shot side" style="--c:38%"><img src="shots/confirmed.jpg" alt=""><div><ol class="key"><li><b>Suggest another time.</b> The status changes back to “New time suggested”, so the meeting is no longer confirmed until the visitor accepts.</li><li><b>Mark completed</b>, after the meeting.</li><li><b>Cancel the meeting.</b> You can add a message first.</li></ol><p style="margin-top:4mm">When email is set up, the confirmation email also carries a calendar file for the visitor.</p></div></div>
+<h2>Calendar, notes and deletion</h2>
+<p>Old requests delete themselves. The time limit is 12 months unless you change it on the Launch page. A meeting still to come is kept until its day has passed.</p>
+<div class="shot side" style="--c:38%"><img src="shots/notes.jpg" alt=""><ol class="key"><li><b>Add to Google Calendar.</b> Opens Google Calendar with the meeting filled in. Press Save there.</li><li><b>Calendar file.</b> For Outlook, Apple Calendar and others.</li><li><b>Private office note.</b> Only people who sign in here can read it. It is saved when you click outside the box, and the panel says “Note saved”.</li><li><b>History</b> of the request, and the date on which it will be deleted.</li><li><b>Delete now.</b> Removes the request and its emails for good. Use it when a person asks you to delete their details.</li></ol></div>
+
+<h1 id="c-messages"><small>Chapter 3</small>Messages</h1>
+<p>Messages come from the short form in the Contact section of the website. The panel does not send replies to them: call or write to the person yourself, then mark the message.</p>
+<div class="shot"><img src="shots/messages.jpg" alt=""><ol class="key"><li><b>The number</b> of messages not yet marked as answered.</li><li><b>Number or email address.</b> Click it to call or write.</li><li><b>Mark as answered</b>, after you have replied. The card turns white.</li><li><b>Delete.</b> Removes the message for good.</li><li><b>Mark as not answered.</b> Puts it back in the count.</li></ol></div>
+<h1 id="c-times"><small>Chapter 4</small>Opening times</h1>
+<p>These are the times visitors can ask for. Changes here do not wait for Publish: they show on the website as soon as you press <b class="k">Save opening times</b>. Until then nothing is saved.</p>
+<div class="shot"><img src="shots/times.jpg" alt="" style="width:92%"><ol class="key"><li><b>Take meeting requests on the website.</b> Untick it to pause. Visitors then read “Online requests are paused. Please call the office.”</li><li><b>Ways to meet.</b> Tick at least one.</li><li><b>Length of a meeting</b>, 10 to 240 minutes.</li><li><b>Break between meetings</b>, 0 to 240 minutes.</li><li><b>Earliest request.</b> With 24, a visitor cannot ask for a time less than 24 hours away.</li><li><b>Latest request.</b> With 60, visitors can choose a day up to 60 days ahead (1 to 180).</li><li><b>Start and end</b> of a period. A meeting must fit fully inside it.</li><li><b>× removes</b> that period. A day without periods is closed.</li><li><b>+ adds</b> a period on that day.</li><li><b>Closed date and reason.</b> Only the office sees the reason.</li><li><b>Add a closed date</b> for court holidays, travel or days in court.</li><li><b>Save opening times.</b></li></ol></div>
+<div class="note"><b>Example.</b> A period from 10:30 to 13:00, with 45-minute meetings and a 15-minute break, gives visitors two times: 10:30 and 11:30. The next one would start at 12:30 and end after 13:00, so it is not offered.</div>
+<div class="note warn"><b>A closed date does not cancel meetings.</b> Requests already made for that day stay. Open <b>Coming up</b> and tell those visitors yourself. The office hours written in the Contact section do not change either: edit them there.</div>
+
+<h1 id="c-edit"><small>Chapter 5</small>Website content: how editing works</h1>
+<p>Everything you change goes into a <b>draft</b>, which saves itself about a second after you stop typing. Visitors see nothing new until you press <b class="k">Publish</b>. So you can try things safely.</p>
+<div class="shot"><img src="shots/editor.jpg" alt=""><ol class="key"><li><b>Sections.</b> Every part of the website. Click one to edit it.</li><li><b>State.</b> “Draft saved. The website has not changed yet.”, “Everything is published.”, or a red message about something to correct.</li><li><b>English and हिंदी.</b> Switches every box between the two languages.</li><li><b>Undo.</b> Takes back the last change, up to 60 steps.</li><li><b>Preview.</b> Shows the draft.</li><li><b>Publish.</b> Puts the whole draft on the website.</li><li><b>Discard the whole draft.</b> Throws away everything since the last publish, in all sections. It cannot be undone.</li><li><b>A text box.</b> Click and type.</li></ol></div>
+<div class="note"><b>There is one draft for the whole office.</b> Publish sends all of it, including what a colleague has half finished. Ask before you publish, and do not edit at the same time as someone else.</div>
+<h2>Two languages</h2>
+<p>Write the English text, switch to <b class="k">हिंदी</b> and write the Hindi. An empty Hindi box shows the English text in grey as a guide. Where Hindi is missing, the Hindi website shows the English text.</p>
+<h2>The list of sections</h2>
+<div class="shot side" style="--c:40%"><img src="shots/side.jpg" alt=""><div><ol class="key"><li><b>Brand and style, Home page</b> and <b>Notices and policies</b> are always there. They cannot be moved or hidden.</li><li><b>Shown or Hidden.</b> Press it to switch. A hidden section keeps its text.</li><li><b>↑</b> moves the section up the page.</li><li><b>↓</b> moves it down.</li><li><b>Add a section.</b> Makes a new one with its own text, picture and table. It starts hidden, so press <b>Hidden</b> when it is ready.</li></ol><p style="margin-top:4mm">These changes also wait for Publish.</p><p><b>Experience figures</b> and <b>Client feedback</b> stay hidden until someone confirms on the Launch page that they may be published. The panel tells you if you try.</p></div></div>
+<h2>Preview</h2>
+<div class="shot"><img src="shots/preview.jpg" alt=""><ol class="key"><li><b>Computer</b> or <b>Phone.</b> Always look at both.</li><li><b>Open the full preview with the 3D walk.</b> Opens a new tab, exactly as visitors would see it.</li><li><b>The draft.</b> It follows your changes as they are saved.</li></ol></div>
+<p>The preview inside the panel shows <b>every</b> section, even hidden ones, so that you can check them. The full preview shows only what visitors would see.</p>
+<h2>Tables</h2>
+<div class="shot"><img src="shots/stable.jpg" alt=""><ol class="key"><li><b>Column heading.</b> Click it to rename the column.</li><li><b>←</b> moves the column to the left.</li><li><b>×</b> removes the column with everything in it.</li><li><b>↑ ↓ ×</b> move or remove a row.</li><li><b>Add row.</b></li><li><b>Add column.</b> Up to 8 columns and 100 rows.</li></ol></div>
+<h2>Lists with one entry at a time</h2>
+<p>Advocates, practice areas, links, articles and client comments show the names in a row. Click a name to edit that entry. The arrows and the × at the top right of the entry move or remove it. The add button is at the end of the row of names. If you remove something by mistake, press <b class="k">Undo</b>.</p>
+<h2>Text marks</h2>
+<p>Articles, policies and extra sections understand a few simple marks:</p>
+<table><thead><tr><th>You type</th><th>Visitors see</th></tr></thead><tbody><tr><td>An empty line</td><td>A new paragraph</td></tr><tr><td><code>## What to bring</code></td><td>A heading: <b>What to bring</b></td></tr><tr><td><code>- Identity card</code></td><td>A line in a list, with a dot in front</td></tr><tr><td><code>Bring the **original** papers</code></td><td>Bring the <b>original</b> papers</td></tr><tr><td><code>[eCourts](https://ecourts.gov.in)</code></td><td>The word eCourts as a link</td></tr></tbody></table>
+
+<div class="sec"><h1 id="c-sections"><small>Chapter 6</small>Website content: every section</h1>
+<h2 style="margin-top:0">Home page</h2>
+<p>The first thing visitors see. See the picture at the start of chapter 5.</p>
+<table><tbody><tr><th>Office name</th><td>Shown in the header and at the foot. It must not be empty.</td></tr><tr><th>Line under the name</th><td>For example, “Advocates, Jaipur”.</td></tr><tr><th>Large headline</th><td>Keep it short, so that it fits on a phone.</td></tr><tr><th>Designation and place</th><td>The line below the advocates’ names.</td></tr><tr><th>Short introduction</th><td>One or two sentences, up to 400 letters.</td></tr><tr><th>Description for search engines</th><td>About 150 characters. Shown under the website name in search results.</td></tr></tbody></table>
+<h2>Advocates</h2><h3>Heading and 3D walk</h3>
+<div class="shot"><img src="shots/about-walk.jpg" alt=""><ol class="key"><li><b>Three tabs.</b> Each holds a part of this section.</li><li><b>Section heading.</b></li><li><b>Introduction</b> below the heading. It may stay empty.</li><li><b>Advocates in the 3D walk.</b> Ticked advocates appear in the walk and under the main headline. Everyone appears in the section below it. One to three works best.</li></ol></div>
+<h3>Details table</h3>
+<div class="shot"><img src="shots/about-table.jpg" alt=""><ol class="key"><li><b>Name of the detail</b>, such as Qualifications. Click it to rename it.</li><li><b>Name of the advocate.</b></li><li><b>←</b> moves the advocate to the left.</li><li><b>×</b> above a column removes the advocate from the website, with the portrait and biography.</li><li><b>↑ ↓</b> change the order of the details.</li><li><b>×</b> removes that detail for everyone.</li><li><b>Add row</b> adds a detail, such as “Memberships”.</li><li><b>Add advocate</b> adds a column.</li></ol></div>
+<p>Empty cells are left out on the website. With more than three advocates, or on a phone, the table shows one advocate at a time: choose the name above it.</p>
+<h3>Portraits and careers: Portrait</h3>
+<div class="shot"><img src="shots/portrait.jpg" alt=""><ol class="key"><li><b>Choose the advocate.</b></li><li><b>Add advocate.</b></li><li><b>↑ ↓</b> change the order of the advocates.</li><li><b>×</b> removes the advocate.</li><li><b>The portrait.</b> Drag it until the face sits well.</li><li><b>Upload or replace the portrait.</b> You can also drop a file on the arch.</li><li><b>Best size</b>, and whether your picture is sharp enough.</li><li><b>Enlarge.</b></li><li><b>Size on the website.</b></li><li><b>Reset</b> the position and size.</li></ol></div>
+<div class="note"><b>For a good portrait:</b> stand in daylight, facing a window, in front of a plain wall. Hold the phone upright at eye level and leave space above the head. Take all portraits in the same place. Use the original photo, not a copy made smaller by a chat app.</div>
+<h3>Portraits and careers: Name and biography</h3>
+<div class="shot"><img src="shots/bio.jpg" alt=""><ol class="key"><li><b>Full name.</b> An English name is required.</li><li><b>Designation</b>, such as “Advocate, Jaipur”.</li><li><b>Short introduction</b>, up to 260 letters. It is printed in the book in the 3D walk.</li><li><b>Biography</b>, up to 3,000 letters.</li></ol></div>
+<h3>Portraits and careers: Career timeline</h3>
+<div class="shot"><img src="shots/timeline.jpg" alt=""><ol class="key"><li><b>Year.</b></li><li><b>Milestone</b>, such as “Enrolled as an advocate”.</li><li><b>Place.</b></li><li><b>Add row.</b> Up to 20 milestones.</li></ol></div>
+<h2>Practice areas</h2>
+<div class="shot"><img src="shots/practice.jpg" alt=""><ol class="key"><li><b>Choose an area.</b> <b>Add practice area</b> is at the end of the names. Up to 16 areas.</li><li><b>Area of law.</b></li><li><b>Description.</b></li><li><b>Icon.</b> Click the one that fits.</li><li><b>Matters in this area.</b> Up to 12.</li><li><b>Add row</b> adds a matter.</li></ol></div>
+<p>The second tab, <b>Heading and picture</b>, holds the section heading, introduction and picture. On the live website this section stays hidden until someone confirms on the Launch page that it may be published.</p>
+<h2>Experience figures</h2>
+<div class="note warn"><b>Use real numbers that you can prove.</b> Never describe matters handled as cases won.</div>
+<div class="shot"><img src="shots/figures.jpg" alt=""><ol class="key"><li><b>Number.</b></li><li><b>What it counts.</b></li><li><b>Add row.</b> Up to 8 figures.</li></ol></div>
+<p>The tab <b>Table</b> works as described under “Tables” in chapter 5. When every cell after the first column is a number, the website adds a total row. The tab <b>Heading</b> holds the heading and introduction.</p>
+<h2>Principles</h2>
+<div class="shot"><img src="shots/principles.jpg" alt=""><ol class="key"><li><b>Principle</b>, in a few words.</li><li><b>Explanation</b>, in one sentence.</li><li><b>Add row.</b> Up to 12.</li></ol></div>
+<p>The tab <b>Heading and picture</b> holds the section heading and the wide picture behind the text.</p>
+<h2>Official links</h2>
+<div class="shot"><img src="shots/links.jpg" alt=""><ol class="key"><li><b>Choose a link.</b> The first four also appear at the foot of every page.</li><li><b>Add link.</b></li><li><b>Name.</b></li><li><b>Description.</b></li><li><b>Web address.</b> The full address, starting with https://</li><li><b>Icon.</b></li></ol></div>
+<p>Link only to official court and government websites. Open every link once after you publish.</p>
+<h2>Articles</h2>
+<div class="shot"><img src="shots/article.jpg" alt=""><ol class="key"><li><b>Choose an article.</b> “(hidden)” after the title means visitors do not see it.</li><li><b>Add article.</b> A new article starts hidden.</li><li><b>Show this article on the website.</b></li><li><b>Title.</b></li><li><b>Article.</b> Use the text marks from chapter 5. The reading time is worked out for you.</li></ol></div>
+<div class="shot"><img src="shots/article2.jpg" alt=""><ol class="key"><li><b>Category.</b></li><li><b>Date.</b> The newest article comes first and is shown largest.</li><li><b>Reviewed by.</b> The advocate who checked it.</li><li><b>Page address.</b> Small letters, numbers and hyphens. Do not change it after publishing: links that people saved would stop working.</li></ol></div>
+<p>Below these is the article’s picture. The tab <b>Heading</b> holds the heading of the whole section.</p>
+<h2>Client feedback</h2>
+<div class="note warn"><b>Never write a comment yourself.</b> The section also needs a confirmation on the Launch page before it can be shown.</div>
+<div class="shot"><img src="shots/feedback.jpg" alt=""><ol class="key"><li><b>Add comment.</b></li><li><b>The office holds this client’s written consent.</b> Without this tick, visitors never see the comment.</li><li><b>Words approved by the client.</b></li><li><b>Name or approved initials</b>, with a category and a date.</li></ol></div>
+<h2>Meeting requests (the section on the website)</h2>
+<div class="shot"><img src="shots/consult.jpg" alt=""><ol class="key"><li><b>Section heading.</b></li><li><b>Notice above the send button.</b> It asks visitors not to send confidential papers through the form.</li></ol></div>
+<p>Days, times and ways to meet are set under <b class="k">Opening times</b>. The tab <b>Picture</b> holds the section picture.</p>
+<h2>Contact and hours</h2>
+<div class="shot"><img src="shots/contact.jpg" alt=""><ol class="key"><li><b>Section heading.</b></li><li><b>Address.</b></li><li><b>Telephone numbers</b>, one on each line, up to six. The first is used for the call buttons.</li><li><b>Email address.</b></li><li><b>Office hours, as shown.</b> This is only the wording. It does not change the times visitors can request.</li><li><b>Place to look for on Google Maps.</b></li></ol></div>
+<h2>Notices and policies</h2>
+<div class="shot"><img src="shots/notices.jpg" alt=""><ol class="key"><li><b>Disclaimer and conduct.</b></li><li><b>Privacy policy.</b> Leave <code>{retention}</code> and <code>{email}</code> as they are. The website fills them in.</li><li><b>Terms and conditions.</b></li><li><b>Disclaimer.</b> It is also added to every email to visitors.</li><li><b>Professional conduct notice.</b></li></ol></div>
+<p>An advocate should read all four before launch, and again after any change.</p>
+<h2>Your own sections</h2>
+<p>Press <b class="k">Add a section</b> below the list of sections. Good uses are office holidays, a changed address, or a list of papers to bring.</p>
+<div class="shot"><img src="shots/custom.jpg" alt=""><ol class="key"><li><b>Text.</b></li><li><b>Picture.</b> Optional. You can also set its size on the website.</li><li><b>Table.</b> Press <b>Add a table</b>. <b>Remove the table</b> takes it away again.</li><li><b>Section heading.</b></li><li><b>Text</b>, with the text marks from chapter 5.</li><li><b>Remove this section.</b> Undo brings it back until you publish or reload the page.</li></ol></div>
+
+</div><h1 id="c-pictures"><small>Chapter 7</small>Pictures and the right sizes</h1>
+<p>Every picture is handled in the same way. Use JPG, PNG or WebP. A photo from a phone is fine. Large pictures are made smaller for you, and the place where the photo was taken is removed from the file.</p>
+<div class="shot"><img src="shots/picture.jpg" alt=""><ol class="key"><li><b>The picture in its frame.</b> Drag it, or click it and use the arrow keys. What you see in the frame is what visitors see.</li><li><b>Use my own picture</b>, <b>Add picture</b> or <b>Replace picture.</b> You can also drop a file on the frame. <b>Use the built-in picture</b> goes back.</li><li><b>Best size</b> for this place. After an upload, the panel tells you whether yours is large enough.</li><li><b>Enlarge</b>, up to 4 times. After you click the picture, the mouse wheel does the same.</li><li><b>Reset</b> the position and size.</li></ol></div>
+<h2>Best picture sizes</h2>
+<table class="sizes"><thead><tr><th>Where</th><th>Best size in pixels</th><th>At least</th><th>Shape</th></tr></thead><tbody>
+<tr><th>Portrait of an advocate</th><td>1200 × 1600</td><td>600 × 800</td><td>Upright, 3:4, some space above the head</td></tr>
+<tr><th>Principles; Contact</th><td>2560 × 1440</td><td>1600 × 900</td><td>Wide, 16:9</td></tr>
+<tr><th>Practice areas; Meeting requests</th><td>1600 × 1200</td><td>1000 × 750</td><td>Wide, 4:3</td></tr>
+<tr><th>Article</th><td>2000 × 1250</td><td>1200 × 750</td><td>Wide, 16:10</td></tr>
+<tr><th>Your own section</th><td>1800 × 1200</td><td>1000 × 670</td><td>Wide, 3:2</td></tr>
+<tr><th>Logo, both kinds</th><td>1200 × 600</td><td>400 wide</td><td>PNG or SVG, clear background, no empty space around it</td></tr>
+<tr><th>Browser icon</th><td>512 × 512</td><td>180 × 180</td><td>Square</td></tr>
+<tr><th>Sharing picture</th><td>1200 × 630</td><td>600 × 315</td><td>Wide</td></tr></tbody></table>
+<div class="note"><b>What the panel refuses.</b> Files over 40 MB, files that are not pictures, portraits and section pictures smaller than 400 pixels on either side, sharing pictures smaller than 400, browser icons smaller than 180, and logos smaller than 64.</div>
+
+<div class="sec"><h1 id="c-brand"><small>Chapter 8</small>Brand and style</h1>
+<h2 style="margin-top:0">Logo and files</h2>
+<div class="shot"><img src="shots/brand.jpg" alt=""><ol class="key"><li><b>Main logo</b>, for dark backgrounds: the header, the foot, the books and the 3D building. A light-colored logo works best.</li><li><b>Logo for light backgrounds.</b> Optional. Used on book pages. Without it, the main logo is used.</li><li><b>Browser icon</b>, the small picture on the browser tab.</li><li><b>Sharing picture</b>, shown when someone shares the link.</li><li><b>Logo height in the header.</b></li><li><b>Show the office name beside my logo.</b> Untick it when your logo already contains the name.</li></ol></div>
+<p><b class="k">Remove</b> below a file goes back to the built-in one.</p>
+<h2>Colors</h2>
+<div class="shot"><img src="shots/colors.jpg" alt=""><ol class="key"><li><b>Ready sets.</b> One click changes all three colors.</li><li><b>Dark:</b> header, foot and text.</li><li><b>Light:</b> page background.</li><li><b>Accent:</b> buttons, lines and icons.</li><li><b>Sample</b> of your colors together. If text would be hard to read, the panel says so and does not save the colors.</li></ol></div>
+<h2>Style and building</h2>
+<div class="shot"><img src="shots/style.jpg" alt=""><ol class="key"><li><b>Headings:</b> classic serif or modern.</li><li><b>Corners:</b> square or rounded.</li><li><b>Indian court</b> building in the 3D walk and pictures.</li><li><b>Classical</b> building.</li></ol></div>
+
+</div><h1 id="c-email"><small>Chapter 9</small>Email</h1>
+<p>With a mail account set up, visitors hear back automatically and the office is told about new requests. Without one, requests still arrive in the panel, but nobody gets an email.</p>
+<div class="shot"><img src="shots/email.jpg" alt=""><ol class="key"><li><b>An email.</b> Click it to read it. The last 200 are listed.</li><li><b>Status:</b> Sent, Sending, Failed, or Not sent (email was not set up at that time).</li><li><b>Mail server.</b> For Gmail, <code>smtp.gmail.com</code></li><li><b>Port.</b> Usually 587, sometimes 465.</li><li><b>User name.</b> Usually the full email address.</li><li><b>Password.</b> For Gmail, an app password. It is never shown again. Leave the box empty to keep the saved one.</li><li><b>Send from.</b> The address visitors see.</li><li><b>Tell the office at.</b> New requests and messages are announced here.</li><li><b>Save.</b></li><li><b>Send me a test.</b> Goes to the address you sign in with. Save first: the test uses the saved settings.</li></ol></div>
+<h2>Set up Gmail</h2>
+<ol><li>In the Google account, under Security, switch on 2-Step Verification.</li><li>Create an <b>app password</b> there, and copy it. Your normal Gmail password will not work.</li><li>In the panel, enter <code>smtp.gmail.com</code>, port <code>587</code>, your full Gmail address as the user name, and the app password.</li><li>Enter the same address under <b>Send from</b>, and the office address under <b>Tell the office at</b>.</li><li>Press <b class="k">Save</b>, then <b class="k">Send me a test</b>. Look in your inbox, and in spam.</li></ol>
+<div class="note"><b>Changed the mail server or user name?</b> Enter the password again. The old one is dropped for safety.</div>
+<h2>An email that was not sent</h2>
+<div class="shot side" style="--c:56%"><img src="shots/emailopen.jpg" alt=""><div><p>The red line shows why it failed.</p><ol class="key"><li><b>Copy the text</b>, to send it yourself in another way.</li><li><b>Send now.</b> Tries again.</li><li><b>Close.</b></li></ol></div></div>
+<h2>Which emails visitors get</h2>
+<table><tbody><tr><th>After sending a request</th><td>“We have your request”. It says that this is not a confirmed appointment yet.</td></tr><tr><th>Confirm</th><td>“Your meeting is confirmed”, with the time, your message and a calendar file.</td></tr><tr><th>Suggest another time</th><td>“Another time for your meeting”, with your message and how to accept or cancel.</td></tr><tr><th>Decline, or cancel</th><td>A short notice, with your message.</td></tr></tbody></table>
+<p>Emails are written in the language the visitor chose. They contain a link to the request once the website address is entered on the Launch page.</p>
+
+<h1 id="c-launch"><small>Chapter 10</small>Launch</h1>
+<p>Until launch, the website is in <b>preview</b>: it shows a notice that its details are samples, and asks search engines not to list it. Anyone who knows the address can still open it and send requests.</p>
+<div class="shot"><img src="shots/launch.jpg" alt=""><ol class="key"><li><b>Preview or Live.</b></li><li><b>The list.</b> Required items block the launch. Advised items do not. Click an underlined item to go to the right page.</li><li><b>Notices approved.</b> This is ticked under Website settings, below.</li><li><b>Bar Council confirmation.</b> An advocate ticks a section only after checking it. The name and date are recorded.</li></ol></div>
+<h2>The list, item by item</h2>
+<table><thead><tr><th>Item</th><th>Kind</th><th>How to finish it</th></tr></thead><tbody>
+<tr><th>Replace every sample detail with real ones</th><td>Required</td><td>The names below the item show where samples are left. Any text with the word “sample” (or “नमूना”) or an enrolment number starting R/0000 counts, in both languages. Publish afterwards: the list checks the published website, not the draft.</td></tr>
+<tr><th>An advocate has read the privacy policy, terms, disclaimer and conduct notice</th><td>Required</td><td>Read them, then tick the box under Website settings and press Save settings.</td></tr>
+<tr><th>Enter the website address</th><td>Required</td><td>Under Website settings. It must start with https://</td></tr>
+<tr><th>Upload a portrait of each advocate</th><td>Advised</td><td>Website content, Advocates.</td></tr>
+<tr><th>Fill in the Hindi text everywhere</th><td>Advised</td><td>The number shows how many texts are missing.</td></tr>
+<tr><th>Confirm that a section may be published</th><td>Advised</td><td>Tick it under Bar Council confirmation. Until then visitors to the live website do not see that section.</td></tr>
+<tr><th>Open the admin panel over https</th><td>Advised</td><td>Appears once an address is entered. Open the panel at your https address.</td></tr>
+<tr><th>Set up email</th><td>Advised</td><td>See chapter 9.</td></tr></tbody></table>
+<h2>Bar Council confirmation</h2>
+<p>The panel reminds you that Rule 36 restricts what advocates may publish. It cannot decide this for you. An advocate checks each section and ticks it:</p>
+<table><tbody><tr><th>Practice areas</th><td>The advocates handle these areas, and showing them this way is permitted.</td></tr><tr><th>Experience figures</th><td>Every number is true and can be proved, and publishing it is permitted.</td></tr><tr><th>Client feedback</th><td>Publishing client comments is permitted, and each client has agreed in writing.</td></tr></tbody></table>
+<p>Removing a tick hides the section from visitors to the live website at once.</p>
+<h2>Website settings</h2>
+<div class="shot side" style="--c:50%"><img src="shots/launch2.jpg" alt=""><ol class="key"><li><b>Website address</b>, such as <code>https://www.example.in</code>, without a page name after it.</li><li><b>Delete requests and messages after</b> this many months, 1 to 120. The privacy policy shows this number.</li><li><b>An advocate has read and approved the notices and policies.</b></li><li><b>Save settings.</b> Nothing here is kept before you press it.</li></ol></div>
+<p>When no required item is left, the grey button turns into <b class="k">Make the website live</b>. The sample notice disappears and search engines may list the website. <b class="k">Return to preview</b> goes back.</p>
+
+<h1 id="c-people"><small>Chapter 11</small>People and passwords</h1>
+<p>Give each person their own sign-in. Everyone listed here can read all requests and change everything, so add only people you trust with clients’ details.</p>
+<div class="shot"><img src="shots/people.jpg" alt=""><ol class="key"><li><b>Remove</b> a person. They are signed out at once. Their work stays.</li><li><b>Name, email address and first password</b> of a new person.</li><li><b>Add a person.</b> Tell them the password in person or by phone, and ask them to change it.</li><li><b>Current and new password.</b></li><li><b>Change my password.</b> Your other devices are signed out.</li></ol></div>
+<ul><li>You cannot remove yourself. Someone else has to do it.</li><li>A name or email address cannot be edited. Remove the person and add them again.</li><li>When someone leaves the office, remove them the same day.</li></ul>
+<h2>A forgotten password</h2>
+<p><b>The quick way:</b> a colleague who can sign in removes the person and adds them again with a new password.</p>
+<p><b>If nobody can sign in,</b> on the computer that holds the website: open the website folder, type <code>cmd</code> in the address bar of the folder window and press Enter. Then type the line below with your own email address, and enter a new password. The letters stay invisible while you type.</p>
+<p><code>python server.py reset-password name@example.com</code></p>
+
+<h1 id="c-history"><small>Chapter 12</small>History and backups</h1>
+<div class="shot" style="margin-bottom:3mm"><img src="shots/history.jpg" alt=""><ol class="key"><li><b>Bring in content from a backup.</b> For a move to another computer or host.</li><li><b>Download a backup.</b> One zip file with everything.</li><li><b>A published version</b>, with the date and the person. The last 50 are kept.</li><li><b>Restore as draft.</b> Makes that version your draft. Check it, then publish.</li></ol></div>
+<div class="note warn"><b>Restore as draft replaces the draft you are working on, without asking.</b> Publish or finish your current changes first.</div>
+<h2>What is in a backup</h2>
+<table><thead><tr><th></th><th>In the backup file</th><th>Used by “Bring in content”</th></tr></thead><tbody><tr><th>Website text, tables and pictures</th><td>Yes</td><td>Yes, as a draft</td></tr><tr><th>Requests, messages and emails</th><td>Yes</td><td>No</td></tr><tr><th>Sign-ins</th><td>Yes</td><td>No</td></tr><tr><th>Opening times, mail account, website address</th><td>Yes</td><td>No. Set them again.</td></tr></tbody></table>
+<div class="note warn"><b>A backup holds visitors’ personal details and your mail password.</b> Keep it on a private drive. Do not send it by email or chat.</div>
+<h2>Put everything back</h2>
+<p>A backup can restore everything, not only the content. Ask the person who looks after the computer:</p>
+<ol><li>Close the black window, and keep a copy of the <code>data</code> folder in the website folder.</li><li>Put the <code>data</code> folder from the backup zip in the same place.</li><li>Start the website again with <code>start.bat</code>.</li></ol>
+
+<h1 id="c-phone"><small>Chapter 13</small>Using the panel on a phone</h1>
+<p>Everything works on a phone. Use it to answer requests on the way to court. For long texts and tables a computer is easier.</p>
+<div class="phones"><div class="shot"><img src="shots/p-list.jpg" alt=""><ol class="key"><li><b>Menu</b> opens all pages.</li><li><b>Choose</b> which requests to list.</li><li><b>Tap a request.</b></li></ol></div><div class="shot"><img src="shots/p-menu.jpg" alt=""><ol class="key"><li><b>Menu</b> closes it again.</li><li><b>All pages.</b></li><li><b>Sign out.</b></li></ol></div><div class="shot"><img src="shots/p-request.jpg" alt=""><ol class="key"><li><b>Confirm,</b></li><li><b>suggest</b> or</li><li><b>decline.</b> Tap the number to call.</li></ol></div><div class="shot"><img src="shots/p-editor.jpg" alt=""><ol class="key"><li><b>Sections:</b> tap to choose one.</li><li><b>Language.</b></li><li><b>Publish.</b></li></ol></div></div>
+<div class="note" style="margin-top:6mm"><b>Tips.</b> The details of a request open below the list. Tables turn into cards, one for each row. Save the panel’s address as a bookmark. Lock your phone with a code, because the panel stays signed in for 7 days.</div>
+<div class="note"><b>The office computer’s own address</b> (<code>localhost</code>) does not open on a phone. The phone needs the website’s internet address.</div>
+
+<h1 id="c-routine"><small>Chapter 14</small>Routines and must-check lists</h1>
+<div class="two"><div><h2 style="margin-top:0">Every working day</h2><ul class="check"><li>Answer every request under <b>To answer</b>.</li><li>Look at <b>Coming up</b> for today and tomorrow.</li><li>Answer the messages, and mark them.</li><li>Mark yesterday’s meetings as completed.</li></ul></div><div><h2 style="margin-top:0">Every week</h2><ul class="check"><li>Add court holidays and days in court as closed dates.</li><li>On the Email page, look for <b>Failed</b> and <b>Not sent</b>.</li><li>Open the website on a phone and read the first page.</li><li>If anything changed, download a backup.</li></ul></div></div>
+<h2>Every month</h2><ul class="check"><li>Download a backup and store it privately. Delete old copies you no longer need.</li><li>Check under <b>People</b> that only current colleagues are listed.</li><li>Send yourself a request from the website, confirm it, and delete it.</li><li>Open every official link once.</li><li>Check the address, telephone numbers, hours, articles and figures. Correct what is out of date.</li></ul>
+<h2>Must check before every publish</h2>
+<ul class="check"><li>The state line shows no red message.</li><li>Names, numbers, dates and addresses are correct.</li><li>English and Hindi say the same thing.</li><li>You looked at the preview as <b>Computer</b> and as <b>Phone</b>.</li><li>Faces sit well in their frames, and pictures are sharp.</li><li>The right sections are Shown and Hidden.</li><li>Nothing promises a result, compares you with others, or names a client without consent.</li><li>Colleagues have finished their part of the draft.</li></ul>
+<p>After publishing, press <b class="k">Open website</b> and look at the page once more.</p>
+<div style="break-inside:avoid"><h2>Must check before launch</h2>
+<ul class="check"><li>No required item is left on the Launch page.</li><li>An advocate has read all notices and policies.</li><li>An advocate has decided on each Bar Council confirmation.</li><li>Every enrolment number and qualification is real.</li><li>The call button rings the right telephone.</li><li>The test email arrived, and a test request went from start to finish.</li><li>Opening times and closed dates are right for the next 60 days.</li><li>The website runs on hosting that keeps its data. See chapter 17.</li><li>A backup is stored in a private place.</li></ul></div>
+
+<h1 id="c-rules"><small>Chapter 15</small>Dos, don’ts and best practice</h1>
+<div class="two"><div class="do"><h3 style="margin-top:0">Do</h3><ul><li>Reply to requests the same working day.</li><li>Call the visitor when email is not set up.</li><li>Preview before every publish.</li><li>Fill in both languages.</li><li>Use facts that you can prove.</li><li>Get a client’s consent in writing before you use their words.</li><li>Give each person their own sign-in.</li><li>Sign out on shared computers.</li><li>Download backups regularly.</li><li>Delete a person’s details when they ask.</li></ul></div><div class="dont"><h3 style="margin-top:0">Don’t</h3><ul><li>Don’t tell anyone a meeting is fixed before it is confirmed.</li><li>Don’t give legal advice in the message to a visitor.</li><li>Don’t promise or suggest a result.</li><li>Don’t call matters handled “cases won”.</li><li>Don’t write client comments yourself.</li><li>Don’t put case details or client names on the website.</li><li>Don’t share one password between people.</li><li>Don’t edit at the same time as a colleague.</li><li>Don’t change an article’s page address after publishing.</li><li>Don’t send backups by email or chat.</li></ul></div></div>
+<h2>Best practice</h2>
+<ul><li><b>Change a little at a time.</b> Several small publishes are easier to check, and to take back, than one large one.</li><li><b>Write as you speak to a client.</b> Short sentences, everyday words. Explain a legal term where you use it.</li><li><b>Hide instead of removing.</b> A hidden section or article keeps its text, and you can show it again.</li><li><b>Keep private notes short.</b> Write only what the office needs. Everyone in the panel can read them.</li><li><b>Pause requests when nobody can answer,</b> for example during a long holiday. Untick “Take meeting requests on the website”.</li><li><b>Let a second person read</b> every article and every notice.</li><li><b>Finish one section completely,</b> in both languages, before you start the next.</li></ul>
+
+<h1 id="c-trouble"><small>Chapter 16</small>When something goes wrong</h1>
+<h2 style="margin-top:0">Messages the panel shows</h2>
+<table><thead><tr><th>Message</th><th>What to do</th></tr></thead><tbody>
+<tr><th>The server cannot be reached. Check that the website is running.</th><td>On the office computer, start <code>start.bat</code> again. On the internet, check your connection and try again after a minute.</td></tr>
+<tr><th>The email address or password is not right.</th><td>Check capital letters and the keyboard language. See “A forgotten password” in chapter 11.</td></tr>
+<tr><th>Too many tries. Wait 15 minutes.</th><td>Wait, then try again carefully.</td></tr>
+<tr><th>The setup code is not right. …</th><td>Copy the code again from the server’s log or its <code>setup-code.txt</code>.</td></tr>
+<tr><th>Someone else has changed the content since you opened it. Reload the page to see their version.</th><td>Copy your last text first, because it is not saved. Reload the page, then paste it in again.</td></tr>
+<tr><th>Fix the message shown first.</th><td>Read the red state line at the top. Correct that point, then publish.</td></tr>
+<tr><th>… please keep this under 400 characters</th><td>Shorten the text in the place named. The number differs from box to box.</td></tr>
+<tr><th>Official links: “…” needs a full address that starts with https://</th><td>Copy the whole address from the browser.</td></tr>
+<tr><th>An advocate has no name in English</th><td>Switch to English and enter the name.</td></tr>
+<tr><th>Confirm on the Launch page first that this may be published.</th><td>An advocate has to confirm the section. See chapter 10.</td></tr>
+<tr><th>Brand: the dark and light colors are too close …</th><td>Make one darker or the other lighter, or press Undo.</td></tr>
+<tr><th>This picture is only … pixels. Choose one of at least …</th><td>Use the original photo, not a small copy.</td></tr>
+<tr><th>This file cannot be opened as a picture. …</th><td>Some iPhone photos (HEIC) do this. Save the photo as JPG first.</td></tr>
+<tr><th>No open times. Add some under Opening times.</th><td>Every time is taken, closed or too soon. Add periods, or call the visitor.</td></tr>
+<tr><th>That time is not open. Choose another one. / Another request has just taken that time.</th><td>Open the request again and choose another time.</td></tr>
+<tr><th>The status has changed since you opened this. …</th><td>A colleague or the visitor was quicker. Reload the page and read the request again.</td></tr>
+<tr><th>Each period needs a start time before its end time. / Two periods on the same day overlap.</th><td>Correct the times on that day and save again.</td></tr>
+<tr><th>The email could not be sent. The mail server said: …</th><td>For Gmail, make a new app password. Check the server, port and user name.</td></tr>
+<tr><th>Finish the required items first: …</th><td>Finish the items named on the Launch page.</td></tr>
+<tr><th>This is not a backup of this website. …</th><td>Choose the zip file from History, exactly as it was downloaded.</td></tr></tbody></table>
+<h2>Questions</h2>
+<h3>I changed something, but visitors do not see it.</h3><p>Did you press <b class="k">Publish</b>? Is the section <b>Shown</b>? Practice areas, Experience figures and Client feedback also need a confirmation on the Launch page. Then reload the website.</p>
+<h3>I published a mistake.</h3><p>Correct it and publish again. Or open <b class="k">History</b>, restore the version before it, check it and publish.</p>
+<h3>Undo is grey.</h3><p>There is nothing to take back. Publishing and reloading the page clear the list of steps. Use History instead.</p>
+<h3>A visitor says that no time can be chosen.</h3><p>Check that requests are switched on, that the days have periods, that the dates are not closed, and how many hours “Earliest request” asks for.</p>
+<h3>A visitor cannot send another request.</h3><p>One person can have three open requests at a time. Answer the older ones first.</p>
+<h3>The black window says “Port 8080 is busy”.</h3><p>The website is probably running already. Open <code>http://localhost:8080</code>.</p>
+
+<h1 id="c-host"><small>Chapter 17</small>Where the website runs</h1>
+<h2 style="margin-top:0">On the office computer</h2>
+<p>The website runs while the black window is open, and only on that computer. Everything is stored in the <code>data</code> folder inside the website folder. Never delete that folder.</p>
+<h2>On Render, free plan</h2>
+<div class="note warn"><b>The free plan is only for trying the website out.</b> Do not give its address to clients.</div>
+<table><tbody><tr><th>Storage is temporary</th><td>After about 15 minutes without a visitor the website goes to sleep. When it wakes, restarts or is updated, everything entered there is gone: content, pictures, requests, messages, sign-ins and history.</td></tr><tr><th>You start again each time</th><td>The panel shows “Set up the office” again and asks for a new setup code from the Render log.</td></tr><tr><th>No email</th><td>The free plan blocks sending mail. Visitors and the office get no emails.</td></tr><tr><th>Slow first visit</th><td>The first visitor after a pause has to wait while the website wakes up.</td></tr></tbody></table>
+<h3>If you use the free plan for a trial</h3>
+<ul><li>Do the real work on the office computer.</li><li>Before a trial, use <b class="k">Download a backup</b> there and <b class="k">Bring in content from a backup</b> on Render, then publish.</li><li>If you changed something on Render that you want to keep, download a backup before you leave.</li></ul>
+<h2>For real clients</h2>
+<p>Use hosting that keeps files on a disk and can send email. On Render this is a paid service with a disk. The file <code>README.md</code> in the website folder has the steps for a technical person. After the move:</p>
+<ul class="check"><li>Create the first sign-in with the setup code, and add the other people.</li><li>Bring in the content from a backup, check it and publish.</li><li>Set opening times, email, website address and confirmations again.</li><li>Restart the website once, and check that everything is still there.</li></ul>
+
+<h1 id="c-words"><small>Chapter 18</small>Words used in this manual</h1>
+<table><tbody><tr><th>3D walk</th><td>The moving view of the building at the start of the website.</td></tr><tr><th>Admin panel</th><td>The private pages where the office works. The address ends in <code>/admin</code>.</td></tr><tr><th>App password</th><td>A separate password that Google makes for one program.</td></tr><tr><th>Backup</th><td>A copy of everything, in one zip file.</td></tr><tr><th>Draft</th><td>Saved changes that visitors do not see yet.</td></tr><tr><th>Hosting</th><td>A company’s computer that keeps the website on the internet day and night.</td></tr><tr><th>https</th><td>A secure connection. The address starts with https:// and the browser shows no warning.</td></tr><tr><th>Live</th><td>The website is open to everyone and search engines may list it.</td></tr><tr><th>Period</th><td>A stretch of time on one day in which meetings can take place.</td></tr><tr><th>Pixel</th><td>One dot of a picture. More pixels make a sharper picture.</td></tr><tr><th>Preview</th><td>A look at the draft. On the Launch page: the time before the website is live.</td></tr><tr><th>Publish</th><td>Put the draft on the website.</td></tr><tr><th>Reference</th><td>The code of a request, such as YA-270105-123.</td></tr><tr><th>Section</th><td>One part of the website, such as Advocates or Contact.</td></tr></tbody></table>
+</body></html>

@@ -1,0 +1,34 @@
+"""Fills an empty data folder with clearly labelled sample data for the pictures in the manual. Never run it on real data.   YA_DATA=folder python docs/sample.py SITE_FOLDER"""
+import sys, os, re, json, datetime as dt
+sys.path.insert(0, sys.argv[1])
+if not os.environ.get('YA_DATA'): sys.exit('Set YA_DATA to a test folder first.')
+from app import store, content, booking
+c = store.connect()
+if c.execute('SELECT 1 FROM requests').fetchone(): sys.exit('That folder is already in use.')
+t = json.dumps(store.published(c), ensure_ascii=False); d = json.loads(t)
+for i, (en, hi) in enumerate((('Asha Sample', 'आशा नमूना'), ('Ravi Sample', 'रवि नमूना'))):  # no real names, numbers or addresses in the pictures
+    if i < len(d['advocates']):
+        a = d['advocates'][i]
+        for old, new in ((a['name'][0], en), (a['name'][1], hi), (a['id'], f'sample-{i + 1}')): t = t.replace(old, new)
+for k in d['contact']['phones']: t = t.replace(k, '+91 98765 43210')
+t = t.replace(d['contact']['email'], 'office@example.com'); t = re.sub(r'240, A-Block', 'Sample Chamber 12', t); t = t.replace('240, ए-ब्लॉक', 'नमूना चैंबर 12')
+d = content.clean(json.loads(t))
+now = store.now(); add = lambda at: c.execute('INSERT INTO versions(body,by_user,at) VALUES(?,?,?)', (json.dumps(d, ensure_ascii=False), 'Asha Sample', at))
+c.execute('DELETE FROM versions')
+for h in (170, 98, 26, 3): add(now - h * 3600)
+if not c.execute('SELECT 1 FROM users WHERE email=?', ('ravi@example.com',)).fetchone(): c.execute('INSERT INTO users(name,email,pass,at) VALUES(?,?,?,?)', ('Ravi Sample', 'ravi@example.com', 'x:x', now))
+store.put(c, 'compliance', {'practice': dict(by='Asha Sample', at=now - 90000)})
+b = json.loads(json.dumps(store.DEFAULTS['booking'])); b['closed'] = [dict(date=str(store.today() + dt.timedelta(20)), reason='Court holiday (sample)'), dict(date=str(store.today() + dt.timedelta(33)), reason='Travel (sample)')]; store.put(c, 'booking', b)
+days = [k for k in booking.open_slots(c) if dt.date.fromisoformat(k).isoweekday() < 6]; past = store.today() - dt.timedelta(7)
+R = [('Meena Sample', 'new', f'{days[2]}T10:30', 'chamber', 'Property', 'My brother and I need help reading a sale deed. (Sample text)', ''),
+     ('Karan Sample', 'new', f'{days[3]}T14:00', 'phone', 'Consumer matter', 'A question about a refund. (Sample text)', ''),
+     ('Leela Sample', 'proposed', f'{days[4]}T11:30', 'video', 'Family matter', '', 'We are in court that morning. Would this time suit you?'),
+     ('Dev Sample', 'confirmed', f'{days[1]}T15:00', 'chamber', 'Property', 'I would like to show some papers. (Sample text)', 'Please bring the original papers.'),
+     ('Tara Sample', 'declined', f'{past}T10:30', 'phone', 'Other', '', ''), ('Om Sample', 'completed', f'{past}T14:00', 'chamber', 'Documentation', '', '')]
+for i, (n, s, slot, mode, sub, note, reply) in enumerate(R):
+    ref = f'YA-SAMPLE-{101 + i}'; at = now - (i + 2) * 5400; H = [[at, 'Request received']] + ([[at + 2400, {'proposed': f"Asha Sample suggested {booking.slot_text(slot, 'en')}", 'confirmed': 'Asha Sample confirmed', 'declined': 'Asha Sample declined', 'completed': 'Asha Sample marked it completed'}[s]]] if s != 'new' else [])
+    c.execute('INSERT INTO requests(ref,token,slot,mode,name,phone,email,lang,page_lang,advocate,subject,note,status,reply,office_note,history,at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', (ref, 'x', slot, mode, n, '+919876543210', n.split()[0].lower() + '@example.com', 'en', 'en', '', sub, note, s, reply, 'File 12. Ask for the 2019 papers. (Sample note)' if s == 'confirmed' else '', json.dumps(H), at))
+for n, r, x, done in (('Nita Sample', '+91 98765 43210', 'Is the office open on Saturday afternoon? (Sample message)', 0), ('Arun Sample', 'arun@example.com', 'Which papers should I bring to a first meeting? (Sample message)', 0), ('Jaya Sample', 'jaya@example.com', 'Thank you for the reply. (Sample message)', 1)): c.execute('INSERT INTO messages(name,reach,body,lang,done,at) VALUES(?,?,?,?,?,?)', (n, r, x, 'en', done, now - 7200))
+store.put(c, 'mail', dict(host='smtp.gmail.com', port=587, user='office@example.com', password='sample', sender='office@example.com', office='office@example.com'))
+for i, (to, sub, st) in enumerate((('dev@example.com', 'Your meeting is confirmed, YA-SAMPLE-104', 'sent'), ('leela@example.com', 'Another time for your meeting, YA-SAMPLE-103', 'failed'), ('meena@example.com', 'We have your request YA-SAMPLE-101', 'not set up'))): c.execute('INSERT INTO emails(to_addr,subject,body,ref,status,error,at) VALUES(?,?,?,?,?,?,?)', (to, sub, 'Dear visitor,\n\nThis is the text of a sample email.\n\nReference: YA-SAMPLE-10' + str(4 - i) + '\n\nYogi Associates', '', st, 'TimeoutError: timed out (sample)' if st == 'failed' else '', now - 3600 * (i + 1)))
+print('sample data ready')

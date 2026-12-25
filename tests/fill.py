@@ -1,5 +1,5 @@
 """Fills an empty test folder with deliberately long details, for tests/screens.mjs. Never run it on real data.   YA_DATA=folder python tests/fill.py"""
-import os, sys, json, datetime as dt
+import os, sys, json, zlib, struct, hashlib, datetime as dt
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 if not os.environ.get('YA_DATA'): sys.exit('Set YA_DATA to a test folder first.')
 from app import store, auth, content
@@ -10,6 +10,9 @@ long = lambda p, n: [(p[0] + ' ' + ' '.join([p[0]] * 9))[:n].rsplit(' ', 1)[0], 
 d = store.published(c); a = d['advocates'][0]; a['name'] = N; a['designation'] = ['Senior advocate and designated mediator, Rajasthan High Court', 'वरिष्ठ अधिवक्ता एवं नामित मध्यस्थ, राजस्थान उच्च न्यायालय']
 a['short'] = long(a['short'], 230); a['bio'] = long(a['bio'], 900); a['facts']['courts'] = long(a['facts']['courts'], 190); a['facts']['qualifications'] = long(a['facts']['qualifications'], 110)
 a['timeline'] = [{**t, 'title': long(t['title'], 70), 'place': long(t['place'], 90)} for t in a['timeline']]
+chunk = lambda k, b: struct.pack('>I', len(b)) + k + b + struct.pack('>I', zlib.crc32(k + b))
+png = b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', 600, 800, 8, 2, 0, 0, 0)) + chunk(b'IDAT', zlib.compress((b'\0' + b'\x87\x91\x9b' * 600) * 800)) + chunk(b'IEND', b'')  # a plain grey portrait
+name = hashlib.sha256(png).hexdigest()[:24] + '.png'; open(os.path.join(store.UPLOADS, name), 'wb').write(png); a['portrait'] = dict(src='/uploads/' + name, x=50, y=30, zoom=1, size=100)
 for i in range(4): d['advocates'].append({**json.loads(json.dumps(d['advocates'][1])), 'id': f'sample-{i}', 'name': [f'Sample Colleague Number {i + 1}', f'नमूना सहयोगी क्रमांक {i + 1}'], 'walk': i < 1})
 d['practice'][1]['name'] = ['Intellectual property and commercial arbitration', 'बौद्धिक संपदा एवं वाणिज्यिक मध्यस्थता']; d['practice'][1]['text'] = long(d['practice'][1]['text'], 330); d['practice'][1]['matters'] = (d['practice'][1]['matters'] * 3)[:10]
 d['contact']['email'] = M; d['contact']['phones'] = (d['contact']['phones'] * 2)[:4]; d['matters']['rows'][0] = [long(x, 60) if len(x[0]) > 4 else x for x in d['matters']['rows'][0]]

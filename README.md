@@ -2,6 +2,8 @@
 
 A bilingual website (English and Hindi) with a 3D walk, meeting requests and an admin panel. It needs Python 3.12 or newer and nothing else.
 
+The user manual for the office is [docs/Admin-panel-manual.pdf](docs/Admin-panel-manual.pdf). After a change to the panel, rebuild it with `bash docs/make.sh . docs/Admin-panel-manual.pdf` (needs Git Bash, Node and Microsoft Edge).
+
 ## Open it on this computer
 
 1. Double-click `start.bat`. Keep the black window open while you use the website.
