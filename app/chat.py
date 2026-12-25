@@ -2,7 +2,7 @@
 import os, re, json, hmac, hashlib, threading, urllib.request, urllib.parse, urllib.error, datetime as dt
 from . import store, booking, mail
 
-API = os.environ.get('YA_GRAPH') or 'https://graph.facebook.com/v24.0'
+API = os.environ.get('YA_GRAPH') or 'https://graph.facebook.com/v27.0'
 WAY = {'chamber': 'At the chamber', 'video': 'Video call', 'phone': 'Telephone'}
 TEMPLATES = [dict(name='office_new_request', category='UTILITY', language='en', components=[
     dict(type='BODY', text='New meeting request from {{1}}.\nTime: {{2}}\nHow: {{3}}\nAbout: {{4}}\nReference: {{5}}\nChoose an answer below.', example=dict(body_text=[['Meena Sample', 'Tuesday 5 January 2027, 10:30 am', 'Video call', 'Property', 'YA-270105-123']])),
@@ -15,8 +15,9 @@ def ready(W): return bool(W['on'] and W['phone_id'] and W['token'] and W['people
 def digits(s): d = re.sub(r'\D', '', s or ''); return '91' + d if len(d) == 10 else '91' + d[1:] if len(d) == 11 and d[0] == '0' else d
 
 
-def call(W, path, body):
-    r = urllib.request.Request(f'{API}/{path}', json.dumps(body).encode(), {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + W['token']})
+def call(W, path, body=None):
+    """Sends body, or only reads when there is none."""
+    r = urllib.request.Request(f'{API}/{path}', None if body is None else json.dumps(body).encode(), {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + W['token']})
     try:
         with urllib.request.urlopen(r, timeout=15) as f: return json.loads(f.read())
     except urllib.error.HTTPError as e:
@@ -28,7 +29,49 @@ def call(W, path, body):
 def note(c, error): store.put(c, 'chat_last', dict(at=store.now(), error=error))
 
 
-def post(W, to, kind, x): return call(W, W['phone_id'] + '/messages', {'messaging_product': 'whatsapp', 'to': to, 'type': kind, kind: x})
+def key_left(c):
+    """Days until the access key stops working, when Meta has told us."""
+    u = store.get(c, 'chat_until'); return None if not u else (u - store.now()) // 86400
+
+
+def trouble(c):
+    """One line for the Home page when alerts do not arrive, or soon will not."""
+    if not ready(store.get(c, 'chat')): return ''
+    if (store.get(c, 'chat_last') or {}).get('error'): return 'The last WhatsApp alert failed.'
+    d = key_left(c); return '' if d is None or d > 10 else 'The WhatsApp access key has expired.' if d < 0 else 'The WhatsApp access key expires soon.'
+
+
+def connect(W, pin):
+    """The two steps that Meta's own pages do not offer: registering the number, and sending what happens on the account to this website."""
+    if pin: call(W, W['phone_id'] + '/register', dict(messaging_product='whatsapp', pin=pin))
+    call(W, W['account'] + '/subscribed_apps', {})
+
+
+def check(c, W):
+    """Asks Meta about every step. Returns [done, what, what to do] for each. None means that Meta did not say."""
+    out = []; app = ''
+    def ask(path):
+        try: return call(W, path), ''
+        except RuntimeError as e: return None, str(e)
+    r, e = ask(W['phone_id'] + '?fields=display_phone_number,verified_name,status')
+    if r is None: out.append([False, 'Phone number', f'Check the phone number ID and the access token. Meta said: {e}'])
+    else:
+        ok = r.get('status') == 'CONNECTED'; out.append([ok, f"Phone number {r.get('display_phone_number') or ''}".strip(), '' if ok else 'Not registered yet. Enter a PIN and press Connect the number.'])
+    k, e = ask('debug_token?input_token=' + urllib.parse.quote(W['token'], safe='')); k = (k or {}).get('data') or {}
+    if k:
+        app = str(k.get('app_id') or ''); end = k.get('expires_at') or 0; store.put(c, 'chat_until', end); miss = [x for x in ('whatsapp_business_messaging', 'whatsapp_business_management') if x not in (k.get('scopes') or [])]; live = k.get('is_valid', True) and (not end or end > store.now())
+        out.append([bool(live and not miss), 'Access token' + (' works until ' + dt.datetime.fromtimestamp(end, dt.timezone(dt.timedelta(hours=5.5))).strftime('%d %B %Y').lstrip('0') if live and end else ' does not expire' if live else ''), 'It has expired. Make a new one and paste it here.' if not live else 'Make a new one with this permission: ' + ', '.join(miss) if miss else ''])
+    else: store.put(c, 'chat_until', 0); out.append([None, 'Access token', 'Meta did not say when it expires. Look at Meta, under System users.'])
+    r, e = ask(W['account'] + '/subscribed_apps'); A = [str((x.get('whatsapp_business_api_data') or {}).get('id') or '') for x in (r or {}).get('data') or []]; ok = bool(A) and (not app or app in A)
+    out.append([ok, 'Account linked to your Meta app', '' if ok else 'Press Connect the number.' if r is not None else f'Check the business account ID. Meta said: {e}'])
+    r, e = ask(W['account'] + '/message_templates?fields=name,status&limit=200'); S = {x.get('name'): x.get('status') for x in (r or {}).get('data') or []}
+    for t in TEMPLATES:
+        v = S.get(t['name']); out.append([v == 'APPROVED', f"Alert message “{t['name']}”", '' if v == 'APPROVED' else 'Meta is still looking at it. Check again later.' if v in ('PENDING', 'IN_APPEAL') else f'Meta answered: {v.lower()}. Open WhatsApp Manager to see why.' if v else 'Press Create the messages at Meta.'])
+    h = store.get(c, 'chat_heard'); out.append([bool(h), 'Answers reach this website', '' if h else 'Nothing has arrived yet. Write “hi” from an office phone to the number that sends the alerts. If this stays, check the callback address, the word messages, and that the app is published.'])
+    return out
+
+
+def post(W, to, kind, x): return call(W, W['phone_id'] + '/messages', {'messaging_product': 'whatsapp', 'to': '+' + to, 'type': kind, kind: x})
 def text(W, to, s): post(W, to, 'text', dict(body=s[:4000], preview_url=False))
 def buttons(W, to, s, B): post(W, to, 'interactive', dict(type='button', body=dict(text=s[:1000]), action=dict(buttons=[dict(type='reply', reply=dict(id=i[:250], title=t[:20])) for i, t in B[:3]])))
 def link(W, to, s, label, url): post(W, to, 'interactive', dict(type='cta_url', body=dict(text=s[:1000]), action=dict(name='cta_url', parameters=dict(display_text=label[:20], url=url))))
@@ -67,7 +110,7 @@ def alert(c, r=None, line='', who='', more=''):
     if not ready(W): return
     r = dict(r) if r else None
     def go():
-        c = store.connect(); err = ''
+        c = store.connect(); err = ''; t0 = store.now()
         try:
             for p in W['people']:
                 n = p['number']
@@ -81,7 +124,8 @@ def alert(c, r=None, line='', who='', more=''):
                         B = [i for i, _ in acts(r)] if fresh else [f"show|{r['ref']}" if r else 'messages']
                         post(W, n, 'template', dict(name=TEMPLATES[0 if fresh else 1]['name'], language=dict(code='en'), components=[dict(type='body', parameters=[dict(type='text', text=one(x)) for x in v])] + [dict(type='button', sub_type='quick_reply', index=str(i), parameters=[dict(type='payload', payload=b)]) for i, b in enumerate(B)]))
                 except Exception as e: err = str(e)
-            note(c, err)
+            L = store.get(c, 'chat_last') or {}
+            if err or not (L.get('error') and L['at'] >= t0): note(c, err)   # Meta may already have reported that one could not be delivered
         finally: c.close()
     threading.Thread(target=go, daemon=True).start()
 
@@ -99,8 +143,13 @@ def incoming(c, body, base, decide):
         for ch in e.get('changes') or []:
             v = ch.get('value') or {}
             if (v.get('metadata') or {}).get('phone_number_id') != W['phone_id']: continue
+            store.put(c, 'chat_heard', store.now())
+            for x in v.get('statuses') or []:   # "accepted" is not "delivered": Meta reports a failure later
+                if x.get('status') == 'failed': e = (x.get('errors') or [{}])[0]; note(c, str((e.get('error_data') or {}).get('details') or e.get('message') or e.get('title') or 'not delivered')[:300])
             for m in v.get('messages') or []:
-                p = next((x for x in W['people'] if x['number'] == m.get('from')), None)
+                ids = store.get(c, 'chat_ids') or {}; uid = str(m.get('from_user_id') or '')[:200]; frm = m.get('from') or ids.get(uid)   # people with a WhatsApp username can arrive without their number
+                p = next((x for x in W['people'] if x['number'] == frm), None)
+                if p and uid and ids.get(uid) != frm: store.put(c, 'chat_ids', {**{k: n for k, n in ids.items() if n != frm}, uid: frm})
                 if not p or store.limited(c, 'wa:' + str(m.get('id'))[:120], 1, 86400): continue   # strangers get no answer, and a repeated delivery is ignored
                 store.put(c, 'chat_seen', {**(store.get(c, 'chat_seen') or {}), p['number']: store.now()})
                 i = m.get('interactive') or {}; said = (m.get('button') or {}).get('payload') or (i.get('button_reply') or i.get('list_reply') or {}).get('id') or (m.get('text') or {}).get('body') or ''

@@ -16,6 +16,8 @@ class H(http.server.BaseHTTPRequestHandler):
         if p == '/get': return s.out(dict(responseStatus=429, responseData=dict(translatedText='MYMEMORY WARNING'), quotaFinished=True) if STATE['full'] else dict(responseStatus=200, responseData=dict(translatedText='हिंदी ' + q['q'])))
         if p == '/token': return s.out(dict(access_token='at', refresh_token='rt', scope=meet.SCOPE)) if STATE['google'] else s.out(dict(error='invalid_grant'), 400)
         if p.startswith('/cal'): return s.out(dict(id='ev1', **({'hangoutLink': 'https://meet.google.com/abc-defg-hij'} if 'conferenceData' in body else {})))
+        if p.startswith('/graph') and STATE['wa'] == 200 and s.command == 'GET':
+            A = STATE['meta']; k = p.rsplit('/', 1)[1]; return s.out(dict(data=A['key']) if k == 'debug_token' else dict(data=[dict(whatsapp_business_api_data=dict(id='app1'))] if A['linked'] else []) if k == 'subscribed_apps' else dict(data=[dict(name=t['name'], status=A['look']) for t in chat.TEMPLATES]) if k == 'message_templates' else dict(display_phone_number='+91 98', status=A['number']))
         if p.startswith('/graph'): return s.out(dict(messages=[1]) if STATE['wa'] == 200 else dict(error=dict(message='Token expired')), STATE['wa'])
         s.out({}, 404)
     do_GET = do_POST = do_DELETE = go
@@ -40,7 +42,7 @@ class Links(unittest.TestCase):
     @classmethod
     def tearDownClass(k): k.sv.shutdown(); k.sv.server_close(); shutil.rmtree(base.TMP, ignore_errors=True)
     def setUp(s):
-        wipe('hits', 'requests', 'emails', 'messages', 'draft', 'subscribers', 'posts', 'visits', 'seen'); LOG.clear(); STATE.update(google=True, wa=200, full=False); c = store.connect(); [c.execute('DELETE FROM settings WHERE k=?', (x,)) for x in ('google', 'chat', 'site', 'mail', 'news', 'search', 'translate', 'chat_seen', 'chat_last')]; c.close()
+        wipe('hits', 'requests', 'emails', 'messages', 'draft', 'subscribers', 'posts', 'visits', 'seen'); LOG.clear(); STATE.update(google=True, wa=200, full=False); c = store.connect(); [c.execute('DELETE FROM settings WHERE k=?', (x,)) for x in ('google', 'chat', 'site', 'mail', 'news', 'search', 'translate', 'chat_seen', 'chat_last', 'chat_ids', 'chat_heard', 'chat_until')]; c.close()
         s.slots = [f'{d}T{t}' for d, T in s.v('/api/slots')[1]['days'].items() for t in T]
     def put(s, k, **v): c = store.connect(); store.put(c, k, {**store.get(c, k), **v}); c.close()
     def get(s, k): c = store.connect(); v = store.get(c, k); c.close(); return v
@@ -111,7 +113,7 @@ class Links(unittest.TestCase):
         W = s.o.a('chat')[1]['chat']; s.assertEqual(s.o.a('chat', dict(on=True), 'PUT')[0], 422); r = s.o.a('chat', dict(on=True, phone_id='55', account='77', token='tok', secret='app', people=[dict(name='Asha', number='98111 11111')]), 'PUT')[1]; s.assertTrue(r['ready']); s.assertEqual((r['chat']['token'], r['chat']['secret']), ('', '')); s.assertEqual(r['chat']['people'][0]['number'], '919811111111')
         s.assertEqual(s.v(f"/api/whatsapp?hub.mode=subscribe&hub.challenge=123&hub.verify_token={W['verify']}")[1], 123); s.assertEqual(s.v('/api/whatsapp?hub.challenge=123&hub.verify_token=x')[0], 403)
         s.assertEqual(s.o.a('chat', dict(act='templates'))[0], 200); s.assertEqual(len([l for l in LOG if l[1].endswith('message_templates')]), 2); LOG.clear()
-        r = s.v('/api/requests', ask(s.slots[0], mode='video', note='My very private story'))[1]; ref = r['ref']; m = s.sent()[0]; s.assertEqual((m['type'], m['template']['name'], m['to']), ('template', 'office_new_request', '919811111111')); s.assertNotIn('private story', json.dumps(LOG[-1][2])); B = [x['parameters'][0]['payload'] for x in m['template']['components'][1:]]; s.assertEqual(LOG[-1][3]['Authorization'], 'Bearer tok')
+        r = s.v('/api/requests', ask(s.slots[0], mode='video', note='My very private story'))[1]; ref = r['ref']; m = s.sent()[0]; s.assertEqual((m['type'], m['template']['name'], m['to']), ('template', 'office_new_request', '+919811111111')); s.assertNotIn('private story', json.dumps(LOG[-1][2])); B = [x['parameters'][0]['payload'] for x in m['template']['components'][1:]]; s.assertEqual(LOG[-1][3]['Authorization'], 'Bearer tok')
         st = lambda: s.o.a('requests')[1]['requests'][0]['status']
         s.assertEqual(s.say(press=B[0], sign='wrong'), 403); s.assertEqual(s.say(press=B[0], frm='919999999999'), 200); s.assertEqual(s.say(press=B[0], pid='9'), 200); time.sleep(.4); s.assertEqual(st(), 'new', 'only listed phones can answer'); LOG.clear()
         s.put('google', link='https://meet.google.com/fix-ed'); s.assertEqual(s.say(press=B[0], id='same'), 200); until(lambda: st() == 'confirmed'); m = s.sent()[0]; s.assertEqual(st(), 'confirmed'); s.assertIn('wa.me/919876500001', m['interactive']['action']['parameters']['url']); s.assertIn('meet.google.com', m['interactive']['body']['text']); s.assertIn('Asha (WhatsApp)', json.dumps(s.o.a('requests')[1]['requests'][0]['history']))
@@ -121,6 +123,20 @@ class Links(unittest.TestCase):
         s.v('/api/messages', dict(name='Mohan', reach='a@b.co', body='Hello there')); s.v('/api/requests', ask(s.slots[3], 4)); s.sent(5); time.sleep(.4); LOG.clear(); s.say('hi'); m = s.sent()[0]; s.assertIn('1 waiting', m['interactive']['body']['text']); s.say('messages'); s.assertIn('Hello there', s.sent(2)[1]['text']['body']); s.say('Today'); s.assertIn('No confirmed', s.sent(3)[2]['text']['body'])
         STATE['wa'] = 401; s.v('/api/requests', ask(s.slots[4], 5)); s.assertTrue(until(lambda: 'Token expired' in ((s.o.a('chat')[1]['last'] or {}).get('error') or '')), 'the panel shows why alerts fail'); s.assertEqual(s.o.a('chat', dict(act='test'))[0], 422)
         s.assertEqual(s.o.a('chat', dict(on=True, phone_id='55', people=[dict(number='12')]), 'PUT')[0], 422); s.assertEqual(s.v.a('chat')[0], 401)
+
+    def test_whatsapp_steps(s):
+        """The steps at Meta, reports of alerts that did not arrive, and people who have a WhatsApp username."""
+        s.assertEqual(s.o.a('chat', dict(act='check'))[0], 422); s.o.a('chat', dict(on=True, phone_id='55', account='77', token='tok', secret='app', people=[dict(name='Asha', number='9811111111')]), 'PUT')
+        bad = STATE['meta'] = dict(number='PENDING', linked=False, look='PENDING', key=dict(app_id='app1', is_valid=True, expires_at=store.now() + 5 * 86400 + 60, scopes=['whatsapp_business_messaging']))
+        L = s.o.a('chat', dict(act='check'))[1]['steps']; s.assertEqual([x[0] for x in L], [False] * 6); s.assertIn('whatsapp_business_management', L[1][2]); s.assertIn('expires soon', s.o.a('home')[1]['trouble']); s.assertEqual(s.o.a('chat')[1]['left'], 5)
+        s.assertEqual(s.o.a('chat', dict(act='connect', pin='12'))[0], 422); LOG.clear(); STATE['meta'] = dict(number='CONNECTED', linked=True, look='APPROVED', key=dict(app_id='app1', expires_at=0, scopes=['whatsapp_business_messaging', 'whatsapp_business_management']))
+        r = s.o.a('chat', dict(act='connect', pin='123456'))[1]; P = [l[1:3] for l in LOG if l[0] == 'POST']; s.assertEqual(P, [('/graph/55/register', dict(messaging_product='whatsapp', pin='123456')), ('/graph/77/subscribed_apps', {})]); s.assertEqual([x[0] for x in r['steps']], [True] * 5 + [False]); s.assertEqual(s.o.a('home')[1]['trouble'], ''); s.assertNotIn('123456', json.dumps(s.get('chat')))
+        LOG.clear(); s.o.a('chat', dict(act='connect', pin='')); s.assertFalse([l for l in LOG if l[1].endswith('/register')], 'the test number is not registered')
+        def hook(**v): raw = json.dumps(dict(entry=[dict(changes=[dict(value=dict(metadata=dict(phone_number_id='55'), **v))])])).encode(); return Client('31.13.1.1', 'site.test')('/api/whatsapp', raw, HTTP_X_HUB_SIGNATURE_256='sha256=' + hmac.new(b'app', raw, hashlib.sha256).hexdigest())[0]
+        hi = lambda i, **v: hook(messages=[dict(id=i, type='text', text=dict(body='today'), **v)])
+        LOG.clear(); hi('u1', from_user_id='IN.1'); time.sleep(.4); s.assertEqual(s.sent(0), [], 'an unknown username gets no answer'); hi('u2', from_user_id='IN.1', **{'from': '919811111111'}); s.sent(1); hi('u3', from_user_id='IN.1'); s.assertEqual(len(s.sent(2)), 2, 'known from the message before'); s.assertEqual(s.sent(2)[1]['to'], '+919811111111'); hi('u4', from_user_id='IN.2'); time.sleep(.4); s.assertEqual(len(s.sent(2)), 2)
+        s.assertTrue(s.o.a('chat', dict(act='check'))[1]['steps'][-1][0]); time.sleep(.2); hook(statuses=[dict(id='w', status='failed', errors=[dict(code=131042, title='Payment issue', error_data=dict(details='Add a payment method'))])]); s.assertTrue(until(lambda: 'Add a payment method' == (s.o.a('chat')[1]['last'] or {}).get('error'))); s.assertIn('failed', s.o.a('home')[1]['trouble'])
+        s.o.a('chat', dict(on=True, phone_id='55', account='77', people=[dict(number='9822222222')]), 'PUT'); LOG.clear(); hi('u5', from_user_id='IN.1'); time.sleep(.4); s.assertEqual(s.sent(0), [], 'a removed phone loses its access')
 
     def test_older_database(s):
         """A data folder from before these features gets the new columns, tables and Hindi list."""

@@ -286,7 +286,7 @@ def admin(q, p):
     if p == 'home':
         n = lambda s, *a: c.execute('SELECT COUNT(*) FROM ' + s, a).fetchone()[0]; t = store.today().isoformat(); D = store.published(c); v = visits.insights(c, '', D); L = content.checks(c, D, q.secure)
         return dict(requests=n("requests WHERE status='new'"), waiting=n("requests WHERE status='proposed'"), messages=n('messages WHERE done=0'), today=n("requests WHERE status='confirmed' AND slot LIKE ?", t + '%'), coming=n("requests WHERE status='confirmed' AND slot>=?", t), readers=readers(c), visitors=v['total'].get('visitor', 0),
-                    live=store.get(c, 'site')['live'], draft=store.draft(c)[2], left=[x for x in L if not x['done']], steps=len(L), mail=mail.ready(store.get(c, 'mail')), google=bool(store.get(c, 'google')['refresh'] or store.get(c, 'google')['link']), chat=chat.ready(store.get(c, 'chat')), temporary=RENDER and not os.path.ismount(store.DATA))
+                    live=store.get(c, 'site')['live'], draft=store.draft(c)[2], left=[x for x in L if not x['done']], steps=len(L), mail=mail.ready(store.get(c, 'mail')), google=bool(store.get(c, 'google')['refresh'] or store.get(c, 'google')['link']), chat=chat.ready(store.get(c, 'chat')), trouble=chat.trouble(c), temporary=RENDER and not os.path.ismount(store.DATA))
     if p == 'insights': return visits.insights(c, q.q.get('at', ''), store.published(c)) | dict(address=store.get(c, 'site')['address'], live=store.get(c, 'site')['live'])
     if p == 'news': return newsletter(q)
     if p == 'news/send' and M == 'POST':
@@ -414,7 +414,7 @@ def set_google(q):
 
 
 def set_chat(q):
-    c = q.c; W = store.get(c, 'chat'); note = ''
+    c = q.c; W = store.get(c, 'chat'); note = ''; steps = None
     if not W['verify']: W['verify'] = secrets.token_urlsafe(16); store.put(c, 'chat', W)
     if q.method == 'PUT':
         f = q.json(); P = []
@@ -424,13 +424,22 @@ def set_chat(q):
             if not 10 <= len(n) <= 15: raise Stop(422, 'Check the WhatsApp numbers. Use 10 digits, or start with the country code.')
             P.append(dict(name=line(x, 'name', 60) or 'Office', number=n))
         if len({p['number'] for p in P}) < len(P): raise Stop(422, 'The same number is listed twice.')
+        if line(f, 'token', 600): store.put(c, 'chat_until', 0)
+        if re.sub(r'\D', '', line(f, 'phone_id', 40)) != W['phone_id']: store.put(c, 'chat_heard', 0); store.put(c, 'chat_ids', {})
         W.update(on=bool(f.get('on')), phone_id=re.sub(r'\D', '', line(f, 'phone_id', 40)), account=re.sub(r'\D', '', line(f, 'account', 40)), token=line(f, 'token', 600) or W['token'], secret=line(f, 'secret', 100) or W['secret'], people=P)
         if W['on'] and not (W['phone_id'] and W['token'] and W['secret'] and P): raise Stop(422, 'To switch alerts on, fill in the phone number ID, access token, app secret and at least one office number.')
         store.put(c, 'chat', W)
     if q.method == 'POST':
-        a = q.json().get('act')
+        f = q.json(); a = f.get('act')
         try:
-            if a == 'templates':
+            if a in ('connect', 'check'):
+                if not (W['account'] and W['phone_id'] and W['token']): raise Stop(422, 'Save the phone number ID, the business account ID and the access token first.')
+                if a == 'connect':
+                    pin = line(f, 'pin', 20)
+                    if pin and not re.fullmatch('[0-9]{6}', pin): raise Stop(422, 'The PIN needs exactly 6 digits.')
+                    chat.connect(W, pin); note = 'The number is connected.' if pin else 'The account is linked to your Meta app.'
+                steps = chat.check(c, W)
+            elif a == 'templates':
                 if not W['account']: raise Stop(422, 'Save the business account ID first.')
                 for t in chat.TEMPLATES:
                     try: chat.call(W, W['account'] + '/message_templates', t)
@@ -443,7 +452,7 @@ def set_chat(q):
                 note = 'Test sent. Look at WhatsApp on the office phones.'
         except RuntimeError as e: raise Stop(422, f'WhatsApp said: {e}')
         except OSError: raise Stop(422, 'WhatsApp could not be reached. Try again.')
-    return dict(chat={**W, 'token': '', 'secret': ''}, saved=dict(token=bool(W['token']), secret=bool(W['secret'])), ready=chat.ready(W), webhook=q.base() + '/api/whatsapp' if q.base() else '', last=store.get(c, 'chat_last'), note=note, https=q.base().startswith('https://'))
+    return dict(chat={**W, 'token': '', 'secret': ''}, saved=dict(token=bool(W['token']), secret=bool(W['secret'])), ready=chat.ready(W), webhook=q.base() + '/api/whatsapp' if q.base() else '', last=store.get(c, 'chat_last'), note=note, steps=steps, left=chat.key_left(c), https=q.base().startswith('https://'))
 
 
 def set_search(q):
