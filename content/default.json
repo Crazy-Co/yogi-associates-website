@@ -111,8 +111,8 @@
     "विधिक संसाधन"
    ],
    "text": [
-    "Official court and government websites. Each link opens the original site.",
-    "न्यायालयों और सरकार की आधिकारिक वेबसाइटें। हर लिंक मूल वेबसाइट खोलता है।"
+    "Court and government websites, and other useful sites. Each link opens the original site.",
+    "न्यायालयों और सरकार की वेबसाइटें, और अन्य उपयोगी साइटें। हर लिंक मूल वेबसाइट खोलता है।"
    ]
   },
   "articles": {
@@ -788,6 +788,18 @@
     "विधायन, विभाग और अधिसूचनाएँ।"
    ],
    "url": "https://lawmin.gov.in"
+  },
+  {
+   "icon": "court",
+   "name": [
+    "eCourtsIndia (private site)",
+    "ई-कोर्ट्स इंडिया (निजी साइट)"
+   ],
+   "text": [
+    "Search court cases by name or number. A private service, not run by the courts.",
+    "नाम या संख्या से न्यायालयीन मामले खोजें। यह निजी सेवा है, न्यायालय इसे नहीं चलाते।"
+   ],
+   "url": "https://ecourtsindia.com"
   }
  ],
  "articles": [
@@ -1146,8 +1158,8 @@
    "यह मसौदा है, जिसकी अधिवक्ता वेबसाइट शुरू होने से पहले समीक्षा करेंगे।\n\n## हम क्या जानकारी लेते हैं\nमुलाकात के अनुरोध में आपका नाम, ईमेल पता, मोबाइल नंबर, पसंदीदा भाषा, पूछताछ का सामान्य विषय, पसंदीदा समय और तरीका, तथा आपका लिखा संक्षिप्त विवरण लिया जाता है। संदेश फ़ॉर्म में आपका नाम, संपर्क का माध्यम और संदेश लिया जाता है।\n\n## हम इसे क्यों लेते हैं\nइस जानकारी का उपयोग केवल आपके अनुरोध का उत्तर देने और मुलाकात तय करने के लिए होता है। हम इसे बेचते नहीं और विज्ञापन के लिए उपयोग नहीं करते।\n\n## इसे कौन देख सकता है\nकेवल वे लोग जिन्हें कार्यालय ने साइन-इन दिया है, अनुरोध पढ़ सकते हैं। ईमेल कार्यालय की ईमेल सेवा से होकर जाते हैं।\n\n## हम इसे कितने समय रखते हैं\nअनुरोध और संदेश मिलने के {retention} बाद अपने आप हटा दिए जाते हैं, जब तक कानून अधिक समय रखने की अपेक्षा न करे।\n\n## कुकी और अन्य सेवाएँ\nसार्वजनिक वेबसाइट विज्ञापन या ट्रैकिंग कुकी नहीं लगाती। Google मानचित्र तभी खुलता है जब आप उसे चुनते हैं, और तब Google की नीति लागू होती है।\n\n## आपके विकल्प\nआप कार्यालय से अपनी जानकारी सुधारने या हटाने के लिए कह सकते हैं। {email} पर लिखें।"
   ],
   "terms": [
-   "This is a draft for the advocates to review before launch.\n\n## Using this website\nThe website gives general information about the chamber and about legal procedure. You may read and print it for personal use.\n\n## Meeting requests\nSending a request does not fix a meeting. A meeting is fixed only when the office confirms it. The office may suggest another time or decline.\n\n## No advocate-client relationship\nReading this website, sending a request or sending a message does not create an advocate-client relationship.\n\n## Links to other websites\nLinks lead to official court and government websites. The office does not control their content.\n\n## Governing law\nThese terms are governed by the laws of India, and the courts at Jaipur have jurisdiction.",
-   "यह मसौदा है, जिसकी अधिवक्ता वेबसाइट शुरू होने से पहले समीक्षा करेंगे।\n\n## वेबसाइट का उपयोग\nयह वेबसाइट चैंबर और विधिक प्रक्रिया की सामान्य जानकारी देती है। आप इसे निजी उपयोग के लिए पढ़ और छाप सकते हैं।\n\n## मुलाकात के अनुरोध\nअनुरोध भेजने से मुलाकात तय नहीं होती। मुलाकात कार्यालय की पुष्टि के बाद ही तय होती है। कार्यालय दूसरा समय सुझा सकता है या अनुरोध अस्वीकार कर सकता है।\n\n## अधिवक्ता-मुवक्किल संबंध नहीं\nवेबसाइट पढ़ने, अनुरोध या संदेश भेजने से अधिवक्ता-मुवक्किल संबंध नहीं बनता।\n\n## अन्य वेबसाइटों के लिंक\nलिंक न्यायालयों और सरकार की आधिकारिक वेबसाइटों पर ले जाते हैं। उनकी सामग्री पर कार्यालय का नियंत्रण नहीं है।\n\n## लागू कानून\nये शर्तें भारत के कानून के अधीन हैं और क्षेत्राधिकार जयपुर के न्यायालयों का है।"
+   "This is a draft for the advocates to review before launch.\n\n## Using this website\nThe website gives general information about the chamber and about legal procedure. You may read and print it for personal use.\n\n## Meeting requests\nSending a request does not fix a meeting. A meeting is fixed only when the office confirms it. The office may suggest another time or decline.\n\n## No advocate-client relationship\nReading this website, sending a request or sending a message does not create an advocate-client relationship.\n\n## Links to other websites\nLinks lead to court and government websites and to a few private ones, which are marked as private. The office does not control their content.\n\n## Governing law\nThese terms are governed by the laws of India, and the courts at Jaipur have jurisdiction.",
+   "यह मसौदा है, जिसकी अधिवक्ता वेबसाइट शुरू होने से पहले समीक्षा करेंगे।\n\n## वेबसाइट का उपयोग\nयह वेबसाइट चैंबर और विधिक प्रक्रिया की सामान्य जानकारी देती है। आप इसे निजी उपयोग के लिए पढ़ और छाप सकते हैं।\n\n## मुलाकात के अनुरोध\nअनुरोध भेजने से मुलाकात तय नहीं होती। मुलाकात कार्यालय की पुष्टि के बाद ही तय होती है। कार्यालय दूसरा समय सुझा सकता है या अनुरोध अस्वीकार कर सकता है।\n\n## अधिवक्ता-मुवक्किल संबंध नहीं\nवेबसाइट पढ़ने, अनुरोध या संदेश भेजने से अधिवक्ता-मुवक्किल संबंध नहीं बनता।\n\n## अन्य वेबसाइटों के लिंक\nलिंक न्यायालयों और सरकार की वेबसाइटों पर, और कुछ निजी वेबसाइटों पर ले जाते हैं, जिन पर “निजी” लिखा है। उनकी सामग्री पर कार्यालय का नियंत्रण नहीं है।\n\n## लागू कानून\nये शर्तें भारत के कानून के अधीन हैं और क्षेत्राधिकार जयपुर के न्यायालयों का है।"
   ]
  }
 }

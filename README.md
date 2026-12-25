@@ -84,4 +84,5 @@ Anyone with the address can open the website from the first deploy, even in prev
 ## Tests
 
 - `python -W ignore -m unittest tests.test_server tests.test_links` checks the server with a temporary data folder. `test_links` uses stand-ins for Google, Meta, the translation services and the mail server.
+- `tests/panes.mjs OUT_FOLDER` checks the areas that can be resized, the calendars and the date boxes with real mouse and keyboard events.
 - `tests/restart.sh` starts a separate test copy on port 8090. Then `node --experimental-websocket tests/browser.mjs OUT_FOLDER` uses the website and the panel in Microsoft Edge. `tests/design.mjs` checks branding, picture framing and scrolling, and `tests/fit.mjs OUT 1440x760-en` measures whether each section fits the screen. `tests/table.mjs` checks choosing cells, moving columns and the marks for missing details. `tests/screens.mjs` looks for anything cut off, overlapping, too small to tap or hard to read against its background at 21 screen sizes, using the long sample details from `tests/fill.py`. The first two need a new test data folder each time (`%TEMP%\ya-test-data`).

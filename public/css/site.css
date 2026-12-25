@@ -133,7 +133,16 @@ body,.btn,.links a,.tools .lang,.strip,.skipwalk,.chapters button,input,select,t
 .big{font-size:min(4.6vw,8.4svh)}.say p{font-size:min(1.9vw,3.8svh)}.lead-card b{font-size:min(2.2vw,4.2svh)}.lead-card .shot{height:40svh}.arch{--ph:52svh}.mask{height:24svh}footer,footer h2,footer .wrap>p{font-size:.85em}.read{font-size:var(--fs)}.read h1{font-size:min(3.4vw,7svh)}}
 
 /* scrollbars: one color, thin, the same everywhere */
-*{scrollbar-width:thin;scrollbar-color:var(--deepgold) transparent}html{background:var(--ivory)}
+/* a rounded gold bar for everything that scrolls inside the page; browsers that cannot draw it get a thin one in the same colour */
+@supports selector(::-webkit-scrollbar){@media(hover:hover){::-webkit-scrollbar{width:12px;height:12px}::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:none}::-webkit-scrollbar-thumb{background:var(--gold) content-box;border:3px solid transparent;border-radius:99px;min-height:40px}::-webkit-scrollbar-thumb:hover{border-width:1px}}}
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:var(--gold) transparent}}
+/* the page itself has no bar: a line across the top shows how far down it is, and dots lead to the sections */
+@media(scripting:enabled){html{scrollbar-width:none}}
+.gone{position:fixed;left:0;right:0;top:0;height:3px;z-index:31;background:var(--gold);transform:scaleX(0);transform-origin:0 0;pointer-events:none}
+.dots{position:fixed;right:max(3px,calc(1.1vw - 6px));top:calc(50% + var(--barh)/2);transform:translateY(-50%);z-index:20;padding:5px 0;border-radius:99px;background:rgb(var(--nrgb)/.86);transition:opacity .3s,visibility .3s}.dots.off{opacity:0;visibility:hidden}
+.dots a{position:relative;display:grid;place-items:center;width:24px;height:26px}.dots i{width:9px;height:9px;border:2px solid var(--gold);border-radius:9px;transition:height .25s,background .25s}.dots a:hover i{background:var(--gold)}.dots [aria-current] i{height:20px;background:var(--gold)}
+.dots span{position:absolute;right:calc(100% + 8px);top:50%;transform:translateY(-50%);padding:5px 12px;border-radius:var(--r);background:var(--navy);color:var(--ivory);font-size:14px;line-height:1.35;white-space:nowrap;visibility:hidden;opacity:0;transition:opacity .15s}.dots a:hover span,.dots a:focus-visible span{visibility:visible;opacity:1}
+@media(max-width:699px),(max-height:359px),print{.dots{display:none}}@media print{.gone{display:none}}html{background:var(--ivory)}
 
 /* newsletter, article list */
 .news{display:grid;gap:10px 40px;align-items:center;padding-bottom:20px;border-bottom:1px solid var(--hair)}footer .news h2{font:600 1.75em/1.2 var(--serif);color:var(--ivory)}html[lang=hi] footer .news h2{font-size:1.4em;line-height:1.45}.nfield{display:flex;flex-wrap:wrap;gap:10px;position:relative}.nfield input[type=email]{flex:1 1 200px;width:auto;background:var(--navy);color:var(--ivory);border-color:rgb(var(--irgb)/.45)}.nfield .btn{flex:none}.nfield small,.nfield .err,.nfield .done{flex:1 0 100%}.nfield .err{color:#F0B5AC}.nfield .done{font-weight:600;color:var(--lit)}.news.sent .btn,.news.sent input[type=email],.news.sent small{display:none}
