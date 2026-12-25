@@ -219,7 +219,7 @@ class Page:
     def approach(s):
         t = s.t
         li = ''.join(f'<li><button aria-pressed="{"true" if i == 0 else "false"}">{t(p["name"])}</button><p>{t(p["text"])}</p></li>' for i, p in enumerate(s.D['principles']))
-        return f'<section class="navy fit backed" id="approach" aria-labelledby="h-approach"><div class="backdrop">{s.pic("approach", "hero", 100, 60)}</div><div class="wrap"><h2 id="h-approach">{t(s.D["headings"]["approach"]["title"])}</h2><div class="split75"><ul class="principles">{li}</ul><div class="say" aria-live="polite">{s.logo(56)}<p></p></div></div></div></section>'
+        return f'<section class="navy fit backed" id="approach" aria-labelledby="h-approach"><div class="backdrop">{s.pic("approach", "hero", 100, 60)}</div><div class="wrap"><h2 id="h-approach">{t(s.D["headings"]["approach"]["title"])}</h2><div class="split75"><ul class="principles">{li}</ul><div class="say" aria-live="polite">{s.logo(56)}<div></div></div></div></div></section>'
 
     def resources(s):
         t = s.t
