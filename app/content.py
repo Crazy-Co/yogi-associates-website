@@ -1,0 +1,153 @@
+"""Checks the content document before it is saved, and lists what still has to be done before launch."""
+import re, json, datetime as dt
+from . import pages, store
+
+SECTIONS = ['about', 'practice', 'statistics', 'approach', 'resources', 'articles', 'testimonials', 'consult', 'contact']
+ID = re.compile(r'[a-z0-9][a-z0-9-]{0,59}$')
+
+
+class Bad(Exception): pass
+
+
+def pair(v, where, n=400):
+    if isinstance(v, str): v = [v, v]
+    if not (isinstance(v, list) and len(v) == 2 and all(isinstance(x, str) for x in v)): raise Bad(f'{where}: text is missing')
+    v = [x.replace('\r', '').strip('\x00') for x in v]
+    for x in v:
+        if len(x) > n: raise Bad(f'{where}: please keep this under {n} characters')
+    return v
+
+
+def ident(v, where, seen):
+    if not isinstance(v, str) or not ID.match(v): raise Bad(f'{where}: the page address may use small letters, numbers and hyphens only')
+    if v in seen: raise Bad(f'{where}: two items share the address "{v}"')
+    seen.add(v); return v
+
+
+def picture(p, keep=False):
+    """{src, x, y, zoom, size}: which part of a picture is shown, how far it is enlarged and how large its frame is.
+    keep: a section picture may have no file of its own and still be moved. Older content has a plain path or {src, pos}."""
+    if not p: return None
+    if isinstance(p, str): p = {'src': p}
+    src = pages.upload(p.get('src'))
+    if not src and not keep: return None
+    num = lambda k, lo, hi, d: max(lo, min(hi, round(float(p.get(k, d)), 2)))
+    return {'src': src, 'x': num('x', 0, 100, 50), 'y': num('y', 0, 100, p.get('pos', 30)), 'zoom': num('zoom', 1, 4, 1), 'size': num('size', 50, 100, 100)}
+
+
+def brand(b):
+    o = {k: pages.upload(b.get(k)) for k in ('logo', 'logoLight', 'icon', 'share')}; c = b['colors']; o['colors'] = {}
+    for k in ('dark', 'light', 'accent'):
+        if not re.fullmatch(r'#[0-9a-fA-F]{6}', str(c.get(k))): raise Bad('Brand: choose a color such as #101D2B')
+        o['colors'][k] = c[k].upper()
+    if pages.contrast(o['colors']['dark'], o['colors']['light']) < 7: raise Bad('Brand: the dark and light colors are too close, so text would be hard to read. Make one darker or the other lighter')
+    if pages.contrast(o['colors']['dark'], o['colors']['accent']) < 3: raise Bad('Brand: the accent color is too close to the dark color. Choose a lighter accent')
+    return o | {'height': max(24, min(64, int(b.get('height', 40)))), 'name': bool(b.get('name', True)), 'heading': 'sans' if b.get('heading') == 'sans' else 'serif', 'corners': 'soft' if b.get('corners') == 'soft' else 'square'}
+
+
+def table(T, where):
+    cols = [pair(c, where + ', column heading', 80) for c in T['columns']]
+    if not 1 <= len(cols) <= 8: raise Bad(where + ': use between 1 and 8 columns')
+    if len(T['rows']) > 100: raise Bad(where + ': use up to 100 rows')
+    return dict(columns=cols, rows=[[pair(v, where, 300) for v in (r + [['', '']] * len(cols))[:len(cols)]] for r in T['rows']])
+
+
+def few(x, n, where):
+    if not isinstance(x, list): raise Bad(where + ' is missing')
+    if len(x) > n: raise Bad(f'{where}: use up to {n}')
+    return x
+
+
+def clean(d):
+    try: return _clean(d)
+    except Bad: raise
+    except (KeyError, TypeError, ValueError, AttributeError, IndexError) as e: raise Bad(f'The content could not be read ({type(e).__name__}: {e})')
+
+
+def _clean(d):
+    store.upgrade(d); o = {'brand': brand(d['brand']), 'pictures': {k: picture(d['pictures'].get(k), True) for k in ('practice', 'approach', 'consult', 'contact') if d['pictures'].get(k)}}; s = d['site']; seen = set(SECTIONS) | {'top', 'main', 'menu', 'stage', 'track', 'view', 'ask', 'msg', 'days', 'times', 'sent'}
+    icon = lambda i: i if i in pages.ICON else 'scroll'
+    o['site'] = {k: pair(s[k], 'Home page') for k in ('name', 'tagline', 'headline', 'place', 'intro', 'description')} | {'style': 'classical' if s.get('style') == 'classical' else 'indian'}
+    if not o['site']['name'][0].strip(): raise Bad('Home page: the office name is empty')
+    o['headings'] = {k: {'title': pair(d['headings'][k]['title'], 'Section heading'), 'text': pair(d['headings'][k]['text'], 'Section introduction', 800)} for k in SECTIONS}
+    ds = set(); o['details'] = [{'id': ident(x['id'], 'Advocate details', ds), 'label': pair(x['label'], 'Advocate details', 80)} for x in few(d['details'], 20, 'Advocate details')]
+    o['advocates'] = []
+    for a in few(d['advocates'], 24, 'Advocates'):
+        n = pair(a['name'], 'Advocate name', 80)
+        if not n[0].strip(): raise Bad('An advocate has no name in English')
+        o['advocates'].append(dict(id=ident(a['id'], 'Advocate', seen), name=n, walk=bool(a.get('walk', True)), designation=pair(a['designation'], n[0]), portrait=picture(a.get('portrait')), short=pair(a['short'], n[0] + ', short introduction', 260), bio=pair(a['bio'], n[0] + ', biography', 3000),
+            facts={k: pair(v, n[0]) for k, v in a['facts'].items() if k in ds}, timeline=[dict(year=pair(x['year'], 'Timeline', 20), title=pair(x['title'], 'Timeline', 120), place=pair(x['place'], 'Timeline', 160)) for x in few(a['timeline'], 20, 'Timeline')]))
+    if not o['advocates']: raise Bad('Keep at least one advocate')
+    o['practice'] = [dict(icon=icon(p['icon']), name=pair(p['name'], 'Practice area', 80), text=pair(p['text'], 'Practice area'), matters=[pair(m, 'Practice area', 80) for m in few(p['matters'], 12, 'Matters in one area')]) for p in few(d['practice'], 16, 'Practice areas')]
+    o['principles'] = [dict(name=pair(p['name'], 'Principle', 90), text=pair(p['text'], 'Principle')) for p in few(d['principles'], 12, 'Principles')]
+    o['links'] = []
+    for l in few(d['links'], 40, 'Official links'):
+        if not pages.weburl(l['url']): raise Bad(f'Official links: "{l["name"][0]}" needs a full address that starts with https://')
+        o['links'].append(dict(icon=icon(l['icon']), name=pair(l['name'], 'Official links', 100), text=pair(l['text'], 'Official links'), url=l['url'].strip()))
+    ar = set(); o['articles'] = []
+    for a in few(d['articles'], 200, 'Articles'):
+        dt.date.fromisoformat(a['date'])
+        o['articles'].append(dict(id=ident(a['id'], 'Article', ar), show=bool(a.get('show')), title=pair(a['title'], 'Article title', 160), category=pair(a['category'], 'Article category', 60), date=a['date'], reviewer=pair(a.get('reviewer') or '', 'Article reviewer', 80), image=picture(a.get('image')), body=pair(a['body'], 'Article', 40000)))
+    o['figures'] = [dict(value=pair(f['value'], 'Experience figures', 20), label=pair(f['label'], 'Experience figures', 80)) for f in few(d['figures'], 8, 'Experience figures')]
+    o['matters'] = table(d['matters'], 'Experience table')
+    o['testimonials'] = [dict(consent=bool(q.get('consent')), text=pair(q['text'], 'Client feedback', 600), name=pair(q['name'], 'Client feedback', 80), category=pair(q['category'], 'Client feedback', 60), date=pair(q['date'], 'Client feedback', 40)) for q in few(d['testimonials'], 40, 'Client feedback')]
+    o['custom'] = [dict(id=ident(c['id'], 'Extra section', seen), title=pair(c['title'], 'Extra section', 160), text=pair(c['text'], 'Extra section', 20000), image=picture(c.get('image')), table=table(c['table'], c['title'][0] or 'Extra section') if c.get('table') else None) for c in few(d['custom'], 20, 'Extra sections')]
+    C = d['contact']; o['contact'] = dict(address=pair(C['address'], 'Address'), phones=[str(p).strip()[:30] for p in few(C['phones'], 6, 'Telephone numbers') if str(p).strip()], email=str(C['email']).strip()[:120], hours=pair(C['hours'], 'Office hours'), map=str(C.get('map') or '')[:200])
+    o['notices'] = {k: pair(d['notices'][k], 'Notices', 20000) for k in ('form', 'disclaimer', 'conduct', 'privacy', 'terms')}
+    ok = SECTIONS + [c['id'] for c in o['custom']]; lay = []
+    for x in d['layout']:
+        if x['id'] in ok and x['id'] not in [y['id'] for y in lay]: lay.append(dict(id=x['id'], show=bool(x.get('show'))))
+    o['layout'] = lay + [dict(id=i, show=False) for i in ok if i not in [y['id'] for y in lay]]
+    return o
+
+
+def config(c): return {k: store.get(c, k) for k in ('site', 'booking', 'compliance')}
+
+
+def try_all(d, cfg):
+    """Builds every page once, so content that would break the website can never be saved."""
+    for L in ('en', 'hi'):
+        p = pages.Page(d, L, cfg, draft=True, every=True); p.homepage()
+        for a in d['articles']: p.article(a['id'])
+        for k in ('privacy', 'terms', 'disclaimer'): p.notice(k)
+
+
+def samples(d):
+    """Where sample wording is still in the text: [(section, words)]."""
+    names = dict(site='Home page', headings='Section headings', details='Advocates', advocates='Advocates', practice='Practice areas', principles='Principles', links='Official links', articles='Articles', figures='Experience figures', matters='Experience figures', testimonials='Client feedback', custom='Extra sections', contact='Contact and hours', notices='Notices')
+    shown = {x['id'] for x in d['layout'] if x['show']}; out = []
+    def walk(o, k):
+        if isinstance(o, dict): [walk(v, k) for v in o.values()]
+        elif isinstance(o, list): [walk(v, k) for v in o]
+        elif isinstance(o, str) and re.search(r'\bsample\b|नमूना|R/0000|\bdraft for the advocates|मसौदा है', o, re.I): out.append((names.get(k, 'Home page'), o[:80]))
+    for k, v in d.items():
+        if (k in ('figures', 'matters') and 'statistics' not in shown) or (k == 'testimonials' and 'testimonials' not in shown) or k == 'layout': continue
+        walk(v, k)
+    return out
+
+
+def untranslated(d):
+    n = 0
+    def walk(o):
+        nonlocal n
+        if isinstance(o, dict): [walk(v) for v in o.values()]
+        elif isinstance(o, list):
+            if len(o) == 2 and all(isinstance(x, str) for x in o): n += bool(o[0].strip() and not o[1].strip())
+            else: [walk(v) for v in o]
+    walk({k: v for k, v in d.items() if k != 'layout'}); return n
+
+
+def checks(c, d, secure):
+    """The launch list. `must` items block the launch."""
+    S, ok, m = store.get(c, 'site'), store.get(c, 'compliance'), store.get(c, 'mail'); L = {x['id']: x['show'] for x in d['layout']}; sm = samples(d); out = []
+    add = lambda done, must, text, where, more='': out.append(dict(done=bool(done), must=must, text=text, where=where, more=more))
+    add(not sm, True, 'Replace every sample detail with real ones', 'advocates', '; '.join(sorted({f'{a}' for a, _ in sm})))
+    miss = [a['name'][0] for a in d['advocates'] if not a['portrait']]; add(not miss, False, 'Upload a portrait of each advocate', 'advocates', ', '.join(miss))
+    n = untranslated(d); add(not n, False, 'Fill in the Hindi text everywhere', 'home', f'{n} left' if n else '')
+    for k, t in (('practice', 'practice areas'), ('statistics', 'experience figures'), ('testimonials', 'client feedback')):
+        if L.get(k): add(k in ok, False, f'Confirm that the {t} may be published under the Bar Council rules. Until then visitors will not see them', 'launch')
+    add(S['privacy_reviewed'], True, 'An advocate has read the privacy policy, terms, disclaimer and conduct notice', 'notices')
+    add(S['address'].startswith('https://'), True, 'Enter the website address. It must start with https://', 'launch')
+    add(secure or not S['address'], False, 'Open the admin panel over https', 'launch') if S['address'] else None
+    add(m['host'] and m['sender'], False, 'Set up email, so visitors hear back automatically', 'email')
+    return out

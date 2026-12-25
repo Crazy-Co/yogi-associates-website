@@ -1,0 +1,58 @@
+/* The walk through the building. One number P (0 to 1) comes from the scroll position and drives everything, both ways. */
+{
+  const D = JSON.parse(document.getElementById('scene-data').textContent), $ = q => document.querySelector(q), L = D.L, root = document.documentElement;
+  const track = $('#track'), stage = $('#stage'), shade = $('.shade'), canvas = $('#view'), prev = $('#prev'), next = $('#next'), bar = $('.chapters');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)'), small = innerWidth < innerHeight * .8 || innerWidth < 700;
+  const scenes = Object.fromEntries([...document.querySelectorAll('.scene')].map(s => [s.dataset.scene, s]));
+  const words = { hero: ['Arrival', 'आगमन'], about: ['Advocates', 'अधिवक्ता'], practice: ['Practice', 'कार्यक्षेत्र'], experience: ['Experience', 'अनुभव'], consult: ['Consultation', 'परामर्श'], office: ['Office', 'कार्यालय'] };
+  let scene = null, on = false, P = 0, last = 0, slow = 0, ratio = Math.min(devicePixelRatio || 1, small ? 2 : 1.5), chapters = [], pages = [], rests = [];
+  const span = () => track.offsetHeight - stage.offsetHeight, target = () => Math.min(1, Math.max(0, (scrollY - track.offsetTop) / Math.max(1, span())));
+  const go = p => scrollTo({ top: track.offsetTop + p * span(), behavior: calm.matches ? 'auto' : 'smooth' });
+  const near = p => { let i = 0; while (i < chapters.length - 1 && p >= chapters[i + 1].from) i++; return i; };
+
+  function show(p) {
+    const i = near(p); let cover = 0;
+    chapters.forEach((c, k) => {
+      const el = scenes[c.id], end = k < chapters.length - 1 ? chapters[k + 1].from : 2, f = .025;
+      if (el) { const o = k !== i ? 0 : calm.matches ? 1 : Math.min(1, k ? (p - c.from) / f : 1, (end - p) / f); el.style.opacity = o; el.classList.toggle('on', o > .01); cover = Math.max(cover, o); }
+      c.bar.style.transform = `scaleX(${Math.min(1, Math.max(0, (p - c.from) / (Math.min(1, end) - c.from)))})`; c.button.setAttribute('aria-current', k === i ? 'step' : 'false');
+    });
+    shade.style.opacity = cover; const reading = !scenes[chapters[i].id] && p > .15 && p < .8; prev.hidden = next.hidden = !reading;
+    if (!pages.length) { prev.hidden = next.hidden = true; return; } prev.disabled = p <= pages[0] + .003; next.disabled = p >= pages[pages.length - 1] - .003;
+  }
+  const size = () => { if (scene) { scene.renderer.setPixelRatio(ratio); scene.resize(stage.clientWidth, stage.clientHeight); } };
+  function frame(t) {
+    if (!on) return; requestAnimationFrame(frame);
+    const seen = scrollY < track.offsetTop + track.offsetHeight; if (!seen || document.hidden) { last = 0; return; }
+    const dt = last ? Math.min(100, t - last) : 16, g = target(); last = t;
+    P = calm.matches ? rests.reduce((a, b) => Math.abs(b - g) < Math.abs(a - g) ? b : a) : P + (g - P) * (1 - Math.exp(-dt / 150)); if (Math.abs(g - P) < 1e-5 && !calm.matches) P = g;
+    show(P); scene.setP(P); scene.render(calm.matches ? 0 : t);
+    slow = dt > 40 ? slow + 1 : Math.max(0, slow - 1); if (slow > 30 && ratio > .8) { ratio = Math.max(.8, ratio * .8); slow = 0; size(); } // keep it smooth on slower devices
+  }
+  const load = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
+  const picture = src => new Promise(ok => { const i = new Image(); i.onload = () => ok([src, i]); i.onerror = () => ok([src, null]); i.src = src; });
+
+  async function start() {
+    const probe = document.createElement('canvas'); if (!(probe.getContext('webgl2') || probe.getContext('webgl'))) throw new Error('no WebGL');
+    const css = getComputedStyle(root), serif = css.getPropertyValue('--serif'), sans = css.getPropertyValue('--sans');
+    for (const f of D.files) await load(f);
+    const sample = L ? 'अधिवक्ता' : 'Advocate';
+    const [pics] = await Promise.all([Promise.all([...D.advocates.filter(a => a.portrait).map(a => a.portrait.src), D.logo, D.logoLight].filter(Boolean).map(picture)), Promise.race([Promise.all(['500', '600'].flatMap(w => [document.fonts.load(`${w} 40px ${serif}`, sample), document.fonts.load(`${w} 40px ${sans}`, sample)]).concat(document.fonts.load(`400 40px ${sans}`, sample))), new Promise(r => setTimeout(r, 4000))])]);
+    const seen = Object.fromEntries(pics.filter(p => p[1])), books = makeBooks(D, L, small, seen);
+    scene = createCourthouse(canvas, { style: D.style, shadow: small ? 1024 : 2048, ratio, dust: small ? 90 : 260, mirror: !small, books, theme: D.theme, logo: D.logo && seen[D.logo] });
+    // chapters: a place to jump to, where it starts, and the words that belong to it
+    chapters = [{ id: 'hero', from: 0, stop: .018 }, ...books.map((b, i) => ({ id: b.id, from: i ? b.from + .005 : .15, stop: scene.rests[i][Math.min(1, scene.rests[i].length - 1)] })), { id: 'consult', from: .79, stop: .86 }, { id: 'office', from: .935, stop: 1 }].filter(c => c.id !== 'consult' || scenes.consult);
+    pages = scene.rests.flat(); rests = [.018, ...pages, .86, 1];
+    chapters.forEach(c => { c.button = document.createElement('button'); c.button.innerHTML = '<i></i><u></u><span></span>'; c.button.querySelector('span').textContent = words[c.id][L]; c.button.setAttribute('aria-label', words[c.id][L]); c.bar = c.button.querySelector('u'); c.button.onclick = () => go(c.stop); bar.append(c.button); });
+    prev.onclick = () => go([...pages].reverse().find(x => x < target() - .003) ?? pages[0]); next.onclick = () => go(pages.find(x => x > target() + .003) ?? pages[pages.length - 1]);
+    // Open the long track without moving what the visitor is already reading.
+    const y = scrollY, before = track.offsetHeight; track.style.height = `${Math.round(Math.min(small ? 26 : 30, Math.max(9, 6.8 + .87 * books.turns)) * 100)}vh`; root.classList.add('walk');
+    if (y > before * .6) scrollTo({ top: y + track.offsetHeight - before, behavior: 'auto' });
+    P = target(); size(); show(P); on = true; requestAnimationFrame(frame); requestAnimationFrame(() => canvas.classList.add('on'));
+    addEventListener('resize', size); document.dispatchEvent(new Event('walk'));
+  }
+  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); on = false; canvas.classList.remove('on'); });
+  canvas.addEventListener('webglcontextrestored', () => location.reload());
+  const data = navigator.connection || {};
+  if (!new URLSearchParams(location.search).has('flat') && !data.saveData && !/2g/.test(data.effectiveType || '')) { const run = () => start().catch(e => console.warn('The 3D walk is not available here.', e)); document.readyState === 'complete' ? setTimeout(run, 60) : addEventListener('load', () => setTimeout(run, 60)); }
+}

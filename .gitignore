@@ -1,0 +1,7 @@
+# private: visitors, sign-ins, uploads
+data/
+setup-code.txt
+*.db
+*.db-*
+__pycache__/
+*.pyc

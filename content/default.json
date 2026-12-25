@@ -1,0 +1,1153 @@
+{
+ "site": {
+  "name": [
+   "Yogi Associates",
+   "योगी एसोसिएट्स"
+  ],
+  "tagline": [
+   "Advocates, Jaipur",
+   "अधिवक्ता, जयपुर"
+  ],
+  "headline": [
+   "JUSTICE BEGINS WITH UNDERSTANDING.",
+   "न्याय की शुरुआत समझ से होती है।"
+  ],
+  "place": [
+   "Advocates, Lawyers Chamber, Rajasthan High Court, Jaipur",
+   "अधिवक्ता, लॉयर्स चैंबर, राजस्थान उच्च न्यायालय, जयपुर"
+  ],
+  "intro": [
+   "Dedicated to the principles of justice, professional integrity and responsible legal practice.",
+   "न्याय के सिद्धांतों, व्यावसायिक सत्यनिष्ठा और उत्तरदायी विधि व्यवसाय के प्रति समर्पित।"
+  ],
+  "description": [
+   "Chamber of Jai Kishan Yogi and Yenu Satyan, advocates at Jaipur. Legal information, official court links and meeting requests.",
+   "जयपुर के अधिवक्ता जय किशन योगी एवं येनु सत्यन का चैंबर। विधिक जानकारी, न्यायालयों के आधिकारिक लिंक और मुलाकात का अनुरोध।"
+  ],
+  "style": "indian"
+ },
+ "layout": [
+  {
+   "id": "about",
+   "show": true
+  },
+  {
+   "id": "practice",
+   "show": true
+  },
+  {
+   "id": "statistics",
+   "show": false
+  },
+  {
+   "id": "approach",
+   "show": true
+  },
+  {
+   "id": "resources",
+   "show": true
+  },
+  {
+   "id": "articles",
+   "show": true
+  },
+  {
+   "id": "testimonials",
+   "show": false
+  },
+  {
+   "id": "consult",
+   "show": true
+  },
+  {
+   "id": "contact",
+   "show": true
+  }
+ ],
+ "headings": {
+  "about": {
+   "title": [
+    "The advocates",
+    "अधिवक्ता"
+   ],
+   "text": [
+    "",
+    ""
+   ]
+  },
+  "practice": {
+   "title": [
+    "Legal practice",
+    "विधि कार्यक्षेत्र"
+   ],
+   "text": [
+    "What each area of law covers, in plain words. Open one to see the matters that fall under it.",
+    "कानून का हर क्षेत्र क्या समेटता है, सरल शब्दों में। संबंधित मामले देखने के लिए कोई क्षेत्र खोलें।"
+   ]
+  },
+  "statistics": {
+   "title": [
+    "Professional experience",
+    "व्यावसायिक अनुभव"
+   ],
+   "text": [
+    "Matters handled counts every matter in which the advocate filed an appearance. It does not describe outcomes.",
+    "संभाले गए मामलों में वे सभी मामले हैं जिनमें अधिवक्ता ने उपस्थिति दर्ज की। यह परिणाम नहीं बताता।"
+   ]
+  },
+  "approach": {
+   "title": [
+    "THE FOUNDATION OF EVERY LEGAL MATTER IS UNDERSTANDING.",
+    "हर विधिक मामले की नींव समझ है।"
+   ],
+   "text": [
+    "",
+    ""
+   ]
+  },
+  "resources": {
+   "title": [
+    "Legal resources",
+    "विधिक संसाधन"
+   ],
+   "text": [
+    "Official court and government websites. Each link opens the original site.",
+    "न्यायालयों और सरकार की आधिकारिक वेबसाइटें। हर लिंक मूल वेबसाइट खोलता है।"
+   ]
+  },
+  "articles": {
+   "title": [
+    "Articles",
+    "लेख"
+   ],
+   "text": [
+    "These articles give general information. They are not advice on any individual matter.",
+    "ये लेख सामान्य जानकारी देते हैं। ये किसी व्यक्तिगत मामले पर सलाह नहीं हैं।"
+   ]
+  },
+  "testimonials": {
+   "title": [
+    "Client feedback",
+    "मुवक्किलों की प्रतिक्रिया"
+   ],
+   "text": [
+    "",
+    ""
+   ]
+  },
+  "consult": {
+   "title": [
+    "Arrange a time to talk",
+    "बातचीत का समय तय करें"
+   ],
+   "text": [
+    "",
+    ""
+   ]
+  },
+  "contact": {
+   "title": [
+    "Visit the chamber",
+    "चैंबर पर आएँ"
+   ],
+   "text": [
+    "",
+    ""
+   ]
+  }
+ },
+ "details": [
+  {
+   "id": "qualifications",
+   "label": [
+    "Qualifications",
+    "शैक्षिक योग्यता"
+   ]
+  },
+  {
+   "id": "enrolment",
+   "label": [
+    "Bar Council enrolment",
+    "बार काउंसिल नामांकन"
+   ]
+  },
+  {
+   "id": "years",
+   "label": [
+    "Years in practice",
+    "वकालत के वर्ष"
+   ]
+  },
+  {
+   "id": "courts",
+   "label": [
+    "Courts and tribunals",
+    "न्यायालय एवं अधिकरण"
+   ]
+  },
+  {
+   "id": "languages",
+   "label": [
+    "Languages",
+    "भाषाएँ"
+   ]
+  },
+  {
+   "id": "office",
+   "label": [
+    "Office",
+    "कार्यालय"
+   ]
+  }
+ ],
+ "advocates": [
+  {
+   "id": "jai-kishan-yogi",
+   "name": [
+    "Jai Kishan Yogi",
+    "जय किशन योगी"
+   ],
+   "designation": [
+    "Advocate, Jaipur",
+    "अधिवक्ता, जयपुर"
+   ],
+   "portrait": null,
+   "short": [
+    "Appears in civil, property and family matters before the courts in Jaipur. Clients are met at the High Court chamber.",
+    "जयपुर के न्यायालयों में दीवानी, संपत्ति और पारिवारिक मामलों में उपस्थित होते हैं। मुलाकात उच्च न्यायालय के चैंबर में होती है।"
+   ],
+   "bio": [
+    "Appears in civil, property and family matters before the courts in Jaipur. Work begins with a careful reading of the papers and a plain account of the options. Clients are met at the High Court chamber by appointment.",
+    "जयपुर के न्यायालयों में दीवानी, संपत्ति और पारिवारिक मामलों में उपस्थित होते हैं। काम की शुरुआत दस्तावेज़ों को ध्यान से पढ़ने और विकल्प सरल भाषा में समझाने से होती है। मुलाकात चैंबर में पूर्व निर्धारित समय पर होती है।"
+   ],
+   "facts": {
+    "qualifications": [
+     "B.A., LL.B., Sample University, 1994",
+     "बी.ए., एलएल.बी., नमूना विश्वविद्यालय, 1994"
+    ],
+    "enrolment": [
+     "R/0000/1995, Bar Council of Rajasthan",
+     "R/0000/1995, बार काउंसिल ऑफ़ राजस्थान"
+    ],
+    "years": [
+     "31",
+     "31"
+    ],
+    "courts": [
+     "Rajasthan High Court, Jaipur; District Courts, Jaipur",
+     "राजस्थान उच्च न्यायालय, जयपुर; ज़िला न्यायालय, जयपुर"
+    ],
+    "languages": [
+     "Hindi, English, Rajasthani",
+     "हिंदी, अंग्रेज़ी, राजस्थानी"
+    ],
+    "office": [
+     "Lawyers Chamber, Rajasthan High Court, Jaipur",
+     "लॉयर्स चैंबर, राजस्थान उच्च न्यायालय, जयपुर"
+    ]
+   },
+   "timeline": [
+    {
+     "year": "1994",
+     "title": [
+      "Law degree",
+      "विधि की उपाधि"
+     ],
+     "place": [
+      "Sample University",
+      "नमूना विश्वविद्यालय"
+     ]
+    },
+    {
+     "year": "1995",
+     "title": [
+      "Enrolled as an advocate",
+      "अधिवक्ता के रूप में नामांकन"
+     ],
+     "place": [
+      "Bar Council of Rajasthan",
+      "बार काउंसिल ऑफ़ राजस्थान"
+     ]
+    },
+    {
+     "year": "1996",
+     "title": [
+      "Practice begins",
+      "वकालत का आरंभ"
+     ],
+     "place": [
+      "District Courts, Jaipur",
+      "ज़िला न्यायालय, जयपुर"
+     ]
+    },
+    {
+     "year": "2001",
+     "title": [
+      "Chamber at A-Block",
+      "ए-ब्लॉक में चैंबर"
+     ],
+     "place": [
+      "Rajasthan High Court, Jaipur",
+      "राजस्थान उच्च न्यायालय, जयपुर"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "yenu-satyan",
+   "name": [
+    "Yenu Satyan",
+    "येनु सत्यन"
+   ],
+   "designation": [
+    "Advocate, Jaipur",
+    "अधिवक्ता, जयपुर"
+   ],
+   "portrait": null,
+   "short": [
+    "Works on criminal, consumer and documentation matters in Jaipur.",
+    "जयपुर में आपराधिक, उपभोक्ता और प्रलेखन संबंधी मामलों पर कार्य।"
+   ],
+   "bio": [
+    "Works on criminal, consumer and documentation matters in Jaipur. Drafts notices and agreements in Hindi and English. Meetings are held at the chamber, by video or by telephone.",
+    "जयपुर में आपराधिक, उपभोक्ता और प्रलेखन संबंधी मामलों पर कार्य। हिंदी और अंग्रेज़ी में नोटिस और अनुबंध का प्रारूपण। मुलाकात चैंबर में, वीडियो या फ़ोन पर होती है।"
+   ],
+   "facts": {
+    "qualifications": [
+     "B.A., LL.B., Sample University, 2014",
+     "बी.ए., एलएल.बी., नमूना विश्वविद्यालय, 2014"
+    ],
+    "enrolment": [
+     "R/0000/2015, Bar Council of Rajasthan",
+     "R/0000/2015, बार काउंसिल ऑफ़ राजस्थान"
+    ],
+    "years": [
+     "11",
+     "11"
+    ],
+    "courts": [
+     "Rajasthan High Court, Jaipur; District Courts, Jaipur",
+     "राजस्थान उच्च न्यायालय, जयपुर; ज़िला न्यायालय, जयपुर"
+    ],
+    "languages": [
+     "Hindi, English, Rajasthani",
+     "हिंदी, अंग्रेज़ी, राजस्थानी"
+    ],
+    "office": [
+     "Lawyers Chamber, Rajasthan High Court, Jaipur",
+     "लॉयर्स चैंबर, राजस्थान उच्च न्यायालय, जयपुर"
+    ]
+   },
+   "timeline": [
+    {
+     "year": "2014",
+     "title": [
+      "Law degree",
+      "विधि की उपाधि"
+     ],
+     "place": [
+      "Sample University",
+      "नमूना विश्वविद्यालय"
+     ]
+    },
+    {
+     "year": "2015",
+     "title": [
+      "Enrolled as an advocate",
+      "अधिवक्ता के रूप में नामांकन"
+     ],
+     "place": [
+      "Bar Council of Rajasthan",
+      "बार काउंसिल ऑफ़ राजस्थान"
+     ]
+    },
+    {
+     "year": "2016",
+     "title": [
+      "Practice begins",
+      "वकालत का आरंभ"
+     ],
+     "place": [
+      "District Courts, Jaipur",
+      "ज़िला न्यायालय, जयपुर"
+     ]
+    },
+    {
+     "year": "2021",
+     "title": [
+      "Chamber at A-Block",
+      "ए-ब्लॉक में चैंबर"
+     ],
+     "place": [
+      "Rajasthan High Court, Jaipur",
+      "राजस्थान उच्च न्यायालय, जयपुर"
+     ]
+    }
+   ]
+  }
+ ],
+ "practice": [
+  {
+   "icon": "scroll",
+   "name": [
+    "Civil law",
+    "दीवानी कानून"
+   ],
+   "text": [
+    "Disputes between people or organisations about rights, money or obligations.",
+    "व्यक्तियों या संस्थाओं के बीच अधिकार, धन या दायित्व से जुड़े विवाद।"
+   ],
+   "matters": [
+    [
+     "Property disputes",
+     "संपत्ति विवाद"
+    ],
+    [
+     "Contractual disputes",
+     "संविदा विवाद"
+    ],
+    [
+     "Recovery matters",
+     "वसूली के मामले"
+    ],
+    [
+     "Injunctions",
+     "निषेधाज्ञा"
+    ],
+    [
+     "Civil litigation",
+     "दीवानी मुकदमे"
+    ]
+   ]
+  },
+  {
+   "icon": "shield",
+   "name": [
+    "Criminal law",
+    "आपराधिक कानून"
+   ],
+   "text": [
+    "Proceedings that follow a complaint, an FIR or a charge.",
+    "शिकायत, एफआईआर या आरोप के बाद की कार्यवाही।"
+   ],
+   "matters": [
+    [
+     "Criminal proceedings",
+     "आपराधिक कार्यवाही"
+    ],
+    [
+     "Bail matters",
+     "ज़मानत के मामले"
+    ],
+    [
+     "Criminal defence",
+     "आपराधिक बचाव"
+    ],
+    [
+     "Complaints",
+     "शिकायतें"
+    ]
+   ]
+  },
+  {
+   "icon": "people",
+   "name": [
+    "Family and matrimonial law",
+    "पारिवारिक एवं वैवाहिक कानून"
+   ],
+   "text": [
+    "Marriage, separation, children and financial support.",
+    "विवाह, अलगाव, बच्चे और भरण-पोषण।"
+   ],
+   "matters": [
+    [
+     "Divorce proceedings",
+     "तलाक की कार्यवाही"
+    ],
+    [
+     "Maintenance",
+     "भरण-पोषण"
+    ],
+    [
+     "Child custody",
+     "बच्चों की अभिरक्षा"
+    ],
+    [
+     "Matrimonial disputes",
+     "वैवाहिक विवाद"
+    ]
+   ]
+  },
+  {
+   "icon": "brief",
+   "name": [
+    "Corporate and commercial law",
+    "कॉर्पोरेट एवं वाणिज्यिक कानून"
+   ],
+   "text": [
+    "Agreements and disputes that arise in running a business.",
+    "व्यवसाय चलाने में होने वाले अनुबंध और विवाद।"
+   ],
+   "matters": [
+    [
+     "Commercial disputes",
+     "वाणिज्यिक विवाद"
+    ],
+    [
+     "Business agreements",
+     "व्यावसायिक अनुबंध"
+    ],
+    [
+     "Contract documentation",
+     "अनुबंध प्रलेखन"
+    ],
+    [
+     "Corporate matters",
+     "कॉर्पोरेट मामले"
+    ]
+   ]
+  },
+  {
+   "icon": "home",
+   "name": [
+    "Property and real estate",
+    "संपत्ति एवं रियल एस्टेट"
+   ],
+   "text": [
+    "Who owns a property, and the papers that prove it.",
+    "संपत्ति किसकी है, और उसे सिद्ध करने वाले दस्तावेज़।"
+   ],
+   "matters": [
+    [
+     "Property documentation",
+     "संपत्ति प्रलेखन"
+    ],
+    [
+     "Title matters",
+     "स्वामित्व के मामले"
+    ],
+    [
+     "Ownership disputes",
+     "स्वामित्व विवाद"
+    ],
+    [
+     "Real estate documentation",
+     "रियल एस्टेट प्रलेखन"
+    ]
+   ]
+  },
+  {
+   "icon": "card",
+   "name": [
+    "Consumer and banking matters",
+    "उपभोक्ता एवं बैंकिंग मामले"
+   ],
+   "text": [
+    "Problems with goods, services, loans or bank accounts.",
+    "वस्तु, सेवा, ऋण या बैंक खाते से जुड़ी समस्याएँ।"
+   ],
+   "matters": [
+    [
+     "Consumer disputes",
+     "उपभोक्ता विवाद"
+    ],
+    [
+     "Banking disputes",
+     "बैंकिंग विवाद"
+    ],
+    [
+     "Financial recovery",
+     "वित्तीय वसूली"
+    ],
+    [
+     "Related proceedings",
+     "संबंधित कार्यवाही"
+    ]
+   ]
+  },
+  {
+   "icon": "court",
+   "name": [
+    "Constitutional and administrative law",
+    "संवैधानिक एवं प्रशासनिक कानून"
+   ],
+   "text": [
+    "Challenges to decisions of the State and public bodies.",
+    "राज्य और सार्वजनिक निकायों के निर्णयों को चुनौती।"
+   ],
+   "matters": [
+    [
+     "Writ proceedings",
+     "रिट कार्यवाही"
+    ],
+    [
+     "Administrative matters",
+     "प्रशासनिक मामले"
+    ],
+    [
+     "Fundamental rights proceedings",
+     "मौलिक अधिकारों से जुड़ी कार्यवाही"
+    ]
+   ]
+  },
+  {
+   "icon": "pen",
+   "name": [
+    "Documentation and advisory",
+    "विधिक प्रलेखन एवं परामर्श"
+   ],
+   "text": [
+    "Drafting, reviewing and explaining legal documents.",
+    "विधिक दस्तावेज़ तैयार करना, जाँचना और समझाना।"
+   ],
+   "matters": [
+    [
+     "Agreements",
+     "अनुबंध"
+    ],
+    [
+     "Legal notices",
+     "कानूनी नोटिस"
+    ],
+    [
+     "Documentation",
+     "प्रलेखन"
+    ],
+    [
+     "Legal opinions",
+     "विधिक राय"
+    ]
+   ]
+  }
+ ],
+ "principles": [
+  {
+   "name": [
+    "Integrity and professional ethics",
+    "सत्यनिष्ठा और व्यावसायिक नैतिकता"
+   ],
+   "text": [
+    "Duty to the court and to the client, held together.",
+    "न्यायालय और मुवक्किल, दोनों के प्रति कर्तव्य साथ-साथ।"
+   ]
+  },
+  {
+   "name": [
+    "Thorough legal research",
+    "गहन विधिक शोध"
+   ],
+   "text": [
+    "The statute and the precedent are read before a view is given.",
+    "राय देने से पहले कानून और पूर्व निर्णय पढ़े जाते हैं।"
+   ]
+  },
+  {
+   "name": [
+    "Clear communication",
+    "स्पष्ट संवाद"
+   ],
+   "text": [
+    "Options, costs and risks are explained in everyday language.",
+    "विकल्प, खर्च और जोखिम आम भाषा में समझाए जाते हैं।"
+   ]
+  },
+  {
+   "name": [
+    "Respect for confidentiality",
+    "गोपनीयता का सम्मान"
+   ],
+   "text": [
+    "What is shared in the chamber stays in the chamber.",
+    "चैंबर में कही गई बात चैंबर में ही रहती है।"
+   ]
+  },
+  {
+   "name": [
+    "Careful assessment",
+    "सावधानीपूर्वक आकलन"
+   ],
+   "text": [
+    "Facts and documents are examined before any step is taken.",
+    "कोई भी कदम उठाने से पहले तथ्य और दस्तावेज़ परखे जाते हैं।"
+   ]
+  },
+  {
+   "name": [
+    "Commitment to due process",
+    "विधिसम्मत प्रक्रिया के प्रति प्रतिबद्धता"
+   ],
+   "text": [
+    "Every matter follows the procedure the law sets down.",
+    "हर मामला कानून में तय प्रक्रिया से चलता है।"
+   ]
+  },
+  {
+   "name": [
+    "Responsible representation",
+    "उत्तरदायी प्रतिनिधित्व"
+   ],
+   "text": [
+    "No promise is made about an outcome that a court must decide.",
+    "जिस परिणाम का निर्णय न्यायालय करता है, उसका कोई वादा नहीं।"
+   ]
+  }
+ ],
+ "links": [
+  {
+   "icon": "court",
+   "name": [
+    "Supreme Court of India",
+    "भारत का सर्वोच्च न्यायालय"
+   ],
+   "text": [
+    "Case status, cause lists and court notices.",
+    "मामले की स्थिति, वाद सूची और सूचनाएँ।"
+   ],
+   "url": "https://www.sci.gov.in"
+  },
+  {
+   "icon": "key",
+   "name": [
+    "eCourts Services",
+    "ई-कोर्ट्स सेवाएँ"
+   ],
+   "text": [
+    "Track a case in district and taluka courts.",
+    "ज़िला और तालुका न्यायालयों में मामला देखें।"
+   ],
+   "url": "https://ecourts.gov.in"
+  },
+  {
+   "icon": "book",
+   "name": [
+    "India Code",
+    "इंडिया कोड"
+   ],
+   "text": [
+    "Central and State Acts, with amendments.",
+    "केंद्रीय और राज्य अधिनियम, संशोधनों सहित।"
+   ],
+   "url": "https://indiacode.gov.in"
+  },
+  {
+   "icon": "people",
+   "name": [
+    "National Legal Services Authority",
+    "राष्ट्रीय विधिक सेवा प्राधिकरण"
+   ],
+   "text": [
+    "Free legal aid for those who are eligible.",
+    "पात्र व्यक्तियों के लिए निःशुल्क विधिक सहायता।"
+   ],
+   "url": "https://nalsa.gov.in"
+  },
+  {
+   "icon": "scroll",
+   "name": [
+    "eCourts judgments",
+    "ई-कोर्ट्स निर्णय"
+   ],
+   "text": [
+    "Search judgments by name, number or phrase.",
+    "नाम, संख्या या शब्द से निर्णय खोजें।"
+   ],
+   "url": "https://judgments.ecourts.gov.in"
+  },
+  {
+   "icon": "home",
+   "name": [
+    "Rajasthan High Court",
+    "राजस्थान उच्च न्यायालय"
+   ],
+   "text": [
+    "Cause lists, orders and notices.",
+    "वाद सूची, आदेश और सूचनाएँ।"
+   ],
+   "url": "https://hcraj.nic.in"
+  },
+  {
+   "icon": "card",
+   "name": [
+    "National Consumer Commission",
+    "राष्ट्रीय उपभोक्ता आयोग"
+   ],
+   "text": [
+    "Consumer disputes at the national level.",
+    "राष्ट्रीय स्तर के उपभोक्ता विवाद।"
+   ],
+   "url": "https://ncdrc.nic.in"
+  },
+  {
+   "icon": "brief",
+   "name": [
+    "Ministry of Law and Justice",
+    "विधि एवं न्याय मंत्रालय"
+   ],
+   "text": [
+    "Legislation, departments and notifications.",
+    "विधायन, विभाग और अधिसूचनाएँ।"
+   ],
+   "url": "https://lawmin.gov.in"
+  }
+ ],
+ "articles": [
+  {
+   "id": "what-a-legal-notice-is",
+   "show": true,
+   "title": [
+    "What a legal notice is, and what to do when one arrives",
+    "कानूनी नोटिस क्या है, और मिलने पर क्या करें"
+   ],
+   "category": [
+    "Legal explainer",
+    "विधिक जानकारी"
+   ],
+   "date": "2026-12-14",
+   "reviewer": [
+    "",
+    ""
+   ],
+   "image": null,
+   "body": [
+    "## What it is\nA legal notice is a formal letter, usually sent through an advocate. It states a grievance, what the sender wants, and how long the other side has to respond. It is not a court case, though a case may follow.\n\n## Why the date matters\nSome notices start a clock. When a cheque is dishonoured, for example, the law gives the drawer 15 days from receiving the notice to pay. A suit against the Government generally needs two months' notice first. Keep the envelope, because it can show when the notice reached you.\n\n## What to do when one arrives\n- Read it fully and note the date you received it.\n- Collect the papers it refers to.\n- Avoid replying in anger or by phone.\n\nAn advocate can tell you whether a reply is needed and what it should say.",
+    "## यह क्या है\nकानूनी नोटिस एक औपचारिक पत्र है, जो प्रायः अधिवक्ता के माध्यम से भेजा जाता है। इसमें शिकायत, भेजने वाले की माँग और उत्तर देने की अवधि लिखी होती है। यह न्यायालय का मुकदमा नहीं है, हालाँकि इसके बाद मुकदमा हो सकता है।\n\n## तारीख क्यों महत्वपूर्ण है\nकुछ नोटिस से समय-सीमा शुरू हो जाती है। जैसे, चेक अनादरित होने पर कानून चेक जारी करने वाले को नोटिस मिलने से 15 दिन के भीतर भुगतान का अवसर देता है। सरकार के विरुद्ध वाद से पहले सामान्यतः दो माह का नोटिस आवश्यक है। लिफ़ाफ़ा सँभालकर रखें, क्योंकि उससे पता चल सकता है कि नोटिस कब मिला।\n\n## नोटिस मिलने पर क्या करें\n- इसे पूरा पढ़ें और मिलने की तारीख लिख लें।\n- इसमें बताए गए काग़ज़ एकत्र करें।\n- गुस्से में या फ़ोन पर उत्तर न दें।\n\nअधिवक्ता बता सकते हैं कि उत्तर देना आवश्यक है या नहीं और उसमें क्या लिखा जाए।"
+   ]
+  },
+  {
+   "id": "how-a-civil-case-moves",
+   "show": true,
+   "title": [
+    "How a civil case moves, from plaint to judgment",
+    "वाद-पत्र से निर्णय तक: दीवानी मामला कैसे चलता है"
+   ],
+   "category": [
+    "Court procedure",
+    "न्यायालय प्रक्रिया"
+   ],
+   "date": "2026-12-01",
+   "reviewer": [
+    "",
+    ""
+   ],
+   "image": null,
+   "body": [
+    "## The plaint\nA civil case begins when the plaintiff files a plaint. It sets out the facts, the claim and the relief asked for, along with the documents relied on. Court fees are paid at this stage.\n\n## Summons and written statement\nThe court sends a summons to the defendant, who answers with a written statement. The general rule allows 30 days, and the court may extend this for recorded reasons.\n\n## Issues and evidence\nThe judge then frames the issues, which are the questions the court must decide. Each side brings its documents and witnesses, and the other side may cross-examine them.\n\n## Arguments and judgment\nAfter evidence, both sides argue their case. The court gives its judgment with reasons, and a decree records the result formally. A party who disagrees may be able to appeal within a fixed time.\n\nMany disputes also settle on the way, through mediation or a Lok Adalat.",
+    "## वाद-पत्र\nदीवानी मामला तब शुरू होता है जब वादी वाद-पत्र दाखिल करता है। इसमें तथ्य, दावा और माँगी गई राहत लिखी जाती है, साथ में आधार वाले दस्तावेज़ लगाए जाते हैं। न्यायालय शुल्क इसी चरण पर दिया जाता है।\n\n## समन और लिखित कथन\nन्यायालय प्रतिवादी को समन भेजता है और प्रतिवादी लिखित कथन से उत्तर देता है। सामान्य नियम 30 दिन का है, जिसे न्यायालय कारण लिखकर बढ़ा सकता है।\n\n## विवाद्यक और साक्ष्य\nइसके बाद न्यायाधीश विवाद्यक तय करते हैं, यानी वे प्रश्न जिन पर निर्णय होना है। दोनों पक्ष अपने दस्तावेज़ और गवाह लाते हैं और दूसरा पक्ष उनसे जिरह कर सकता है।\n\n## बहस और निर्णय\nसाक्ष्य के बाद दोनों पक्ष बहस करते हैं। न्यायालय कारण सहित निर्णय देता है और डिक्री में परिणाम औपचारिक रूप से दर्ज होता है। असहमत पक्ष निश्चित समय के भीतर अपील कर सकता है।\n\nकई विवाद बीच में ही मध्यस्थता या लोक अदालत से सुलझ जाते हैं।"
+   ]
+  },
+  {
+   "id": "common-legal-words",
+   "show": true,
+   "title": [
+    "Plaint, writ, decree: common words explained",
+    "वाद-पत्र, रिट, डिक्री: आम शब्दों का अर्थ"
+   ],
+   "category": [
+    "Legal terms",
+    "विधिक शब्दावली"
+   ],
+   "date": "2026-11-16",
+   "reviewer": [
+    "",
+    ""
+   ],
+   "image": null,
+   "body": [
+    "## Words used at the start\n- **Plaint**: the document that starts a civil suit.\n- **Petition**: a written request to a court, used in many kinds of matters.\n- **Summons**: the court's order asking a person to appear or respond.\n- **Vakalatnama**: the document by which a person authorises an advocate to appear.\n\n## Words used along the way\n- **Affidavit**: a written statement of facts made on oath.\n- **Injunction**: an order to do something or to stop doing it.\n- **Stay**: an order that pauses a proceeding or an earlier order.\n- **Cause list**: the list of matters a court will hear on a day.\n\n## Words used at the end\n- **Judgment**: the court's decision with its reasons.\n- **Decree**: the formal statement of the result in a civil suit.\n- **Writ**: an order of the Supreme Court or a High Court, often to a public authority.",
+    "## शुरुआत में आने वाले शब्द\n- **वाद-पत्र**: वह दस्तावेज़ जिससे दीवानी वाद शुरू होता है।\n- **याचिका**: न्यायालय से लिखित प्रार्थना, जो कई प्रकार के मामलों में होती है।\n- **समन**: उपस्थित होने या उत्तर देने का न्यायालय का आदेश।\n- **वकालतनामा**: वह दस्तावेज़ जिससे व्यक्ति अधिवक्ता को अपनी ओर से उपस्थित होने का अधिकार देता है।\n\n## बीच में आने वाले शब्द\n- **शपथ-पत्र**: शपथ पर दिया गया तथ्यों का लिखित कथन।\n- **निषेधाज्ञा**: कुछ करने या रोकने का आदेश।\n- **स्थगन**: कार्यवाही या पिछले आदेश को रोकने वाला आदेश।\n- **वाद सूची**: उस दिन सुने जाने वाले मामलों की सूची।\n\n## अंत में आने वाले शब्द\n- **निर्णय**: कारणों सहित न्यायालय का फ़ैसला।\n- **डिक्री**: दीवानी वाद के परिणाम का औपचारिक कथन।\n- **रिट**: सर्वोच्च न्यायालय या उच्च न्यायालय का आदेश, जो प्रायः किसी सार्वजनिक प्राधिकारी को दिया जाता है।"
+   ]
+  },
+  {
+   "id": "papers-for-a-first-meeting",
+   "show": true,
+   "title": [
+    "Papers to bring to a first meeting",
+    "पहली मुलाकात में कौन से काग़ज़ लाएँ"
+   ],
+   "category": [
+    "Common questions",
+    "सामान्य प्रश्न"
+   ],
+   "date": "2026-11-02",
+   "reviewer": [
+    "",
+    ""
+   ],
+   "image": null,
+   "body": [
+    "## Papers about the matter\nBring copies of anything already received or sent: notices, court papers, orders, agreements, receipts and letters. Keep the originals safe at home unless you are asked for them.\n\n## A short list of dates\nWrite down what happened and when, in order. One page is enough. Dates often decide which steps are still open.\n\n## Papers about you\nCarry an identity proof. For a property matter, add the title documents and tax receipts. For a family matter, add the marriage certificate if you have one.\n\n## Your questions\nNote the three things you most want to know. It keeps the meeting useful.\n\nPlease do not send confidential papers through the website form.",
+    "## मामले से जुड़े काग़ज़\nजो भी मिला या भेजा गया हो उसकी प्रतियाँ लाएँ: नोटिस, न्यायालय के काग़ज़, आदेश, अनुबंध, रसीदें और पत्र। मूल दस्तावेज़ माँगे जाने तक घर पर सुरक्षित रखें।\n\n## तारीखों की छोटी सूची\nक्या हुआ और कब हुआ, क्रम से लिख लें। एक पृष्ठ पर्याप्त है। कौन से कदम अभी संभव हैं, यह प्रायः तारीखों से तय होता है।\n\n## आपके बारे में काग़ज़\nपहचान पत्र साथ रखें। संपत्ति के मामले में स्वामित्व के दस्तावेज़ और कर की रसीदें लाएँ। पारिवारिक मामले में विवाह प्रमाण-पत्र हो तो लाएँ।\n\n## आपके प्रश्न\nवे तीन बातें लिख लें जो आप सबसे अधिक जानना चाहते हैं। इससे मुलाकात उपयोगी रहती है।\n\nकृपया वेबसाइट के फ़ॉर्म से गोपनीय काग़ज़ न भेजें।"
+   ]
+  }
+ ],
+ "figures": [
+  {
+   "value": [
+    "31",
+    "31"
+   ],
+   "label": [
+    "Years of professional experience",
+    "व्यावसायिक अनुभव के वर्ष"
+   ]
+  },
+  {
+   "value": [
+    "1,200",
+    "1,200"
+   ],
+   "label": [
+    "Matters handled",
+    "संभाले गए मामले"
+   ]
+  },
+  {
+   "value": [
+    "4",
+    "4"
+   ],
+   "label": [
+    "Courts and jurisdictions",
+    "न्यायालय एवं क्षेत्राधिकार"
+   ]
+  },
+  {
+   "value": [
+    "8",
+    "8"
+   ],
+   "label": [
+    "Practice categories",
+    "कार्यक्षेत्र"
+   ]
+  }
+ ],
+ "matters": {
+  "columns": [
+   [
+    "Category",
+    "श्रेणी"
+   ],
+   [
+    "Handled",
+    "संभाले गए"
+   ],
+   [
+    "Pending",
+    "लंबित"
+   ],
+   [
+    "Concluded",
+    "निष्पादित"
+   ]
+  ],
+  "rows": [
+   [
+    [
+     "Civil matters",
+     "दीवानी मामले"
+    ],
+    [
+     "320",
+     "320"
+    ],
+    [
+     "42",
+     "42"
+    ],
+    [
+     "278",
+     "278"
+    ]
+   ],
+   [
+    [
+     "Criminal matters",
+     "आपराधिक मामले"
+    ],
+    [
+     "240",
+     "240"
+    ],
+    [
+     "31",
+     "31"
+    ],
+    [
+     "209",
+     "209"
+    ]
+   ],
+   [
+    [
+     "Property matters",
+     "संपत्ति मामले"
+    ],
+    [
+     "260",
+     "260"
+    ],
+    [
+     "38",
+     "38"
+    ],
+    [
+     "222",
+     "222"
+    ]
+   ],
+   [
+    [
+     "Family matters",
+     "पारिवारिक मामले"
+    ],
+    [
+     "180",
+     "180"
+    ],
+    [
+     "22",
+     "22"
+    ],
+    [
+     "158",
+     "158"
+    ]
+   ],
+   [
+    [
+     "Commercial matters",
+     "वाणिज्यिक मामले"
+    ],
+    [
+     "110",
+     "110"
+    ],
+    [
+     "14",
+     "14"
+    ],
+    [
+     "96",
+     "96"
+    ]
+   ],
+   [
+    [
+     "Consumer matters",
+     "उपभोक्ता मामले"
+    ],
+    [
+     "90",
+     "90"
+    ],
+    [
+     "9",
+     "9"
+    ],
+    [
+     "81",
+     "81"
+    ]
+   ]
+  ]
+ },
+ "testimonials": [
+  {
+   "consent": false,
+   "text": [
+    "Sample text. Each step was explained in simple language before it was taken.",
+    "नमूना पाठ। हर कदम उठाने से पहले उसे सरल भाषा में समझाया गया।"
+   ],
+   "name": [
+    "Sample client A",
+    "नमूना मुवक्किल क"
+   ],
+   "category": [
+    "Property",
+    "संपत्ति"
+   ],
+   "date": [
+    "Sample date",
+    "नमूना तिथि"
+   ]
+  },
+  {
+   "consent": false,
+   "text": [
+    "Sample text. My calls were answered and the papers were ready on time.",
+    "नमूना पाठ। मेरे फ़ोन का उत्तर मिला और काग़ज़ समय पर तैयार थे।"
+   ],
+   "name": [
+    "Sample client B",
+    "नमूना मुवक्किल ख"
+   ],
+   "category": [
+    "Family",
+    "परिवार"
+   ],
+   "date": [
+    "Sample date",
+    "नमूना तिथि"
+   ]
+  },
+  {
+   "consent": false,
+   "text": [
+    "Sample text. I understood my options and their cost from the first meeting.",
+    "नमूना पाठ। पहली मुलाकात से ही मुझे अपने विकल्प और उनका खर्च समझ आ गया।"
+   ],
+   "name": [
+    "Sample client C",
+    "नमूना मुवक्किल ग"
+   ],
+   "category": [
+    "Consumer",
+    "उपभोक्ता"
+   ],
+   "date": [
+    "Sample date",
+    "नमूना तिथि"
+   ]
+  }
+ ],
+ "custom": [],
+ "contact": {
+  "address": [
+   "240, A-Block, Lawyers Chamber, Rajasthan High Court, Jaipur 302 005",
+   "240, ए-ब्लॉक, लॉयर्स चैंबर, राजस्थान उच्च न्यायालय, जयपुर 302 005"
+  ],
+  "phones": [
+   "+91 94140 56579",
+   "+91 90245 19838"
+  ],
+  "email": "yenusatyan@gmail.com",
+  "hours": [
+   "Monday to Saturday, 10 am to 6 pm (sample)",
+   "सोमवार से शनिवार, सुबह 10 से शाम 6 (नमूना)"
+  ],
+  "map": "Rajasthan High Court, Jaipur"
+ },
+ "notices": {
+  "form": [
+   "Please do not submit confidential documents, privileged communications or sensitive personal information through this form. Submitting an enquiry does not by itself establish an advocate-client relationship.",
+   "कृपया इस फ़ॉर्म से गोपनीय दस्तावेज़, विशेषाधिकार प्राप्त संवाद या संवेदनशील निजी जानकारी न भेजें। केवल पूछताछ भेजने से अधिवक्ता-मुवक्किल संबंध स्थापित नहीं होता।"
+  ],
+  "disclaimer": [
+   "The information provided on this website is intended for general informational purposes only and should not be construed as legal advice. Viewing this website or submitting an enquiry does not establish an advocate-client relationship.",
+   "इस वेबसाइट की जानकारी केवल सामान्य सूचना के लिए है और इसे कानूनी सलाह न समझा जाए। वेबसाइट देखने या पूछताछ भेजने से अधिवक्ता-मुवक्किल संबंध स्थापित नहीं होता।"
+  ],
+  "conduct": [
+   "Sample notice: this website is for information only and does not solicit work, in keeping with the Bar Council of India Rules.",
+   "नमूना सूचना: यह वेबसाइट केवल जानकारी के लिए है और बार काउंसिल ऑफ़ इंडिया के नियमों के अनुरूप कार्य हेतु आग्रह नहीं करती।"
+  ],
+  "privacy": [
+   "This is a draft for the advocates to review before launch.\n\n## What we collect\nThe meeting request form collects your name, email address, mobile number, preferred language, the general nature of your enquiry, your preferred time and way to meet, and the short description you write. The message form collects your name, a way to reach you and your message.\n\n## Why we collect it\nWe use these details only to answer your request and arrange a meeting. We do not sell them or use them for advertising.\n\n## Who can see it\nOnly people the office has given a sign-in can read requests. Emails pass through the email service the office uses.\n\n## How long we keep it\nRequests and messages are deleted automatically {retention} after they are received, unless the law requires them to be kept longer.\n\n## Cookies and other services\nThe public website sets no advertising or tracking cookies. The Google map loads only when you choose to open it, and Google's own policy then applies.\n\n## Your choices\nYou may ask the office to correct or delete your details. Write to {email}.",
+   "यह मसौदा है, जिसकी अधिवक्ता वेबसाइट शुरू होने से पहले समीक्षा करेंगे।\n\n## हम क्या जानकारी लेते हैं\nमुलाकात के अनुरोध में आपका नाम, ईमेल पता, मोबाइल नंबर, पसंदीदा भाषा, पूछताछ का सामान्य विषय, पसंदीदा समय और तरीका, तथा आपका लिखा संक्षिप्त विवरण लिया जाता है। संदेश फ़ॉर्म में आपका नाम, संपर्क का माध्यम और संदेश लिया जाता है।\n\n## हम इसे क्यों लेते हैं\nइस जानकारी का उपयोग केवल आपके अनुरोध का उत्तर देने और मुलाकात तय करने के लिए होता है। हम इसे बेचते नहीं और विज्ञापन के लिए उपयोग नहीं करते।\n\n## इसे कौन देख सकता है\nकेवल वे लोग जिन्हें कार्यालय ने साइन-इन दिया है, अनुरोध पढ़ सकते हैं। ईमेल कार्यालय की ईमेल सेवा से होकर जाते हैं।\n\n## हम इसे कितने समय रखते हैं\nअनुरोध और संदेश मिलने के {retention} बाद अपने आप हटा दिए जाते हैं, जब तक कानून अधिक समय रखने की अपेक्षा न करे।\n\n## कुकी और अन्य सेवाएँ\nसार्वजनिक वेबसाइट विज्ञापन या ट्रैकिंग कुकी नहीं लगाती। Google मानचित्र तभी खुलता है जब आप उसे चुनते हैं, और तब Google की नीति लागू होती है।\n\n## आपके विकल्प\nआप कार्यालय से अपनी जानकारी सुधारने या हटाने के लिए कह सकते हैं। {email} पर लिखें।"
+  ],
+  "terms": [
+   "This is a draft for the advocates to review before launch.\n\n## Using this website\nThe website gives general information about the chamber and about legal procedure. You may read and print it for personal use.\n\n## Meeting requests\nSending a request does not fix a meeting. A meeting is fixed only when the office confirms it. The office may suggest another time or decline.\n\n## No advocate-client relationship\nReading this website, sending a request or sending a message does not create an advocate-client relationship.\n\n## Links to other websites\nLinks lead to official court and government websites. The office does not control their content.\n\n## Governing law\nThese terms are governed by the laws of India, and the courts at Jaipur have jurisdiction.",
+   "यह मसौदा है, जिसकी अधिवक्ता वेबसाइट शुरू होने से पहले समीक्षा करेंगे।\n\n## वेबसाइट का उपयोग\nयह वेबसाइट चैंबर और विधिक प्रक्रिया की सामान्य जानकारी देती है। आप इसे निजी उपयोग के लिए पढ़ और छाप सकते हैं।\n\n## मुलाकात के अनुरोध\nअनुरोध भेजने से मुलाकात तय नहीं होती। मुलाकात कार्यालय की पुष्टि के बाद ही तय होती है। कार्यालय दूसरा समय सुझा सकता है या अनुरोध अस्वीकार कर सकता है।\n\n## अधिवक्ता-मुवक्किल संबंध नहीं\nवेबसाइट पढ़ने, अनुरोध या संदेश भेजने से अधिवक्ता-मुवक्किल संबंध नहीं बनता।\n\n## अन्य वेबसाइटों के लिंक\nलिंक न्यायालयों और सरकार की आधिकारिक वेबसाइटों पर ले जाते हैं। उनकी सामग्री पर कार्यालय का नियंत्रण नहीं है।\n\n## लागू कानून\nये शर्तें भारत के कानून के अधीन हैं और क्षेत्राधिकार जयपुर के न्यायालयों का है।"
+  ]
+ }
+}
