@@ -118,6 +118,16 @@ class T(unittest.TestCase):
         for bad in (dict(dark='#777777'), dict(accent='#14271F'), dict(dark='red;}'), dict(light=None)):
             g = s.o.a('content')[1]; g['content']['brand']['colors'].update(bad); c, r = s.o.a('content', g, 'PUT'); s.assertEqual(c, 422); s.assertIn('Brand', r['error'])
         g = s.o.a('content')[1]; g['content']['brand']['logo'] = 'https://evil.test/x.png'; [a.update(walk=False) for a in g['content']['advocates']]; s.assertEqual(s.o.a('content', g, 'PUT')[0], 200); s.assertIsNone(s.o.a('content')[1]['content']['brand']['logo']); s.assertEqual(s.o('/?draft=1')[0], 200)
+    def test_footer(s):
+        def put(f): g = s.o.a('content')[1]; f(g['content']['footer']); return s.o.a('content', dict(content=g['content'], rev=g['rev']), 'PUT')
+        link = lambda u, n='A link': dict(name=[n, 'कड़ी'], url=u); new = lambda *L: dict(id='more', auto='', show=True, title=['More', 'और'], count=4, links=list(L))
+        for bad in ('javascript:alert(1)', 'data:text/html,x', '//evil.test', '/\\\\evil.test', 'example.in', '" onclick="x'): s.assertEqual(put(lambda F: F['cols'].__setitem__(slice(4, None), [new(link(bad))]))[0], 422, bad)
+        def good(F): F['cols'][4:] = [new(link('https://example.in/a'), link('/articles'), link('#contact'), link('a@example.in'), link('+91 98765 43210'), link('', 'Plain <b>words</b>'))]; F['cols'][0]['title'] = ['Explore', 'देखें']; F['cols'][1]['count'] = 2; F['cols'][2]['show'] = False; F['cols'][3]['show'] = True; F['rights'] = ['All rights reserved.', '']
+        s.assertEqual(put(good)[0], 200); E, H = (s.o(p + '?draft=1')[1].decode().split('<footer')[1] for p in ('/', '/hi/'))
+        for x in ('href="https://example.in/a"', 'href="/articles?draft=1"', '#contact"', 'href="mailto:a@example.in"', 'href="tel:+919876543210"', '<p>Plain &lt;b&gt;words&lt;/b&gt;</p>', '<h2>Explore</h2>', 'href="/privacy?draft=1"', 'All rights reserved.', '<h2>Contact</h2>'): s.assertIn(x, E)
+        for x in ('href="/hi/articles?draft=1"', 'href="/hi/', '<h2>देखें</h2>'): s.assertIn(x, H)
+        links = s.o.a('content')[1]['content']['links']; s.assertEqual([l['url'] in E for l in links[:3]], [True, True, False]); s.assertEqual(put(lambda F: F['cols'].pop(2))[0], 422, 'the policies stay')
+        c = store.connect(); d = store.published(c); d.pop('footer'); d = content.clean(d); s.assertEqual([x['auto'] for x in d['footer']['cols']], ['pages', 'links', 'policies', 'contact']); c.close(); s.o.a('discard', {})
     def test_older_content(s):
         """Content saved before brands and framing existed still opens, looks the same and can be saved."""
         c = store.connect(); d = store.published(c); [d.pop(k) for k in ('brand', 'pictures')]; up = s.o.a('upload', JPG)[1]['src']; d['advocates'][0].pop('walk', None); d['advocates'][0]['portrait'] = dict(src=up, pos=20); d['articles'][0]['image'] = up

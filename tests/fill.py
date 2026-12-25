@@ -17,6 +17,7 @@ for i in range(4): d['advocates'].append({**json.loads(json.dumps(d['advocates']
 d['practice'][1]['name'] = ['Intellectual property and commercial arbitration', 'बौद्धिक संपदा एवं वाणिज्यिक मध्यस्थता']; d['practice'][1]['text'] = long(d['practice'][1]['text'], 330); d['practice'][1]['matters'] = (d['practice'][1]['matters'] * 3)[:10]
 d['contact']['email'] = M; d['contact']['phones'] = (d['contact']['phones'] * 2)[:4]; d['matters']['rows'][0] = [long(x, 60) if len(x[0]) > 4 else x for x in d['matters']['rows'][0]]
 for t in d['testimonials']: t['consent'] = True
+F = d['footer']; F['text'] = long(['Meetings by request.', 'अनुरोध पर मुलाकात।'], 200); F['rights'] = ['All rights reserved.', 'सर्वाधिकार सुरक्षित।']; F['cols'][3]['show'] = True; F['cols'].append(dict(id='more', auto='', show=True, title=['More information', 'अधिक जानकारी'], count=4, links=[dict(name=N, url='/articles'), dict(name=[M, M], url=M), dict(name=['Closed on Sundays', 'रविवार को बंद'], url='')]))
 for s in d['layout']: s['show'] = True
 c.execute('INSERT INTO versions(body,by_user,at) VALUES(?,?,?)', (json.dumps(content.clean(d), ensure_ascii=False), N[0], store.now()))
 store.put(c, 'compliance', {k: dict(by=N[0], at=store.now()) for k in store.RESTRICTED})

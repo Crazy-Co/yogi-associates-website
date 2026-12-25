@@ -95,11 +95,17 @@ def put(c, k, v): c.execute('INSERT INTO settings(k,v) VALUES(?,?) ON CONFLICT(k
 BRAND = {'logo': None, 'logoLight': None, 'icon': None, 'share': None, 'height': 40, 'name': True, 'colors': {'dark': '#101D2B', 'light': '#F5F1E8', 'accent': '#C5A46D'}, 'heading': 'serif', 'corners': 'square'}
 
 
+# The foot of every page. "auto" columns fill themselves; a column can also have links of its own.
+FOOTER = {'text': ['', ''], 'rights': ['', ''], 'cols': [
+    {'id': 'pages', 'auto': 'pages', 'show': True, 'title': ['Pages', 'पृष्ठ'], 'count': 4, 'links': []}, {'id': 'official', 'auto': 'links', 'show': True, 'title': ['Official sites', 'आधिकारिक वेबसाइटें'], 'count': 4, 'links': []},
+    {'id': 'notices', 'auto': 'policies', 'show': True, 'title': ['Notices', 'सूचनाएँ'], 'count': 4, 'links': []}, {'id': 'contact', 'auto': 'contact', 'show': False, 'title': ['Contact', 'संपर्क'], 'count': 4, 'links': []}]}
+
+
 def upgrade(d):
     """Adds what older saved content does not have yet, so every earlier version still opens."""
     d['brand'] = {**copy.deepcopy(BRAND), **(d.get('brand') or {})}; d.setdefault('pictures', {})
     for a in d.get('advocates', []): a.setdefault('walk', True)
-    d['site'].setdefault('title', ['', ''])
+    d['site'].setdefault('title', ['', '']); d.setdefault('footer', copy.deepcopy(FOOTER))
     return d
 
 

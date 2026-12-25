@@ -35,6 +35,21 @@
   // ---------- advocates, principles, feedback, map ----------
   const tabs = $$('[role=tab]'), pick = (t, focus) => { tabs.forEach(b => { const on = b === t; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; $('#' + b.getAttribute('aria-controls')).hidden = !on; }); if (focus) t.focus(); };
   if (tabs.length) { pick(tabs[0]); tabs.forEach((t, i) => { t.onclick = () => pick(t); t.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); pick(tabs[(i + d + tabs.length) % tabs.length], true); } }; }); }
+  // ---------- practice areas: the list keeps room for its tallest entry, so opening and closing moves nothing; the picture gets the space that is left ----------
+  const law = $('#practice'); if (law && $('.list details', law)) {
+    const list = $('.list', law), D = $$('details', list), mask = $('.mask', law), wrap = $('.wrap', law), px = v => parseFloat(v) || 0, high = e => e.getBoundingClientRect().height, probe = css => { const d = el('div'); d.style.cssText = 'position:absolute;visibility:hidden;' + css; return d; }; let was = '';
+    const room = () => { const s = probe('height:100svh;top:0'); document.body.append(s); const h = high(s) || innerHeight; s.remove(); const q = $('.quick'), low = q && innerWidth <= 700 ? 64 : 0; return h - bar.offsetHeight - low; };
+    const fit = () => {
+      const p = probe('left:0;right:0;top:0'); p.append(...D.map(d => { const c = $('.inner', d).cloneNode(true); return c; })); list.append(p); const tallest = Math.ceil(Math.max(...[...p.children].map(high))); p.remove();
+      const beside = matchMedia('(min-width:1000px)').matches, S = getComputedStyle(wrap), space = room() - px(S.paddingTop) - px(S.paddingBottom) - (beside ? 0 : high($('.sechead', law)) + px(getComputedStyle(wrap).rowGap)), least = matchMedia('(pointer:fine)').matches ? 36 : 44;
+      list.style.setProperty('--row', Math.max(least, Math.min(58, Math.max(least, innerHeight * .064), Math.floor((space - tallest - 1) / D.length) - 1)) + 'px');
+      const need = Math.ceil(D.reduce((n, d) => n + high($('summary', d)) + 1, 1) + tallest); list.style.minHeight = need + 'px';
+      const left = space - need - px(getComputedStyle(mask).marginTop); mask.hidden = !beside && left < 70; mask.style.height = beside ? '' : Math.min(240, Math.floor(left)) + 'px';
+    };
+    const again = () => { const k = innerWidth + '|' + (innerWidth > 999 ? innerHeight : innerWidth > innerHeight); if (k !== was) { was = k; fit(); } }; again(); addEventListener('resize', again); document.fonts?.ready.then(fit);
+    // on a small screen the pressed entry stays in sight when the one above it closes
+    for (const d of D) $('summary', d).addEventListener('click', () => requestAnimationFrame(() => { if (!d.open) return; const top = bar.offsetHeight + 6, a = d.getBoundingClientRect(), end = top + room() - 12, by = a.top < top ? a.top - top : a.bottom > end ? Math.min(a.bottom - end, a.top - top) : 0; if (Math.abs(by) > 1) scrollBy({ top: by, behavior: calm.matches ? 'auto' : 'smooth' }); }));
+  }
   // the card follows the mouse, the keyboard and a tap; every text shares one cell, so the card never changes size under the mouse
   const say = $('.say div'); if (say) { let t; const B = $$('.principles button'), P = B.map(b => { const p = document.createElement('p'); p.textContent = b.nextElementSibling.textContent; say.append(p); return p; }), set = n => { clearTimeout(t); if (P[n].className) return; B.forEach((b, i) => { b.setAttribute('aria-pressed', i === n); P[i].className = i === n ? 'in' : ''; }); }; B.forEach((b, i) => { b.onclick = b.onfocus = () => set(i); b.onpointerenter = e => { clearTimeout(t); if (e.pointerType === 'mouse') t = setTimeout(set, 70, i); }; b.onpointerleave = () => clearTimeout(t); }); if (B[0]) set(0); }
   $$('.arrows button').forEach(b => b.onclick = () => { const q = $('.quotes'); q.scrollBy({ left: b.dataset.go * q.firstElementChild.offsetWidth, behavior: calm.matches ? 'auto' : 'smooth' }); });

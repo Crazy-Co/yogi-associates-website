@@ -72,6 +72,16 @@ def framed(p, x=50, y=50):
 
 
 weburl = lambda u: u if re.match(r'https?://[^\s"<>]+$', u or '') else ''
+def address(u):
+    """Where a footer link leads: a website, a page or section of this one, an email address or a telephone number. Empty if it is none of these."""
+    u = (u or '').strip()
+    if weburl(u): return u
+    if re.match(r'(/(?![/\\])[^\s"<>\\]*|#[a-z0-9-]+)$', u): return u
+    if re.match(r'(mailto:)?[^@\s"<>:/]+@[^@\s"<>:/]+\.[a-zA-Z]{2,}$', u): return 'mailto:' + u.removeprefix('mailto:')
+    if re.match(r'(tel:)?\+?[\d ()-]{8,20}$', u): return 'tel:' + re.sub(r'[^\d+]', '', u)
+    return ''
+
+
 
 
 def md(s):
@@ -173,11 +183,21 @@ class Page:
         return f'''<form class="news" novalidate><div><h2>{u('newst')}</h2><p>{u('newsp')}</p></div><div class="nfield"><label class="vh" for="news-email">{u('email')}</label><input id="news-email" name="email" type="email" autocomplete="email" maxlength="120" placeholder="{u('email')}" aria-describedby="news-err"><label class="trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label><button class="btn gold">{u('newsb')}</button><span class="err" id="news-err" role="alert" hidden></span><p class="done" role="status" hidden></p><small>{u('newsok')} <a href="{s.path('/privacy')}">{u('privacy')}</a>.</small></div></form>''' if s.cfg['news']['on'] else ''
 
     def footer(s, kind=''):
-        D, u = s.D, s.u
-        col = lambda T, L: f'<div><h2>{T}</h2>' + ''.join(f'<a href="{h}">{x}</a>' for x, h in L) + '</div>'
-        pages = [(u(k), s.home + '#' + k) for k in ('about', 'practice', 'approach', 'resources', 'articles', 'contact') if s.has(k)]
-        return f'''<footer><div class="wrap">{'' if kind == 'updates' else s.join()}<div class="fgrid"><div class="fbrand">{s.logo(58)}<p class="serif">{s.t(D['site']['name'])}</p><p>{s.t(D['site']['tagline'])}</p></div>{col(u('pages'), pages)}{col(u('official'), [(s.t(l['name']), escape(weburl(l['url']))) for l in D['links'][:4] if weburl(l['url'])])}{col(u('notices'), [(u('privacyt'), s.path('/privacy')), (u('terms'), s.path('/terms')), (u('disclaimer'), s.path('/disclaimer'))])}</div>
-<p>{s.t(D['notices']['disclaimer'])}</p><p>© {store.today().year} {s.t(D['site']['name'])}. {s.t(D['notices']['conduct'])}</p></div></footer>'''
+        D, u, t = s.D, s.u, s.t; F, C = D['footer'], D['contact']; cols = []
+        def href(v):
+            v = address(v); return escape(s.home + v if v[:1] == '#' else s.path(v) if v[:1] == '/' and not re.match(r'/hi(/|$)', v) else v)
+        for x in F['cols']:
+            if not x['show']: continue
+            if x['auto'] == 'pages': L = [(u(k), s.home + '#' + k) for k in ('about', 'practice', 'approach', 'resources', 'articles', 'contact') if s.has(k)]
+            elif x['auto'] == 'links': L = [(t(l['name']), escape(weburl(l['url']))) for l in D['links'][:x['count']] if weburl(l['url'])]
+            elif x['auto'] == 'policies': L = [(u('privacyt'), s.path('/privacy')), (u('terms'), s.path('/terms')), (u('disclaimer'), s.path('/disclaimer'))]
+            elif x['auto'] == 'contact': L = [(t(C['address']), '')] + [(escape(p), href(p)) for p in C['phones'][:2]] + [(escape(C['email']), href(C['email'])), (t(C['hours']), '')]
+            else: L = []
+            L = [(n, h) for n, h in L + [(t(l['name']) or escape(l['url']), href(l['url'])) for l in x['links']] if n.strip()]
+            if L: cols.append(f'<div><h2>{t(x["title"])}</h2>' + ''.join(f'<a href="{h}">{n}</a>' if h else f'<p>{n}</p>' for n, h in L) + '</div>')
+        text = lambda v: f'<p>{v}</p>' if v.strip() else ''
+        return f'''<footer id="foot"><div class="wrap">{'' if kind == 'updates' else s.join()}<div class="fgrid{' many' if len(cols) > 3 else ''}" style="--c:{max(1, len(cols))}"><div class="fbrand">{s.logo(58)}<p class="serif">{t(D['site']['name'])}</p><p>{t(D['site']['tagline'])}</p>{text(t(F['text']))}</div>{''.join(cols)}</div>
+{text(t(D['notices']['disclaimer']))}<p>© {store.today().year} {t(D['site']['name'])}. {' '.join(filter(None, (t(F['rights']).strip(), t(D['notices']['conduct']))))}</p></div></footer>'''
 
     # ---------- sections ----------
     def head(s, i, cls=''):

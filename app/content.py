@@ -65,7 +65,7 @@ def clean(d):
 
 
 def _clean(d):
-    store.upgrade(d); o = {'brand': brand(d['brand']), 'pictures': {k: picture(d['pictures'].get(k), True) for k in ('practice', 'approach', 'consult', 'contact') if d['pictures'].get(k)}}; s = d['site']; seen = set(SECTIONS) | {'top', 'main', 'menu', 'stage', 'track', 'view', 'ask', 'msg', 'days', 'times', 'sent'}
+    store.upgrade(d); o = {'brand': brand(d['brand']), 'pictures': {k: picture(d['pictures'].get(k), True) for k in ('practice', 'approach', 'consult', 'contact') if d['pictures'].get(k)}}; s = d['site']; seen = set(SECTIONS) | {'top', 'main', 'menu', 'stage', 'track', 'view', 'ask', 'msg', 'days', 'times', 'sent', 'foot'}
     icon = lambda i: i if i in pages.ICON else 'scroll'
     o['site'] = {k: pair(s[k], 'Home page') for k in ('name', 'title', 'tagline', 'headline', 'place', 'intro', 'description')} | {'style': 'classical' if s.get('style') == 'classical' else 'indian'}
     if not o['site']['name'][0].strip(): raise Bad('Home page: the office name is empty')
@@ -94,6 +94,15 @@ def _clean(d):
     o['custom'] = [dict(id=ident(c['id'], 'Extra section', seen), title=pair(c['title'], 'Extra section', 160), text=pair(c['text'], 'Extra section', 20000), image=picture(c.get('image')), table=table(c['table'], c['title'][0] or 'Extra section') if c.get('table') else None) for c in few(d['custom'], 20, 'Extra sections')]
     C = d['contact']; o['contact'] = dict(address=pair(C['address'], 'Address'), phones=[str(p).strip()[:30] for p in few(C['phones'], 6, 'Telephone numbers') if str(p).strip()], email=str(C['email']).strip()[:120], hours=pair(C['hours'], 'Office hours'), map=str(C.get('map') or '')[:200])
     o['notices'] = {k: pair(d['notices'][k], 'Notices', 20000) for k in ('form', 'disclaimer', 'conduct', 'privacy', 'terms')}
+    F = d['footer']; fs = set(); o['footer'] = dict(text=pair(F['text'], 'Footer'), rights=pair(F['rights'], 'Footer', 200), cols=[])
+    for x in few(F['cols'], 8, 'Footer columns'):
+        kind = x.get('auto') if x.get('auto') in ('pages', 'links', 'policies', 'contact') else ''; L = []
+        for l in few(x['links'], 12, 'Links in one footer column'):
+            l = dict(name=pair(l['name'], 'Footer link', 100), url=str(l['url']).strip()[:500])
+            if l['url'] and not pages.address(l['url']): raise Bad(f'Footer: "{l["name"][0] or l["url"]}" needs an address such as https://example.in, /articles, an email address or a telephone number')
+            L.append(l)
+        o['footer']['cols'].append(dict(id=ident(x['id'], 'Footer', fs), auto=kind, show=bool(x.get('show')) or kind == 'policies', title=pair(x['title'], 'Footer column', 60), count=max(1, min(12, int(x.get('count') or 4))), links=L))
+    if not any(x['auto'] == 'policies' for x in o['footer']['cols']): raise Bad('Footer: keep the column with the policies')
     ok = SECTIONS + [c['id'] for c in o['custom']]; lay = []
     for x in d['layout']:
         if x['id'] in ok and x['id'] not in [y['id'] for y in lay]: lay.append(dict(id=x['id'], show=bool(x.get('show'))))
@@ -115,7 +124,7 @@ def try_all(d, cfg):
 
 def samples(d):
     """Where sample wording is still in the text: [(section, words)]."""
-    names = dict(site='Home page', headings='Section titles', details='Advocates', advocates='Advocates', practice='Practice areas', principles='Our values', links='Useful links', articles='Articles', figures='Experience', matters='Experience', testimonials='Client reviews', custom='Extra sections', contact='Contact', notices='Policies')
+    names = dict(site='Home page', headings='Section titles', details='Advocates', advocates='Advocates', practice='Practice areas', principles='Our values', links='Useful links', articles='Articles', figures='Experience', matters='Experience', testimonials='Client reviews', custom='Extra sections', contact='Contact', notices='Policies', footer='Footer')
     shown = {x['id'] for x in d['layout'] if x['show']}; out = []
     def walk(o, k):
         if isinstance(o, dict): [walk(v, k) for v in o.values()]
