@@ -1,6 +1,6 @@
 """Checks the content document before it is saved, and lists what still has to be done before launch."""
 import re, json, datetime as dt
-from . import pages, store
+from . import pages, store, chat
 
 SECTIONS = ['about', 'practice', 'statistics', 'approach', 'resources', 'articles', 'testimonials', 'consult', 'contact']
 ID = re.compile(r'[a-z0-9][a-z0-9-]{0,59}$')
@@ -122,6 +122,9 @@ def try_all(d, cfg):
         for k in ('privacy', 'terms', 'disclaimer'): p.notice(k)
 
 
+SAMPLE = re.compile(r'\bsample\b|नमूना|R/0000|\bdraft for the advocates|मसौदा है', re.I)   # admin.js marks the same words
+
+
 def samples(d):
     """Where sample wording is still in the text: [(section, words)]."""
     names = dict(site='Home page', headings='Section titles', details='Advocates', advocates='Advocates', practice='Practice areas', principles='Our values', links='Useful links', articles='Articles', figures='Experience', matters='Experience', testimonials='Client reviews', custom='Extra sections', contact='Contact', notices='Policies', footer='Footer')
@@ -129,7 +132,7 @@ def samples(d):
     def walk(o, k):
         if isinstance(o, dict): [walk(v, k) for v in o.values()]
         elif isinstance(o, list): [walk(v, k) for v in o]
-        elif isinstance(o, str) and re.search(r'\bsample\b|नमूना|R/0000|\bdraft for the advocates|मसौदा है', o, re.I): out.append((names.get(k, 'Home page'), o[:80]))
+        elif isinstance(o, str) and SAMPLE.search(o): out.append((names.get(k, 'Home page'), o[:80]))
     for k, v in d.items():
         if (k in ('figures', 'matters') and 'statistics' not in shown) or (k == 'testimonials' and 'testimonials' not in shown) or k == 'layout': continue
         walk(v, k)
@@ -160,6 +163,40 @@ def checks(c, d, secure):
         if L.get(k): add(k in ok, False, f'Confirm that the {t} may be shown under the Bar Council rules. Visitors do not see them until then', 'launch')
     if S['address']: add(secure, False, 'Open this panel over https', 'launch')
     add(m['host'] and m['sender'], False, 'Connect email, so visitors get replies', 'email')
+    return out
+
+
+PAGE = dict(site='home', details='about', advocates='about', practice='practice', principles='approach', links='resources', articles='articles', figures='statistics', matters='statistics', testimonials='testimonials', contact='contact', notices='notices', footer='footer')
+
+
+def needs(c, d, secure):
+    """What is still missing, page by page, in the draft: [(page of the panel, where to go, text, must, show)]. The panel shows a mark at each of these pages."""
+    S, ok, m = store.get(c, 'site'), store.get(c, 'compliance'), store.get(c, 'mail'); shown = {x['id'] for x in d['layout'] if x['show']}; n = {}; out = []
+    add = lambda page, text, must=False, to='', show=False: out.append(dict(page=page, to=to or (page if page in ('launch', 'email', 'hindi', 'whatsapp', 'meet') else 'content/' + page), text=text, must=must, show=show))
+    def walk(o, page):
+        if isinstance(o, list) and len(o) == 2 and all(isinstance(x, str) for x in o): n[page] = n.get(page, 0) + any(SAMPLE.search(x) for x in o)
+        elif isinstance(o, (dict, list)): [walk(v, page) for v in (o.values() if isinstance(o, dict) else o)]
+        elif isinstance(o, str): n[page] = n.get(page, 0) + bool(SAMPLE.search(o))
+    for k, v in d.items():
+        if k == 'headings': [walk(x, p) for p, x in v.items()]
+        elif k == 'custom': [walk(x, x['id']) for x in v]
+        elif k in PAGE and (PAGE[k] not in ('statistics', 'testimonials') or PAGE[k] in shown): walk(v, PAGE[k])
+    for p in ['home', *(x['id'] for x in d['layout']), 'footer', 'notices']:
+        if n.get(p): add(p, 'One box still has sample details.' if n[p] == 1 else f'{n[p]} boxes still have sample details.', True, show=True)
+    if not any(n.values()) and samples(store.published(c)): add('home', 'Your real details are saved. Press Publish to show them.', True)
+    K = d['contact']; gone = [t for t, v in (('the address', K['address'][0]), ('a telephone number', any(K['phones'])), ('the email address', K['email'])) if not v]
+    if gone: add('contact', f"Enter {' and '.join(gone)}.")
+    miss = [a['name'][0] for a in d['advocates'] if not a['portrait']]
+    if miss: add('about', 'Photo missing: ' + ', '.join(miss) + '.', to='content/about/2')
+    if not S['privacy_reviewed']: add('notices', 'An advocate has to approve the policies.', True, 'launch')
+    if not S['address'].startswith('https://'): add('launch', 'Enter your website address.', True)
+    for k in ('practice', 'statistics', 'testimonials'):
+        if k in shown and k not in ok: add(k, 'Visitors do not see this until it is confirmed under the Bar Council rules.', to='launch')
+    if not (m['host'] and m['sender']): add('email', 'Connect your email, so that clients get replies.')
+    left = untranslated(d)
+    if left: add('hindi', f"{left} {'text has' if left == 1 else 'texts have'} no Hindi yet.")
+    if store.get(c, 'google')['error']: add('meet', 'Google needs to be connected again.')
+    if t := chat.trouble(c): add('whatsapp', t)
     return out
 
 

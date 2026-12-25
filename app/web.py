@@ -256,9 +256,9 @@ def admin(q, p):
             except content.Bad as e: raise Stop(422, str(e))
             rev = store.save_draft(c, d, int(f.get('rev') or 0), u['name'])
             if rev is None: raise Stop(409, 'Someone else has changed the content since you opened it. Reload the page to see their version.')
-            return dict(rev=rev, todo=todo, check=check)
+            return dict(rev=rev, todo=todo, check=check, needs=content.needs(c, d, q.secure))
         d, rev, has = store.draft(c); todo, check = hindi.look(c, d); v = c.execute('SELECT id,by_user,at FROM versions ORDER BY id DESC LIMIT 1').fetchone()
-        return dict(content=d, rev=rev, todo=todo, check=check, draft=has, icons=pages.ICON, last=dict(v), compliance=store.get(c, 'compliance'))
+        return dict(content=d, rev=rev, todo=todo, check=check, needs=content.needs(c, d, q.secure), draft=has, icons=pages.ICON, last=dict(v), compliance=store.get(c, 'compliance'))
     if p == 'publish' and M == 'POST':
         old = {a['id'] for a in store.published(c)['articles'] if a['show']}; ok = store.publish(c, u['name']); D = store.published(c); new = [a for a in D['articles'] if a['show'] and a['id'] not in old]; N = store.get(c, 'news'); sent = 0
         if N['on'] and N['auto'] and can_send(q) == '':
@@ -286,7 +286,7 @@ def admin(q, p):
     if p == 'home':
         n = lambda s, *a: c.execute('SELECT COUNT(*) FROM ' + s, a).fetchone()[0]; t = store.today().isoformat(); D = store.published(c); v = visits.insights(c, '', D); L = content.checks(c, D, q.secure)
         return dict(requests=n("requests WHERE status='new'"), waiting=n("requests WHERE status='proposed'"), messages=n('messages WHERE done=0'), today=n("requests WHERE status='confirmed' AND slot LIKE ?", t + '%'), coming=n("requests WHERE status='confirmed' AND slot>=?", t), readers=readers(c), visitors=v['total'].get('visitor', 0),
-                    live=store.get(c, 'site')['live'], draft=store.draft(c)[2], left=[x for x in L if not x['done']], steps=len(L), mail=mail.ready(store.get(c, 'mail')), google=bool(store.get(c, 'google')['refresh'] or store.get(c, 'google')['link']), chat=chat.ready(store.get(c, 'chat')), trouble=chat.trouble(c), temporary=RENDER and not os.path.ismount(store.DATA))
+                    live=store.get(c, 'site')['live'], draft=store.draft(c)[2], left=[x for x in L if not x['done']], steps=len(L), needs=content.needs(c, store.draft(c)[0], q.secure), mail=mail.ready(store.get(c, 'mail')), google=bool(store.get(c, 'google')['refresh'] or store.get(c, 'google')['link']), chat=chat.ready(store.get(c, 'chat')), trouble=chat.trouble(c), temporary=RENDER and not os.path.ismount(store.DATA))
     if p == 'insights': return visits.insights(c, q.q.get('at', ''), store.published(c)) | dict(address=store.get(c, 'site')['address'], live=store.get(c, 'site')['live'])
     if p == 'news': return newsletter(q)
     if p == 'news/send' and M == 'POST':

@@ -118,6 +118,12 @@ class T(unittest.TestCase):
         for bad in (dict(dark='#777777'), dict(accent='#14271F'), dict(dark='red;}'), dict(light=None)):
             g = s.o.a('content')[1]; g['content']['brand']['colors'].update(bad); c, r = s.o.a('content', g, 'PUT'); s.assertEqual(c, 422); s.assertIn('Brand', r['error'])
         g = s.o.a('content')[1]; g['content']['brand']['logo'] = 'https://evil.test/x.png'; [a.update(walk=False) for a in g['content']['advocates']]; s.assertEqual(s.o.a('content', g, 'PUT')[0], 200); s.assertIsNone(s.o.a('content')[1]['content']['brand']['logo']); s.assertEqual(s.o('/?draft=1')[0], 200)
+    def test_needs(s):
+        """The panel names what is missing on each page, and the list shrinks while the draft is filled in."""
+        N = lambda r: {(n['page'], n['must']) for n in r['needs']}; g = s.o.a('content')[1]; d = g['content']; c = store.connect(); c.execute("DELETE FROM settings WHERE k IN ('site','mail','compliance')"); c.close()
+        d['contact']['hours'] = ['10 to 6 (sample)', '10 से 6']; d['contact']['email'] = ''; r = s.o.a('content', dict(content=d, rev=g['rev']), 'PUT')[1]; s.assertIn(('contact', True), N(r)); s.assertIn(('contact', False), N(r)); s.assertIn(('launch', True), N(r)); s.assertIn(('notices', True), N(r)); s.assertIn(('email', False), N(r)); s.assertIn(('practice', False), N(r))
+        d['contact'].update(hours=['10 to 6', '10 से 6'], email='o@example.com'); r = s.o.a('content', dict(content=d, rev=r['rev']), 'PUT')[1]; s.assertNotIn('contact', {n['page'] for n in r['needs']}); s.assertEqual(s.o.a('home')[1]['needs'], r['needs'])
+        s.o.a('launch', dict(act='settings', address='https://x.test', retention=12, privacy_reviewed=True), 'PUT'); s.assertNotIn('launch', {n['page'] for n in s.o.a('home')[1]['needs']}); s.assertEqual(s.v.a('home')[0], 401)
     def test_footer(s):
         def put(f): g = s.o.a('content')[1]; f(g['content']['footer']); return s.o.a('content', dict(content=g['content'], rev=g['rev']), 'PUT')
         link = lambda u, n='A link': dict(name=[n, 'कड़ी'], url=u); new = lambda *L: dict(id='more', auto='', show=True, title=['More', 'और'], count=4, links=list(L))

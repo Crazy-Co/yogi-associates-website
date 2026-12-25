@@ -86,7 +86,7 @@ function indianParts(T, k) {
     [-1, 1].forEach(s => { add(new T.CylinderGeometry(1.25, 1.35, 15, 8), pinkS, s * 8.9, 7.5, 7, F); [1.3, 5.7, 10.2, 14.7].forEach(y => add(new T.CylinderGeometry(1.5, 1.44, .32, 8), cream, s * 8.9, y, 7, F)); chhatri(s * 8.9, 14.9, 7, .98, F); });
     add(new T.CylinderGeometry(4.5, 4.7, 2.1, 16), pinkS, 0, 14.3, 1.6, F); add(new T.CylinderGeometry(5, 4.7, .3, 32), cream, 0, 15.4, 1.6, F); add(new T.CylinderGeometry(4.95, 4.95, .3, 32), cream, 0, 13.6, 1.6, F); dome(0, 15.5, 1.6, 4.35, 4.3, F);
     { const l = []; for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8; l.push([Math.sin(a) * 4.62, 14.45, 1.6 + Math.cos(a) * 4.62, 1, 1, a]); } inst(new T.BoxGeometry(.7, 1.1, .12), warm, l, F); }
-    box(3.3, 1.5, .1, navy, 0, 10.42, 7.42, F); k.sign(-.86, 11.06, 7.48, .0016, .0014, 60, new T.MeshBasicMaterial({ color: C('#d9b67a'), fog: false }), F);
+    box(3.3, 1.5, .1, navy, 0, 10.42, 7.42, F); k.sign(-.86, 11.06, 7.48, .0016, .0014, 60, new T.MeshBasicMaterial({ color: C('#d9b67a'), fog: false }), F, .9);
     // forecourt: pale path, clipped hedges and lamp posts
     const hedge = M({ color: C('#4d6148'), roughness: 1 }), lit = new T.MeshBasicMaterial({ color: C('#ffcf8a'), fog: false }), posts = [];
     box(7, .1, 40, pinkS, 0, -.13, 32, F); [-1, 1].forEach(q => { box(.5, .22, 40, cream, q * 3.7, -.08, 32, F); for (let z = 16; z < 31; z += 7) { box(2.2, .5, 5, hedge, q * 5.8, .1, z, F); posts.push([q * 4.4, -.1, z + 3.5]); } box(22, .75, 1.6, hedge, q * 21, .2, 8, F); });
