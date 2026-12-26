@@ -3,6 +3,7 @@ import os, hashlib, hmac, secrets
 from . import store
 
 DAYS = 7
+VISIT = 12 * 3600  # without "Keep me signed in": until the browser closes, and never longer than this
 
 
 def make(password):
@@ -24,15 +25,15 @@ def weak(p):
     if len(set(p)) < 5 or p.lower() in ('password123', 'yogiassociates', '1234567890'): return 'Choose a password that is harder to guess.'
 
 
-def sign_in(c, email, password):
+def sign_in(c, email, password, keep=True):
     u = c.execute('SELECT * FROM users WHERE email=?', (email.strip(),)).fetchone()
     ok = check(password, u['pass'] if u else NOBODY)
-    return start(c, u['id']) if u and ok else None
+    return start(c, u['id'], keep) if u and ok else None
 
 
-def start(c, uid):
+def start(c, uid, keep=True):
     t = secrets.token_urlsafe(32)
-    c.execute('INSERT INTO sessions VALUES(?,?,?)', (sha(t), uid, store.now() + DAYS * 86400))
+    c.execute('INSERT INTO sessions VALUES(?,?,?)', (sha(t), uid, store.now() + (DAYS * 86400 if keep else VISIT)))
     return t
 
 

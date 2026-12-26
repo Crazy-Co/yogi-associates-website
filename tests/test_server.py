@@ -42,6 +42,7 @@ class T(unittest.TestCase):
     def test_sign_in(s):
         c = Client(); s.assertEqual(c.a('requests')[0], 401); s.assertEqual(c.a('content', {}, 'PUT')[0], 401); s.assertEqual(c.a('backup')[0], 401)
         s.assertEqual(c.a('login', dict(email='a@example.com', password='wrong'))[0], 403); s.assertEqual(c.a('login', dict(email='A@example.com', password=PW))[0], 200)
+        s.assertIn('Max-Age=604800', c.head['Set-Cookie']); d = Client(); d.a('login', dict(email='a@example.com', password=PW, keep=False)); s.assertNotIn('Max-Age', d.head['Set-Cookie']); s.assertEqual(d.a('requests')[0], 200)  # until the browser closes
         s.assertIn('HttpOnly', c.head['Set-Cookie']); s.assertIn('SameSite=Strict', c.head['Set-Cookie']); s.assertEqual(c.a('requests')[0], 200)
         s.assertEqual(c.a('logout', {})[0], 200); s.assertEqual(c.a('requests')[0], 401)
         for _ in range(12): r = c.a('login', dict(email='a@example.com', password='wrong'))

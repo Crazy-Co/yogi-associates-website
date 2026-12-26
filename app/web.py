@@ -136,8 +136,11 @@ def updates(q):
 
 
 # ---------- admin ----------
-def cookie(q, token, age=auth.DAYS * 86400):
-    q.head.append(('Set-Cookie', f"ya_session={token}; Path=/; HttpOnly; SameSite=Strict; Max-Age={age}{'; Secure' if q.secure else ''}"))
+KEEP = {True: auth.DAYS * 86400, False: None}
+
+
+def cookie(q, token, age=auth.DAYS * 86400):  # age None: the browser forgets it when it closes
+    q.head.append(('Set-Cookie', f"ya_session={token}; Path=/; HttpOnly; SameSite=Strict{'' if age is None else f'; Max-Age={age}'}{'; Secure' if q.secure else ''}"))
 
 
 def person(f, c):
@@ -208,13 +211,13 @@ def admin(q, p):
         if not first: raise Stop(409, 'The first sign-in already exists.')
         if store.limited(c, 'login:' + q.key(), 10, 900): raise Stop(429, 'Too many tries. Wait 15 minutes.')
         if not q.local and not hmac.compare_digest(str(f.get('code') or '').strip().encode(), auth.setup_code().encode()): raise Stop(403, 'The setup code is not right. It is in the file data/setup-code.txt on the server.')
-        cookie(q, auth.start(c, person(f, c))); return dict(ok=True)
+        keep = f.get('keep') is not False; cookie(q, auth.start(c, person(f, c), keep), KEEP[keep]); return dict(ok=True)
     if p == 'login' and M == 'POST':
         f = q.json(); email = str(f.get('email') or '')[:120]
         if store.limited(c, 'login:' + q.key(), 10, 900) or store.limited(c, 'login:' + hashlib.sha256(email.lower().encode()).hexdigest()[:16], 20, 900): raise Stop(429, 'Too many tries. Wait 15 minutes.')
-        t = auth.sign_in(c, email, str(f.get('password') or '')[:200])
+        keep = f.get('keep') is not False; t = auth.sign_in(c, email, str(f.get('password') or '')[:200], keep)
         if not t: raise Stop(403, 'The email address or password is not right.')
-        cookie(q, t); return dict(ok=True)
+        cookie(q, t, KEEP[keep]); return dict(ok=True)
     u = q.user()
     if not u: raise Stop(401, 'Please sign in.')
     if p == 'logout': c.execute('DELETE FROM sessions WHERE token=?', (auth.sha(q.cookies['ya_session'].value),)); cookie(q, '', 0); return dict(ok=True)
@@ -224,7 +227,8 @@ def admin(q, p):
         if not auth.check(str(f.get('old') or ''), row['pass']): raise Stop(422, 'Your current password is not right.')
         w = auth.weak(str(f.get('password') or ''))
         if w: raise Stop(422, w)
-        c.execute('UPDATE users SET pass=? WHERE id=?', (auth.make(f['password']), u['id'])); c.execute('DELETE FROM sessions WHERE user_id=?', (u['id'],)); cookie(q, auth.start(c, u['id'])); return dict(ok=True)
+        keep = c.execute('SELECT expires FROM sessions WHERE token=?', (auth.sha(q.cookies['ya_session'].value),)).fetchone()['expires'] > store.now() + auth.VISIT
+        c.execute('UPDATE users SET pass=? WHERE id=?', (auth.make(f['password']), u['id'])); c.execute('DELETE FROM sessions WHERE user_id=?', (u['id'],)); cookie(q, auth.start(c, u['id'], keep), KEEP[keep]); return dict(ok=True)
     if p == 'users':
         if M == 'POST': person(q.json(), c)
         return dict(users=[dict(r) for r in c.execute('SELECT id,name,email,at FROM users ORDER BY id')])
@@ -564,9 +568,9 @@ def answer(q):
         return 303, [('Location', '/admin#meet'), ('Cache-Control', 'no-store')], b''
     if p == '/admin':
         s = open(os.path.join(pages.PUB, 'admin', 'index.html'), encoding='utf8').read()
-        B = store.published(q.c)['brand']
+        D = store.published(q.c); B = D['brand']
         for a in re.findall(r'\{\{(/[^}]+)\}\}', s): s = s.replace('{{' + a + '}}', pages.asset(a))
-        s = s.replace('{{icons}}', pages.icons(B)).replace('{{theme}}', pages.theme_css(B)).replace('{{dark}}', B['colors']['dark']).replace('{{logo}}', pages.upload(B['logo']) or '')
+        s = s.replace('{{icons}}', pages.icons(B)).replace('{{theme}}', pages.theme_css(B)).replace('{{dark}}', B['colors']['dark']).replace('{{logo}}', pages.upload(B['logo']) or '').replace('{{light}}', pages.upload(B['logoLight']) or '').replace('{{name}}', pages.escape(D['site']['name'][0] if B['name'] or not B['logo'] else ''))
         return html(q, 200, s, 'no-store')
     if p == '/favicon.ico' and (own := pages.upload(store.published(q.c)['brand']['icon'])): return static(q, own[9:], store.UPLOADS, 'public, max-age=3600') or missing(q)
     if p == '/favicon.ico': return static(q, 'img/favicon.ico', pages.PUB, 'public, max-age=86400')
