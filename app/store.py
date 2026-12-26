@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS messages(id INTEGER PRIMARY KEY, name TEXT, reach TEX
 CREATE TABLE IF NOT EXISTS emails(id INTEGER PRIMARY KEY, to_addr TEXT, subject TEXT, body TEXT, ics TEXT, ref TEXT, status TEXT, error TEXT DEFAULT '', at INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT UNIQUE NOT NULL COLLATE NOCASE, pass TEXT NOT NULL, at INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY, user_id INTEGER NOT NULL, expires INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS resets(user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, code TEXT NOT NULL, expires INTEGER NOT NULL, tries INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS hits(k TEXT NOT NULL, at INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS hits_k ON hits(k, at);
 CREATE TABLE IF NOT EXISTS hindi(en TEXT NOT NULL, hi TEXT NOT NULL, kind TEXT NOT NULL, PRIMARY KEY(en, hi));
@@ -26,10 +27,25 @@ CREATE TABLE IF NOT EXISTS subscribers(id INTEGER PRIMARY KEY, email TEXT UNIQUE
 CREATE TABLE IF NOT EXISTS posts(id TEXT PRIMARY KEY, at INTEGER NOT NULL, by_user TEXT);
 CREATE TABLE IF NOT EXISTS visits(day TEXT NOT NULL, kind TEXT NOT NULL, name TEXT NOT NULL DEFAULT '', n INTEGER NOT NULL, PRIMARY KEY(day, kind, name));
 CREATE TABLE IF NOT EXISTS seen(day TEXT NOT NULL, who TEXT NOT NULL, PRIMARY KEY(day, who));
+CREATE TABLE IF NOT EXISTS cases(id INTEGER PRIMARY KEY, cnr TEXT UNIQUE, number TEXT NOT NULL DEFAULT '', court TEXT NOT NULL DEFAULT '', petitioner TEXT NOT NULL DEFAULT '', respondent TEXT NOT NULL DEFAULT '',
+  side TEXT NOT NULL DEFAULT '', subject TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'pending', stage TEXT NOT NULL DEFAULT '', next TEXT NOT NULL DEFAULT '', next_by TEXT NOT NULL DEFAULT '', court_next TEXT NOT NULL DEFAULT '',
+  last TEXT NOT NULL DEFAULT '', judge TEXT NOT NULL DEFAULT '', filed TEXT NOT NULL DEFAULT '', decided TEXT NOT NULL DEFAULT '', client TEXT NOT NULL DEFAULT '', phone TEXT NOT NULL DEFAULT '', share INTEGER NOT NULL DEFAULT 1,
+  notes TEXT NOT NULL DEFAULT '', archived INTEGER NOT NULL DEFAULT 0, seen INTEGER NOT NULL DEFAULT 0, gone INTEGER NOT NULL DEFAULT 0, asked INTEGER NOT NULL DEFAULT 0, checked INTEGER NOT NULL DEFAULT 0, by_user TEXT NOT NULL DEFAULT '', at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS cases_phone ON cases(phone);
+CREATE TABLE IF NOT EXISTS hearings(id INTEGER PRIMARY KEY, case_id INTEGER NOT NULL REFERENCES cases(id) ON DELETE CASCADE, day TEXT NOT NULL, purpose TEXT NOT NULL DEFAULT '', result TEXT NOT NULL DEFAULT '', by_user TEXT NOT NULL DEFAULT '', at INTEGER NOT NULL, UNIQUE(case_id, day));
+CREATE INDEX IF NOT EXISTS hearings_day ON hearings(day);
+CREATE TABLE IF NOT EXISTS case_people(case_id INTEGER NOT NULL REFERENCES cases(id) ON DELETE CASCADE, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, PRIMARY KEY(case_id, user_id));
+CREATE TABLE IF NOT EXISTS orders(id INTEGER PRIMARY KEY, case_id INTEGER NOT NULL REFERENCES cases(id) ON DELETE CASCADE, file TEXT NOT NULL, day TEXT NOT NULL DEFAULT '', kind TEXT NOT NULL DEFAULT '', summary TEXT NOT NULL DEFAULT '', at INTEGER NOT NULL, UNIQUE(case_id, file));
+CREATE TABLE IF NOT EXISTS listings(id INTEGER PRIMARY KEY, day TEXT NOT NULL, k TEXT NOT NULL, case_id INTEGER REFERENCES cases(id) ON DELETE CASCADE, cnr TEXT, number TEXT, party TEXT, court TEXT, room TEXT, item TEXT, judge TEXT, purpose TEXT, name TEXT, state TEXT NOT NULL DEFAULT '', at INTEGER NOT NULL, UNIQUE(day, k));
+CREATE TABLE IF NOT EXISTS runs(kind TEXT NOT NULL, day TEXT NOT NULL, state TEXT NOT NULL, tried INTEGER NOT NULL DEFAULT 0, at INTEGER NOT NULL, data TEXT NOT NULL DEFAULT '{}', PRIMARY KEY(kind, day));
+CREATE TABLE IF NOT EXISTS spend(id INTEGER PRIMARY KEY, day TEXT NOT NULL, kind TEXT NOT NULL, item TEXT NOT NULL DEFAULT '', paise INTEGER NOT NULL, state TEXT NOT NULL, by_user TEXT NOT NULL DEFAULT '', at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS spend_day ON spend(day);
 '''
 
 # columns that later versions added to older tables
-ADDED = [('requests', 'meet', "TEXT DEFAULT ''"), ('requests', 'event', "TEXT DEFAULT ''"), ('emails', 'stop', "TEXT DEFAULT ''")]
+ADDED = [('requests', 'meet', "TEXT DEFAULT ''"), ('requests', 'event', "TEXT DEFAULT ''"), ('emails', 'stop', "TEXT DEFAULT ''"),
+         ('users', 'role', "TEXT NOT NULL DEFAULT 'main'"), ('users', 'areas', "TEXT NOT NULL DEFAULT '[]'"), ('users', 'cases', "TEXT NOT NULL DEFAULT 'all'"), ('users', 'reach_mail', "TEXT NOT NULL DEFAULT ''"), ('users', 'reach_phone', "TEXT NOT NULL DEFAULT ''"),
+         ('users', 'alerts', 'INTEGER NOT NULL DEFAULT 0'), ('users', 'fresh', 'INTEGER NOT NULL DEFAULT 0'), ('users', 'off', 'INTEGER NOT NULL DEFAULT 0')]  # whoever could sign in before there were roles stays a main advocate
 
 DEFAULTS = {
     'booking': {'on': True, 'week': {'1': [['10:30', '13:00'], ['14:00', '17:00']], '2': [['10:30', '13:00'], ['14:00', '17:00']], '3': [['10:30', '13:00'], ['14:00', '17:00']],
@@ -42,6 +58,7 @@ DEFAULTS = {
     'chat': {'on': False, 'phone_id': '', 'token': '', 'secret': '', 'verify': '', 'account': '', 'people': []},
     'news': {'on': True, 'auto': False},
     'search': {'google': '', 'bing': '', 'profiles': []},
+    'court': {'key': '', 'names': [], 'state': 'RJ', 'month': 500, 'day': 50, 'alert': False, 'search': False, 'at': '19:00', 'weekly': False, 'page': True, 'prices': {'list': 3, 'search': .6, 'refresh': .15, 'case': 1.5, 'order': 7.5}},
     'compliance': {},  # section -> {by, at}; needed before a restricted section can appear on the live website
 }
 RESTRICTED = ('practice', 'statistics', 'testimonials')
@@ -166,5 +183,6 @@ def tidy(c):
     c.execute("DELETE FROM emails WHERE (ref='news' OR ref LIKE 'post:%') AND at<?", (now() - 30 * 86400,))
     c.execute('DELETE FROM seen WHERE day<>?', (today().isoformat(),))
     c.execute('DELETE FROM hits WHERE at<?', (now() - 86400,))
-    c.execute('DELETE FROM sessions WHERE expires<?', (now(),))
+    c.execute('DELETE FROM listings WHERE day<?', ((today() - dt.timedelta(30)).isoformat(),))
+    c.execute('DELETE FROM sessions WHERE expires<?', (now(),)); c.execute('DELETE FROM resets WHERE expires<?', (now(),))
     return len(refs)

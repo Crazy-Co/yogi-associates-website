@@ -8,10 +8,13 @@ TEMPLATES = [dict(name='office_new_request', category='UTILITY', language='en', 
     dict(type='BODY', text='New meeting request from {{1}}.\nTime: {{2}}\nHow: {{3}}\nAbout: {{4}}\nReference: {{5}}\nChoose an answer below.', example=dict(body_text=[['Meena Sample', 'Tuesday 5 January 2027, 10:30 am', 'Video call', 'Property', 'YA-270105-123']])),
     dict(type='BUTTONS', buttons=[dict(type='QUICK_REPLY', text=t) for t in ('Confirm', 'Other time', 'Decline')])]),
     dict(name='office_update', category='UTILITY', language='en', components=[
-        dict(type='BODY', text='Website update: {{1}}\nFrom: {{2}}\nTap the button to see more.', example=dict(body_text=[['A visitor cancelled a meeting', 'Meena Sample, YA-270105-123']])), dict(type='BUTTONS', buttons=[dict(type='QUICK_REPLY', text='Show')])])]
+        dict(type='BODY', text='Website update: {{1}}\nFrom: {{2}}\nTap the button to see more.', example=dict(body_text=[['A visitor cancelled a meeting', 'Meena Sample, YA-270105-123']])), dict(type='BUTTONS', buttons=[dict(type='QUICK_REPLY', text='Show')])]),
+    dict(name='office_hearings', category='UTILITY', language='en', components=[
+        dict(type='BODY', text='Hearings on {{1}}.\nIn the diary: {{2}}\n{{3}}\nPlease look at the official cause list too.', example=dict(body_text=[['Tuesday 5 January 2027', '2', '1. CRLMA 123/2026, High Court, Jaipur, room 5, item 14']]))])]
 
 
 def ready(W): return bool(W['on'] and W['phone_id'] and W['token'] and W['people'])
+def linked(W): return bool(W['on'] and W['phone_id'] and W['token'])
 def digits(s): d = re.sub(r'\D', '', s or ''); return '91' + d if len(d) == 10 else '91' + d[1:] if len(d) == 11 and d[0] == '0' else d
 
 
@@ -126,6 +129,21 @@ def alert(c, r=None, line='', who='', more=''):
                 except Exception as e: err = str(e)
             L = store.get(c, 'chat_last') or {}
             if err or not (L.get('error') and L['at'] >= t0): note(c, err)   # Meta may already have reported that one could not be delivered
+        finally: c.close()
+    threading.Thread(target=go, daemon=True).start()
+
+
+def hearings(c, number, day, lines, body):
+    """The evening list for one person. It never carries names of clients, and it gives no right to answer meeting requests."""
+    W = store.get(c, 'chat'); n = digits(number)
+    def go():
+        c = store.connect()
+        try:
+            one = re.sub(r'\s+', ' ', body).strip()
+            if recent(c, n): text(W, n, f'*Hearings on {day}*\n\n{body}')
+            else: post(W, n, 'template', dict(name='office_hearings', language=dict(code='en'), components=[dict(type='body', parameters=[dict(type='text', text=x) for x in (day, str(len(lines)), one if len(one) <= 700 else one[:660] + '... See the diary for all of them.')])]))
+            note(c, '')
+        except Exception as e: note(c, str(e)[:300])
         finally: c.close()
     threading.Thread(target=go, daemon=True).start()
 

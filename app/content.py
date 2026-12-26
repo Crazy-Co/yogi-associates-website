@@ -1,6 +1,6 @@
 """Checks the content document before it is saved, and lists what still has to be done before launch."""
 import re, json, datetime as dt
-from . import pages, store, chat
+from . import pages, store, chat, diary
 
 SECTIONS = ['about', 'practice', 'statistics', 'approach', 'resources', 'articles', 'testimonials', 'consult', 'contact']
 ID = re.compile(r'[a-z0-9][a-z0-9-]{0,59}$')
@@ -110,7 +110,7 @@ def _clean(d):
     return o
 
 
-def config(c): return {k: store.get(c, k) for k in ('site', 'booking', 'compliance', 'search', 'news')} | {'google': bool(store.get(c, 'google')['refresh']), 'chat': bool(store.get(c, 'chat')['on'])}
+def config(c): return {'cases': bool(diary.status_on(c))} | {k: store.get(c, k) for k in ('site', 'booking', 'compliance', 'search', 'news')} | {'google': bool(store.get(c, 'google')['refresh']), 'chat': bool(store.get(c, 'chat')['on'])}
 
 
 def try_all(d, cfg):

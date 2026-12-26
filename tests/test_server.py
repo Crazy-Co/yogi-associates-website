@@ -50,9 +50,9 @@ class T(unittest.TestCase):
     def test_other_websites_refused(s):
         s.assertEqual(s.o.a('publish', {}, HTTP_ORIGIN='https://evil.test')[0], 403); s.assertEqual(s.o.a('publish', {}, HTTP_X_YA='')[0], 403); s.assertEqual(s.v('/api/requests', ask(s.slots[0]), HTTP_ORIGIN='https://evil.test')[0], 403)
     def test_people(s):
-        s.assertEqual(s.o.a('users', dict(name='Bo', email='bo@example.com', password=PW))[0], 200); b = Client(); b.a('login', dict(email='bo@example.com', password=PW)); s.assertEqual(b.a('requests')[0], 200)
+        s.assertEqual(s.o.a('users', dict(name='Bo', email='bo@example.com', password=PW))[0], 422, 'a role has to be chosen'); s.assertEqual(s.o.a('users', dict(name='Bo', email='bo@example.com', role='junior', password=PW))[0], 200); b = Client(); b.a('login', dict(email='bo@example.com', password=PW)); s.assertEqual(b.a('requests')[0], 403, 'first their own password')
         s.assertEqual(b.a('password', dict(old='no', password=PW + 'x'))[0], 422); s.assertEqual(b.a('password', dict(old=PW, password=PW + 'x'))[0], 200); s.assertEqual(b.a('requests')[0], 200)
-        U = s.o.a('users')[1]['users']; s.assertNotIn('pass', U[0]); s.assertEqual(s.o.a(f"users/{U[0]['id']}/delete", {})[0], 422); s.assertEqual(s.o.a(f"users/{U[1]['id']}/delete", {})[0], 200); s.assertEqual(b.a('requests')[0], 401)
+        U = s.o.a('users')[1]['users']; s.assertNotIn('pass', U[0]); s.assertEqual(s.o.a(f"users/{U[0]['id']}", dict(act='remove'))[0], 422); s.assertEqual(s.o.a(f"users/{U[1]['id']}", dict(act='remove'))[0], 200); s.assertEqual(b.a('requests')[0], 401)
 
     def test_booking_checks(s):
         c, r = s.v('/api/requests', ask('2020-01-01T10:30', name='', phone='123', email='x', ok=False)); s.assertEqual(c, 422); s.assertEqual(set(r['fields']), {'name', 'phone', 'email', 'ok', 'slot'})

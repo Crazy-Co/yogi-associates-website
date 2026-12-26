@@ -1,7 +1,7 @@
 """Routes. A plain WSGI application, so it runs on its own or behind any Python web host."""
 import os, shutil, sqlite3, zlib, re, io, json, gzip, time, hmac, hashlib, secrets, zipfile, mimetypes, threading, traceback, urllib.parse as up, datetime as dt
 from http.cookies import SimpleCookie
-from . import store, auth, booking, mail, pages, content, hindi, meet, news, chat, visits
+from . import store, auth, booking, mail, pages, content, hindi, meet, news, chat, visits, staff, diary, ecourts, sheet
 
 for a, b in (('.woff2', 'font/woff2'), ('.js', 'text/javascript'), ('.svg', 'image/svg+xml'), ('.webp', 'image/webp'), ('.css', 'text/css')): mimetypes.add_type(b, a)
 RENDER = os.environ.get('RENDER') == 'true'  # Render.com: every visit comes through its own https proxy, which names the visitor in CF-Connecting-IP
@@ -108,6 +108,18 @@ def message(q):
     return dict(ok=True)
 
 
+def case_status(q):
+    """A client asks for the next date of their own case. A wrong number and a wrong mobile get the same answer."""
+    f = q.json(); c = q.c
+    if f.get('website'): raise Stop(404, 'nocase')
+    if store.limited(c, 'case:' + q.key(), 10, 900) or store.limited(c, 'case:all', 300, 3600): raise Stop(429, 'many')
+    ph = booking.phone(str(f.get('phone') or ''))
+    if ph and store.limited(c, 'case:' + hashlib.sha256((store.get(c, 'secret') + ph).encode()).hexdigest()[:16], 20, 3600): raise Stop(429, 'many')
+    R = diary.lookup(c, str(f.get('no') or '')[:80], ph) if diary.status_on(c) else []
+    if not R: raise Stop(404, 'nocase')
+    return dict(cases=R)
+
+
 def visit(q):
     """Sent by each page a visitor opens. People who are signed in to the panel are not counted."""
     f = q.json(); c = q.c; s = lambda k, n: str(f.get(k) or '')[:n]
@@ -143,14 +155,88 @@ def cookie(q, token, age=auth.DAYS * 86400):  # age None: the browser forgets it
     q.head.append(('Set-Cookie', f"ya_session={token}; Path=/; HttpOnly; SameSite=Strict{'' if age is None else f'; Max-Age={age}'}{'; Secure' if q.secure else ''}"))
 
 
-def person(f, c):
-    name, email = str(f.get('name') or '').strip()[:80], str(f.get('email') or '').strip()[:120]
-    if len(name) < 2: raise Stop(422, 'Enter a name.')
-    if not booking.EMAIL.match(email): raise Stop(422, 'Enter an email address, such as name@example.com.')
+def team(f):
+    """Runs a change of the team or the diary and puts what went wrong into words for the panel."""
+    try: return f()
+    except (staff.Bad, diary.Bad, sheet.Bad, ecourts.No) as e: raise Stop(422, str(e))
+    except PermissionError: raise Stop(403, 'Your sign-in does not include this. Ask the main advocate.')
+    except (TypeError, ValueError, KeyError, OverflowError): raise Stop(400, 'The request could not be read.')
+
+
+TRIAL = 'This is a free trial address that erases everything when it restarts. Use the diary with real cases on the office computer, or on paid hosting.'
+def trial(): return RENDER and not os.path.ismount(store.DATA)
+
+
+def cases(q, u, p):
+    c = q.c; M = q.method
+    if p == 'diary': return diary.everything(c, u) | dict(trial=TRIAL if trial() else '')
+    if p == 'diary/case' and M == 'POST':
+        if not staff.can(u, 'cases'): raise PermissionError
+        f = q.json(); v = diary.clean(f); v['next'] = diary.iso(f.get('next'))
+        if not (v['cnr'] or v['number']): raise diary.Bad('Enter the case number or the CNR.')
+        i = diary.create(c, u, v)
+        if i is None: raise diary.Bad('This case is already in the diary.')
+        return dict(id=i)
+    m = re.fullmatch(r'diary/case/(\d+)', p)
+    if m: return diary.change(c, u, int(m[1]), q.json()) if M == 'POST' else diary.whole(c, u, int(m[1]))
+    if M != 'POST': raise Stop(404, 'Not found.')
+    if p in ('diary/import', 'diary/save', 'diary/cnr') and trial(): raise diary.Bad(TRIAL)
+    if p == 'diary/import': return dict(sheets=diary.preview(c, sheet.cases(q.body(UPLOAD))))
+    if p == 'diary/found': return dict(sheets=[dict(name='Found under your names', check=False, rows=[{**x, 'have': x['cnr'] in diary.known(c)[0]} for x in (store.get(c, 'court_new') or {}).get('rows') or []])])
+    if p == 'diary/save': return diary.save_rows(c, u, q.json().get('rows'))
+    if p == 'diary/cnr': return diary.by_cnr(c, u, q.json())
+    m = re.fullmatch(r'diary/listing/(\d+)', p)
+    if m: return diary.listing(c, u, int(m[1]), q.json())
+    raise Stop(404, 'Not found.')
+
+
+def forgot(q, p):
+    """A forgotten password: a code goes to the email address of the person. The answers never tell whether a sign-in ID exists."""
+    c = q.c; f = q.json(); sid = str(f.get('email') or '').strip()[:120]; k = hashlib.sha256(sid.lower().encode()).hexdigest()[:16]; wait = Stop(429, 'Too many tries. Wait 15 minutes.')
+    if not mail.ready(store.get(c, 'mail')): raise Stop(409, 'This website cannot send email yet. Ask a main advocate for a new password.')
+    r = c.execute('SELECT * FROM users WHERE email=? AND off=0', (sid,)).fetchone(); to = r and (r['reach_mail'] or (r['email'] if '@' in r['email'] else '')); name = store.published(c)['site']['name'][0]
+    if p == 'forgot':
+        if store.limited(c, 'forgot:' + q.key(), 6, 900) or store.limited(c, 'forgot:' + k, 3, 900) or store.limited(c, 'forgot-day:' + k, 10, 86400): raise wait
+        if to: mail.secret(to, f'Your code for {name}', f"Dear {r['name']},\n\nYour code to choose a new password is:\n\n{auth.reset_code(c, r['id'])}\n\nIt works once, for 10 minutes. Nobody from the office will ask you for it.\nIf you did not ask for this, do nothing. Your password stays as it is.\n")
+        return dict(ok=True)
+    if store.limited(c, 'reset:' + q.key(), 15, 900): raise wait
     w = auth.weak(str(f.get('password') or ''))
     if w: raise Stop(422, w)
-    if c.execute('SELECT 1 FROM users WHERE email=?', (email,)).fetchone(): raise Stop(422, 'Someone already signs in with that email address.')
-    return c.execute('INSERT INTO users(name,email,pass,at) VALUES(?,?,?,?)', (name, email, auth.make(f['password']), store.now())).lastrowid
+    if not r or not auth.reset(c, r['id'], re.sub(r'\D', '', str(f.get('code') or ''))[:12], str(f['password'])): raise Stop(403, 'The code is not right, or it has expired. Look at the newest email, or ask for a new code.')
+    mail.queue(c, to, f'Your password for {name} was changed', f"Dear {r['name']},\n\nYour password was changed with a code from your email, and all devices were signed out.\nIf this was not you, tell a main advocate at once.\n") if to else None
+    keep = f.get('keep') is not False; cookie(q, auth.start(c, r['id'], keep), KEEP[keep]); return dict(ok=True)
+
+
+def set_court(q):
+    """The key, the limits and the automatic work. The key itself never leaves the server again."""
+    c = q.c; C = store.get(c, 'court'); u = q.user(); said = ''
+    if q.method == 'PUT':
+        f = q.json(); k = line(f, 'key', 200)
+        if k and trial(): raise Stop(422, TRIAL)
+        if k and not re.fullmatch(r'[\x21-\x7e]{16,200}', k): raise Stop(422, 'This does not look like a key. Copy it again, without spaces.')
+        try: n = {x: round(float(f[x]), 2) for x in ('month', 'day')}; P = {x: round(float((f.get('prices') or C['prices'])[x]), 2) for x in C['prices']}
+        except (TypeError, ValueError, KeyError): raise Stop(422, 'Enter the limits and prices as numbers.')
+        if not (0 <= n['day'] <= 100000 and 0 <= n['month'] <= 100000) or not all(0.01 <= v <= 1000 for v in P.values()): raise Stop(422, 'One of the numbers is outside the allowed range.')
+        N = [re.sub(r'\s+', ' ', str(x)).strip()[:80] for x in f.get('names') or [] if str(x).strip()][:6]; at = str(f.get('at') or ''); st = line(f, 'state', 2).upper()
+        if any(len(x) < 4 for x in N): raise Stop(422, 'Write each name in full, as it stands in the court lists.')
+        if not HM.match(at) or not '12:00' <= at <= '21:00': raise Stop(422, 'Choose a time between 12 noon and 9 pm.')
+        if not re.fullmatch('[A-Z]{2}', st): raise Stop(422, 'The state is two letters, such as RJ for Rajasthan.')
+        C.update(month=n['month'], day=n['day'], prices=P, names=N, at=at, state=st, **{x: bool(f.get(x)) for x in ('alert', 'search', 'weekly', 'page')}, key=k or C['key']); store.put(c, 'court', C)
+    if q.method == 'POST':
+        a = q.json().get('act')
+        if a == 'forget': C.update(key='', search=False, weekly=False); store.put(c, 'court', C)
+        elif a in ('test', 'look', 'update') and not C['key']: raise Stop(422, 'Save the key first.')
+        elif a == 'test': d = team(lambda: ecourts.test(c)); said = 'The key works. ' + (f'The newest hearing list is for {diary.nice(d[0])}.' if d else 'There is no hearing list for this state yet.')
+        elif a == 'update': r = team(lambda: diary.update_all(c, u['name'])); said = f"{r['updated']} {'case' if r['updated'] == 1 else 'cases'} updated. {r['fresh']} pending under your names {'is' if r['fresh'] == 1 else 'are'} not in the diary yet."
+        elif a == 'look':
+            if not C['names']: raise Stop(422, 'Enter the names of the advocates first.')
+            day = (store.today() + dt.timedelta(1)).isoformat(); done, why = team(lambda: diary.look(c, day, u['name']))
+            n = c.execute('SELECT COUNT(*) FROM listings WHERE day=?', (day,)).fetchone()[0]; said = why + ' It cost nothing.' if why else f"{n} {'entry' if n == 1 else 'entries'} found for {diary.nice(day)}. See the diary."
+        elif a == 'send':
+            day = (store.today() + dt.timedelta(1)).isoformat(); n = diary.tell(c, day, bool(c.execute('SELECT 1 FROM listings WHERE day=?', (day,)).fetchone()), q.base()); said = f"The list for tomorrow was prepared for {n} {'person' if n == 1 else 'people'}." if n else 'Nobody has asked for the list yet. Tick “Send the evening list” for a person under Setup, Team.'
+    W = store.get(c, 'chat'); run = c.execute("SELECT * FROM runs WHERE kind='evening' ORDER BY day DESC LIMIT 1").fetchone()
+    return dict(court={**C, 'key': ''}, saved=bool(C['key']), said=said, used=ecourts.used(c), last=store.get(c, 'court_last'), trial=TRIAL if trial() else '', mail=mail.ready(store.get(c, 'mail')), chat=chat.linked(W), run={**dict(run), 'data': json.loads(run['data'])} if run else None, what=ecourts.WHAT,
+                readers=[r['name'] for r in c.execute('SELECT name FROM users WHERE alerts=1 AND off=0')], phones=c.execute("SELECT COUNT(*) FROM cases WHERE phone<>'' AND share=1 AND archived=0").fetchone()[0], spend=[dict(r) for r in c.execute('SELECT kind,item,paise,state,by_user,at FROM spend ORDER BY id DESC LIMIT 300')])
 
 
 def full(r, site=None, base=''):
@@ -205,37 +291,40 @@ def admin(q, p):
     if M != 'GET': q.same(); (q.env.get('HTTP_X_YA') == '1') or (_ for _ in ()).throw(Stop(403, 'This request was refused.'))
     first = not c.execute('SELECT 1 FROM users').fetchone()
     if p == 'state':
-        u = q.user(); return dict(setup=first, code=first and not q.local, user=dict(u) if u else None)
+        u = q.user(); return dict(setup=first, code=first and not q.local, user=dict(u) if u else None, reset=mail.ready(store.get(c, 'mail')))
     if p == 'setup' and M == 'POST':
         f = q.json()
         if not first: raise Stop(409, 'The first sign-in already exists.')
         if store.limited(c, 'login:' + q.key(), 10, 900): raise Stop(429, 'Too many tries. Wait 15 minutes.')
         if not q.local and not hmac.compare_digest(str(f.get('code') or '').strip().encode(), auth.setup_code().encode()): raise Stop(403, 'The setup code is not right. It is in the file data/setup-code.txt on the server.')
-        keep = f.get('keep') is not False; cookie(q, auth.start(c, person(f, c), keep), KEEP[keep]); return dict(ok=True)
+        keep = f.get('keep') is not False; cookie(q, auth.start(c, team(lambda: staff.add(c, f, True)), keep), KEEP[keep]); return dict(ok=True)
     if p == 'login' and M == 'POST':
         f = q.json(); email = str(f.get('email') or '')[:120]
         if store.limited(c, 'login:' + q.key(), 10, 900) or store.limited(c, 'login:' + hashlib.sha256(email.lower().encode()).hexdigest()[:16], 20, 900): raise Stop(429, 'Too many tries. Wait 15 minutes.')
         keep = f.get('keep') is not False; t = auth.sign_in(c, email, str(f.get('password') or '')[:200], keep)
-        if not t: raise Stop(403, 'The email address or password is not right.')
+        if not t: raise Stop(403, 'The sign-in ID or password is not right.')
         cookie(q, t, KEEP[keep]); return dict(ok=True)
+    if p in ('forgot', 'reset') and M == 'POST': return forgot(q, p)
     u = q.user()
     if not u: raise Stop(401, 'Please sign in.')
     if p == 'logout': c.execute('DELETE FROM sessions WHERE token=?', (auth.sha(q.cookies['ya_session'].value),)); cookie(q, '', 0); return dict(ok=True)
+    if u['fresh'] and p != 'password': raise Stop(403, 'Choose your own password first.', fresh=True)
+    if not staff.allowed(u, p, M): raise Stop(403, 'Your sign-in does not include this. Ask the main advocate.')
     if p == 'password':
         f = q.json(); row = c.execute('SELECT * FROM users WHERE id=?', (u['id'],)).fetchone()
         if store.limited(c, 'login:' + q.key(), 10, 900): raise Stop(429, 'Too many tries. Wait 15 minutes.')
         if not auth.check(str(f.get('old') or ''), row['pass']): raise Stop(422, 'Your current password is not right.')
         w = auth.weak(str(f.get('password') or ''))
         if w: raise Stop(422, w)
+        if f['password'] == str(f.get('old')): raise Stop(422, 'Choose a password that is different from the old one.')
         keep = c.execute('SELECT expires FROM sessions WHERE token=?', (auth.sha(q.cookies['ya_session'].value),)).fetchone()['expires'] > store.now() + auth.VISIT
-        c.execute('UPDATE users SET pass=? WHERE id=?', (auth.make(f['password']), u['id'])); c.execute('DELETE FROM sessions WHERE user_id=?', (u['id'],)); cookie(q, auth.start(c, u['id'], keep), KEEP[keep]); return dict(ok=True)
+        c.execute('UPDATE users SET pass=?,fresh=0 WHERE id=?', (auth.make(f['password']), u['id'])); c.execute('DELETE FROM sessions WHERE user_id=?', (u['id'],)); cookie(q, auth.start(c, u['id'], keep), KEEP[keep]); return dict(ok=True)
     if p == 'users':
-        if M == 'POST': person(q.json(), c)
-        return dict(users=[dict(r) for r in c.execute('SELECT id,name,email,at FROM users ORDER BY id')])
-    m = re.fullmatch(r'users/(\d+)/delete', p)
-    if m and M == 'POST':
-        if int(m[1]) == u['id']: raise Stop(422, 'You cannot remove yourself.')
-        c.execute('DELETE FROM sessions WHERE user_id=?', (m[1],)); c.execute('DELETE FROM users WHERE id=?', (m[1],)); return dict(ok=True)
+        if M == 'POST': team(lambda: staff.add(c, q.json()))
+        return dict(users=[staff.show(r) for r in c.execute('SELECT * FROM users ORDER BY id')], roles=staff.ROLES, mail=mail.ready(store.get(c, 'mail')), chat=chat.linked(store.get(c, 'chat')))
+    m = re.fullmatch(r'users/(\d+)', p)
+    if m and M == 'POST': team(lambda: staff.change(c, u, int(m[1]), q.json())); return dict(ok=True)
+    if p == 'diary' or p.startswith('diary/'): return team(lambda: cases(q, u, p))
     if p == 'requests': site = store.published(c); return dict(requests=[full(r, site, q.base()) for r in c.execute('SELECT * FROM requests ORDER BY at DESC, id DESC LIMIT 1000')], mail=mail.ready(store.get(c, 'mail')), meet=bool(store.get(c, 'google')['refresh'] or store.get(c, 'google')['link']), length=store.get(c, 'booking')['length'], address=site['contact']['address'][0], retention=store.get(c, 'site')['retention'], today=store.today().isoformat())
     m = re.fullmatch(r'requests/([A-Z0-9-]+)', p)
     if m and M == 'POST': return decide(c, u, q.base(), m[1], q.json())
@@ -289,8 +378,14 @@ def admin(q, p):
         return dict(booking=store.get(c, 'booking'), today=store.today().isoformat(), busy={r['d']: r['n'] for r in c.execute(f"SELECT substr(slot,1,10) d, COUNT(*) n FROM requests WHERE status IN {booking.HOLD} GROUP BY d")})
     if p == 'home':
         n = lambda s, *a: c.execute('SELECT COUNT(*) FROM ' + s, a).fetchone()[0]; t = store.today().isoformat(); D = store.published(c); v = visits.insights(c, '', D); L = content.checks(c, D, q.secure)
-        return dict(requests=n("requests WHERE status='new'"), waiting=n("requests WHERE status='proposed'"), messages=n('messages WHERE done=0'), today=n("requests WHERE status='confirmed' AND slot LIKE ?", t + '%'), coming=n("requests WHERE status='confirmed' AND slot>=?", t), readers=readers(c), visitors=v['total'].get('visitor', 0),
-                    live=store.get(c, 'site')['live'], draft=store.draft(c)[2], left=[x for x in L if not x['done']], steps=len(L), needs=content.needs(c, store.draft(c)[0], q.secure), mail=mail.ready(store.get(c, 'mail')), google=bool(store.get(c, 'google')['refresh'] or store.get(c, 'google')['link']), chat=chat.ready(store.get(c, 'chat')), trouble=chat.trouble(c), temporary=RENDER and not os.path.ismount(store.DATA))
+        out = dict(requests=n("requests WHERE status='new'"), waiting=n("requests WHERE status='proposed'"), messages=n('messages WHERE done=0'), today=n("requests WHERE status='confirmed' AND slot LIKE ?", t + '%'), coming=n("requests WHERE status='confirmed' AND slot>=?", t), readers=readers(c), visitors=v['total'].get('visitor', 0),
+                    live=store.get(c, 'site')['live'], draft=store.draft(c)[2], left=[x for x in L if not x['done']], steps=len(L), needs=content.needs(c, store.draft(c)[0], q.secure), mail=mail.ready(store.get(c, 'mail')), google=bool(store.get(c, 'google')['refresh'] or store.get(c, 'google')['link']), chat=chat.ready(store.get(c, 'chat')), trouble=chat.trouble(c), temporary=trial())
+        if staff.can(u, 'diary'): out['diary'] = diary.short(c, u)
+        if staff.main(u): return out
+        keep = {'live', 'temporary', 'diary'} | ({'requests', 'waiting', 'messages', 'today', 'coming', 'google', 'mail'} if staff.can(u, 'meetings') else set()) | ({'readers'} if staff.can(u, 'news') else set()) | ({'visitors'} if staff.can(u, 'visitors') else set()) | ({'draft', 'needs'} if staff.can(u, 'website') else set())
+        out = {k: v for k, v in out.items() if k in keep}
+        if 'needs' in out: out['needs'] = [x for x in out['needs'] if x['to'].startswith('content')]
+        return out
     if p == 'insights': return visits.insights(c, q.q.get('at', ''), store.published(c)) | dict(address=store.get(c, 'site')['address'], live=store.get(c, 'site')['live'])
     if p == 'news': return newsletter(q)
     if p == 'news/send' and M == 'POST':
@@ -315,11 +410,12 @@ def admin(q, p):
             n['password'] = str(f['password']) if f.get('password') else ('' if n['host'] != m['host'] or n['user'] != m['user'] else m['password']); store.put(c, 'mail', n); m = n
         return dict(mail={**m, 'password': ''}, saved=bool(m['password']), ready=mail.ready(m), emails=[dict(r) for r in c.execute("SELECT id,to_addr,subject,body,ref,status,error,at FROM emails WHERE ref NOT LIKE 'post:%' OR status='failed' ORDER BY id DESC LIMIT 200")])
     if p == 'mail/test' and M == 'POST':
-        m = store.get(c, 'mail')
+        m = store.get(c, 'mail'); to = u['reach_mail'] or u['email']
         if not mail.ready(m): raise Stop(422, 'Save the mail server and sender address first.')
-        try: mail.deliver(m, u['email'], 'Test from the Yogi Associates website', 'Email is working.')
+        if '@' not in to: raise Stop(422, 'Add your email address first, under Setup, Team.')
+        try: mail.deliver(m, to, 'Test from the Yogi Associates website', 'Email is working.')
         except Exception as e: raise Stop(422, f'The email could not be sent. The mail server said: {e}')
-        return dict(to=u['email'])
+        return dict(to=to)
     m = re.fullmatch(r'mail/(\d+)/send', p)
     if m and M == 'POST':
         if not mail.ready(store.get(c, 'mail')): raise Stop(422, 'Set up email first.')
@@ -471,7 +567,7 @@ def set_search(q):
     return dict(search=F, checks=content.found(c, D), address=S['address'], live=S['live'], title=[i['title'][k] or i['title'][0] or f"{i['name'][k] or i['name'][0]}, {i['tagline'][k] or i['tagline'][0]}" for k in (0, 1)], description=[i['description'][k] or i['description'][0] for k in (0, 1)])
 
 
-LINKED = {'translate': set_hindi, 'google': set_google, 'chat': set_chat, 'search': set_search}
+LINKED = {'translate': set_hindi, 'google': set_google, 'chat': set_chat, 'search': set_search, 'court': set_court}
 
 
 def bring(c, raw, name):
@@ -536,8 +632,8 @@ def answer(q):
             p = p[5:]
             if p.startswith('admin/'): d = admin(q, p[6:])
             elif p == 'slots' and q.method == 'GET': d = dict(days=booking.open_slots(q.c))
-            elif q.method == 'POST' and p in ('requests', 'find', 'act', 'messages', 'visit', 'newsletter', 'updates'):
-                q.same(); d = {'visit': visit, 'newsletter': signup, 'updates': updates, 'requests': book, 'act': act, 'messages': message, 'find': lambda q: view(owned(q, q.json()), None)}[p](q)
+            elif q.method == 'POST' and p in ('requests', 'find', 'act', 'messages', 'visit', 'newsletter', 'updates', 'case'):
+                q.same(); d = {'case': case_status, 'visit': visit, 'newsletter': signup, 'updates': updates, 'requests': book, 'act': act, 'messages': message, 'find': lambda q: view(owned(q, q.json()), None)}[p](q)
             elif p == 'unsubscribe' and q.method == 'POST':  # mail programs call this when someone presses Unsubscribe
                 q.c.execute('DELETE FROM subscribers WHERE token=?', (q.q.get('key', ''),)); d = dict(ok=True)
             elif p == 'whatsapp':
@@ -554,7 +650,9 @@ def answer(q):
             if isinstance(d, File): return 200, [('Content-Type', d.kind), ('Cache-Control', 'no-store'), ('Content-Disposition', f'attachment; filename="{d.name}"')], d.data
             code = 200
         except Stop as e: code, d = e.code, e.data
-        return code, [('Content-Type', 'application/json; charset=utf-8'), ('Cache-Control', 'no-store')], json.dumps(d, ensure_ascii=False).encode()
+        H = [('Content-Type', 'application/json; charset=utf-8'), ('Cache-Control', 'no-store')]; b = json.dumps(d, ensure_ascii=False).encode()
+        if p.startswith('admin/diary') and len(b) > 20000 and 'gzip' in q.env.get('HTTP_ACCEPT_ENCODING', ''): b = gzip.compress(b, 5); H.append(('Content-Encoding', 'gzip'))
+        return code, H, b
     if q.method not in ('GET', 'HEAD'): return 405, [('Allow', 'GET, HEAD')], b''
     if p.startswith('/uploads/'): return static(q, p[9:], store.UPLOADS, 'public, max-age=31536000, immutable') or missing(q)
     if p.startswith(('/css/', '/js/', '/img/', '/fonts/', '/admin/')) and p not in ('/admin/google', '/admin/app.webmanifest'):
@@ -577,7 +675,7 @@ def answer(q):
     c = q.c; cfg = content.config(c); live = cfg['site']['live']; base = cfg['site']['address'].rstrip('/')
     if p == '/healthz': store.get(q.c, 'secret'); return 200, [('Content-Type', 'text/plain'), ('Cache-Control', 'no-store')], b'ok'
     if p == '/robots.txt': return 200, [('Content-Type', 'text/plain')], (f'User-agent: *\nDisallow: /admin\nDisallow: /api/\nSitemap: {base}/sitemap.xml\n' if live else 'User-agent: *\nDisallow: /\n').encode()
-    dr = q.q.get('draft') == '1' and q.user() is not None; D = store.draft(c)[0] if dr else store.published(c)
+    dr = q.q.get('draft') == '1' and (w := q.user()) is not None and not w['fresh'] and staff.can(w, 'website'); D = store.draft(c)[0] if dr else store.published(c)
     if p == '/sitemap.xml' and live:
         new = max([a['date'] for a in D['articles'] if a['show']] or ['']); at = dt.datetime.fromtimestamp(c.execute('SELECT MAX(at) FROM versions').fetchone()[0], store.IST).date().isoformat(); arts = any(x['id'] == 'articles' and x['show'] for x in D['layout'])
         P = [('/', at)] + ([('/articles', new)] + [('/articles/' + a['id'], a['date']) for a in D['articles'] if a['show']] if arts and new else []) + [(x, '') for x in ('/privacy', '/terms', '/disclaimer')]
@@ -589,6 +687,7 @@ def answer(q):
     if p == '/': s = P.homepage()
     elif p in ('/privacy', '/terms', '/disclaimer'): s = P.notice(p[1:])
     elif p == '/meeting': s = P.meeting()
+    elif p == '/case': s = P.case() if cfg['cases'] or dr else None
     elif p == '/updates': s = P.updates()
     elif p == '/articles': s = P.article_list(int(q.q['page']) if re.fullmatch(r'[1-9]\d?', q.q.get('page', '')) else 1) if 'articles' in P.layout else None
     elif p.startswith('/articles/'): s = P.article(p[10:]) if 'articles' in P.layout else None
@@ -625,5 +724,11 @@ def tidy_forever():
         time.sleep(6 * 3600)
 
 
+def look_forever():  # the evening list and the weekly update. Each run is claimed in the database, so several processes do not do it twice
+    while True:
+        time.sleep(60); diary.tick(); time.sleep(240)
+
+
 store.setup()
 threading.Thread(target=tidy_forever, daemon=True).start()
+threading.Thread(target=look_forever, daemon=True).start()

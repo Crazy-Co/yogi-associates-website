@@ -39,4 +39,11 @@ for back in range(400):  # invented visitor numbers, only for the pictures
         if m > 0: visits.add(c, k, x, int(m), str(day))
 for i, (e, l, st) in enumerate((('meena@example.com', 'hi', 'on'), ('karan@example.com', 'en', 'on'), ('leela@example.com', 'en', 'waiting'), ('om@example.com', 'hi', 'on'))): c.execute('INSERT INTO subscribers(email,lang,token,status,at,asked) VALUES(?,?,?,?,?,?)', (e, l, f'sample{i}', st, now - 90000 * (i + 1), now))
 store.put(c, 'google', dict(link='https://meet.google.com/abc-defg-hij')); store.put(c, 'chat', dict(people=[dict(name='Asha Sample', number='919876543210'), dict(name='Ravi Sample', number='919876543211')]))
+from app import diary, staff
+import json as J
+U = dict(id=1, name='Asha Sample', role='main', areas=[], cases='all'); T = lambda n: str(store.today() + dt.timedelta(n))
+for n, sid, role, own in (('Kiran Sample', 'kiran.junior', 'junior', 'all'), ('Mohan Sample', 'mohan.clerk', 'clerk', 'own')): c.execute('INSERT INTO users(name,email,pass,at,role,areas,cases) VALUES(?,?,?,?,?,?,?)', (n, sid, 'x:x', now, role, J.dumps(staff.ROLES[role]), own))
+for i, (a, z, court, stage, day) in enumerate((('Meena Sample', 'State', 'High Court (sample)', 'Arguments', 0), ('Karan Sample', 'Leela Sample', 'District Court (sample)', 'Evidence', 1), ('Dev Sample', 'City Council (sample)', 'High Court (sample)', 'Reply', 1), ('Om Sample', 'Tara Sample', 'Family Court (sample)', 'First hearing', 4), ('Nita Sample', 'State', 'High Court (sample)', 'Orders', 9), ('Arun Sample', 'Jaya Sample', 'District Court (sample)', 'Arguments', 12))): diary.create(c, U, dict(number=f'SAMPLE {i + 11}/2026', court=court, petitioner=a, respondent=z, stage=stage, next=T(day), side='Petitioner', client=a, phone='+919876543210', subject='Sample subject', judge='Sample Judge'))
+c.execute('INSERT INTO hearings(case_id,day,purpose,result,by_user,at) VALUES(2,?,?,?,?,?)', (T(-3), 'Evidence', '', 'Asha Sample', now)); c.execute('INSERT INTO hearings(case_id,day,purpose,result,by_user,at) VALUES(2,?,?,?,?,?)', (T(-30), 'First hearing', 'Heard in part. (Sample)', 'Asha Sample', now))
+store.put(c, 'court', {**store.get(c, 'court'), 'names': ['Asha Sample', 'Ravi Sample'], 'alert': True})
 print('sample data ready')

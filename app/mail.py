@@ -42,6 +42,18 @@ def send(i):
         c.close()
 
 
+def secret(to, subject, body):
+    """Sends something that must not be readable in the list of emails, such as a code. The list only shows that it went out."""
+    def go():
+        c = store.connect(); st, err = 'sent', ''
+        try:
+            try: deliver(store.get(c, 'mail'), to, subject, body)
+            except Exception as e: st, err = 'failed', f'{type(e).__name__}: {e}'[:300]
+            c.execute("INSERT INTO emails(to_addr,subject,body,ics,ref,status,error,at) VALUES(?,?,'The words of this email are not kept, because it carried a code.','','code',?,?,?)", (to, subject, st, err, store.now()))
+        finally: c.close()
+    threading.Thread(target=go, daemon=True).start()
+
+
 def each(ids):
     """One after the other, with a short pause, so that the mail account is not blocked for sending too fast."""
     for i in ids: send(i); time.sleep(1)

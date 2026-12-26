@@ -20,7 +20,7 @@ if __name__ == '__main__':
         c = store.connect(); u = c.execute('SELECT id FROM users WHERE email=?', (sys.argv[2],)).fetchone() or sys.exit('Nobody signs in with that email address.')
         p = getpass.getpass('New password: '); w = auth.weak(p)
         if w: sys.exit(w)
-        c.execute('UPDATE users SET pass=? WHERE id=?', (auth.make(p), u['id'])); c.execute('DELETE FROM sessions WHERE user_id=?', (u['id'],)); sys.exit('The password is changed.')
+        c.execute('UPDATE users SET pass=?,off=0,fresh=0 WHERE id=?', (auth.make(p), u['id'])); c.execute('DELETE FROM sessions WHERE user_id=?', (u['id'],)); sys.exit('The password is changed.')
     public = '--public' in sys.argv; port = next((int(a) for a in sys.argv[1:] if a.isdigit()), 8080)
     try: s = make_server('0.0.0.0' if public else '127.0.0.1', port, application, Server, Quiet)
     except OSError: sys.exit(f'Port {port} is busy. The website may already be running at http://localhost:{port}')

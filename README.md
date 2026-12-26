@@ -10,7 +10,7 @@ The user manual for the office is [docs/Admin-panel-manual.pdf](docs/Admin-panel
 2. Website: http://localhost:8080
 3. Admin panel: http://localhost:8080/admin
 
-On the first visit, the admin panel asks you to create a sign-in. Add the other advocate under **Setup > Team**.
+On the first visit, the admin panel asks you to create a sign-in. Add the others under **Setup > Team**. Each person gets a role: Main advocate, Junior, Court clerk or Website helper. The ticks can be changed.
 
 ## Enter the real details
 
@@ -33,6 +33,14 @@ Clients choose from the times set under **Timings**, where court holidays can be
 
 Requests and messages are deleted after 12 months. Change this under **Setup > Go live**.
 
+## Diary
+
+**Diary** holds the cases, their dates and results. It starts empty. Add cases by hand, or load an Excel or CSV file, look at the list and choose which ones to add. A date typed by a person is never replaced by court data.
+
+Clients can look up their next date at `/case` with the case number and the mobile number saved for the case. The page appears once a case has a mobile number, and can be switched off under **Setup > Court data**.
+
+On a free Render address, real cases and the court data key are locked, because the storage there is erased.
+
 ## Connections (all optional, under Setup)
 
 | Connection | What it does | What it needs |
@@ -40,7 +48,8 @@ Requests and messages are deleted after 12 months. Change this under **Setup > G
 | Email | Replies to clients, the newsletter | A mail account; for Gmail an app password |
 | Hindi | Writes the Hindi | Nothing. Chrome and Edge translate on the device after one download. Other browsers use MyMemory, about 5,000 letters a day |
 | Google Meet | A video link for each video meeting, and an entry in Google Calendar | One pasted link, or a free Google Cloud project that is **published**, not in testing |
-| WhatsApp | Alerts with Confirm, Other time and Decline buttons | A Meta business app, a second number, https and hosting that never sleeps. Meta charges for each alert |
+| WhatsApp | Alerts with Confirm, Other time and Decline buttons | A Meta business app, a second number, https and hosting that never sleeps. Meta approves each message, also the one for hearings, and charges for each alert |
+| Court data | Hearing lists, case details and order summaries from eCourtsIndia, a private company | A prepaid account and an API key. Spending stops at the daily and monthly limits you set |
 | Google search | Verification tags, checklist | Google Search Console |
 
 Keys are stored in the database in the `data` folder and are never sent back to the browser.
@@ -78,12 +87,14 @@ Anyone with the address can open the website from the first deploy, even in prev
 
 ## Backup and lost passwords
 
-- **Setup > Backups > Save a backup** saves the database and pictures. To restore, stop the website and put the files back in the `data` folder. The backup holds visitors' personal details, so keep it private.
-- Lost password: `python server.py reset-password name@example.com`
+- **Setup > Backups > Save a backup** saves the database and pictures. To restore, stop the website and put the files back in the `data` folder. The backup holds clients' cases and visitors' personal details, so keep it private.
+- Lost password: **Forgot your password?** on the sign-in page sends a code by email, once email is set up. A main advocate can also give a new first password under **Setup > Team**.
+- If nobody can sign in: `python server.py reset-password name@example.com`
 
 ## Tests
 
-- `python -W ignore -m unittest tests.test_server tests.test_links` checks the server with a temporary data folder. `test_links` uses stand-ins for Google, Meta, the translation services and the mail server.
+- `python -W ignore -m unittest tests.test_server tests.test_links tests.test_diary` checks the server with a temporary data folder. `test_links` uses stand-ins for Google, Meta, the translation services and the mail server. `test_diary` covers the diary, roles, court data and spending, with a stand-in for the court service, so it never costs money.
 - `tests/signin.mjs OUT_FOLDER` checks the sign-in page.
+- `tests/office.mjs OUT_FOLDER` uses the diary, the import, the team and each role. Fill the test folder with `tests/fill.py` first.
 - `tests/panes.mjs OUT_FOLDER` checks the areas that can be resized, the calendars and the date boxes with real mouse and keyboard events.
 - `tests/restart.sh` starts a separate test copy on port 8090. Then `node --experimental-websocket tests/browser.mjs OUT_FOLDER` uses the website and the panel in Microsoft Edge. `tests/design.mjs` checks branding, picture framing and scrolling, and `tests/fit.mjs OUT 1440x760-en` measures whether each section fits the screen. `tests/table.mjs` checks choosing cells, moving columns and the marks for missing details. `tests/screens.mjs` looks for anything cut off, overlapping, too small to tap or hard to read against its background at 21 screen sizes, using the long sample details from `tests/fill.py`. The first two need a new test data folder each time (`%TEMP%\ya-test-data`).

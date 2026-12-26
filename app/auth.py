@@ -1,5 +1,5 @@
 """Passwords and sessions. Passwords are kept as scrypt hashes, session tokens as SHA-256 hashes."""
-import os, hashlib, hmac, secrets
+import os, json, hashlib, hmac, secrets
 from . import store
 
 DAYS = 7
@@ -28,7 +28,7 @@ def weak(p):
 def sign_in(c, email, password, keep=True):
     u = c.execute('SELECT * FROM users WHERE email=?', (email.strip(),)).fetchone()
     ok = check(password, u['pass'] if u else NOBODY)
-    return start(c, u['id'], keep) if u and ok else None
+    return start(c, u['id'], keep) if u and ok and not u['off'] else None
 
 
 def start(c, uid, keep=True):
@@ -39,7 +39,27 @@ def start(c, uid, keep=True):
 
 def who(c, token):
     if not token: return None
-    return c.execute('SELECT users.id,name,email FROM sessions JOIN users ON users.id=user_id WHERE token=? AND expires>?', (sha(token), store.now())).fetchone()
+    r = c.execute('SELECT users.id,name,email,role,areas,cases,fresh,reach_mail FROM sessions JOIN users ON users.id=user_id WHERE token=? AND expires>? AND off=0', (sha(token), store.now())).fetchone()
+    return {**dict(r), 'areas': json.loads(r['areas'] or '[]')} if r else None
+
+
+CODE, TRIES = 600, 5  # a reset code works for 10 minutes and for 5 tries
+
+
+def _seal(c, uid, code): return hmac.new(store.get(c, 'secret').encode(), f'reset:{uid}:{code}'.encode(), hashlib.sha256).hexdigest()
+
+
+def reset_code(c, uid):
+    """A new 6-digit code. An earlier one stops working. Only its seal is kept."""
+    code = f'{secrets.randbelow(10**6):06d}'
+    c.execute('INSERT INTO resets VALUES(?,?,?,0) ON CONFLICT(user_id) DO UPDATE SET code=excluded.code,expires=excluded.expires,tries=0', (uid, _seal(c, uid, code), store.now() + CODE)); return code
+
+
+def reset(c, uid, code, password):
+    """True when the code was right: the password is new, every device is signed out, and the code is used up."""
+    if not c.execute('UPDATE resets SET tries=tries+1 WHERE user_id=? AND tries<? AND expires>?', (uid, TRIES, store.now())).rowcount: return False
+    if not c.execute('DELETE FROM resets WHERE user_id=? AND code=?', (uid, _seal(c, uid, code))).rowcount: return False
+    c.execute('UPDATE users SET pass=?,fresh=0 WHERE id=?', (make(password), uid)); c.execute('DELETE FROM sessions WHERE user_id=?', (uid,)); return True
 
 
 def setup_code():
