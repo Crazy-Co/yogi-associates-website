@@ -178,7 +178,7 @@ class Page:
 <body><a class="skip" href="#main">{u('skip')}</a>
 <header class="bar" id="top"><a class="brand" href="{s.home}">{s.logo(44)}<span{'' if s.B['name'] or not s.B['logo'] else ' class="vh"'}>{s.t(D['site']['name'])}</span></a>
 <nav class="links" aria-label="{u('main')}">{links}</nav>
-<div class="tools"><a class="lang" lang="{'en' if s.k else 'hi'}" href="{other}{s.qs}">{u('other')}</a>{ask}<button class="burger" aria-expanded="false" aria-controls="menu" aria-label="{u('menu')}">{ico('menu', 28)}</button></div></header>
+<div class="tools"><a class="lang" lang="{'en' if s.k else 'hi'}" href="{other}{s.qs}">{u('other')}</a>{ask}<button class="burger" aria-expanded="false" aria-controls="menu" aria-label="{u('menu')}" data-close="{u('close')}">{ico('menu', 28)}</button></div></header>
 <div class="menu" id="menu" hidden><nav aria-label="{u('main')}">{links}</nav><div class="menufoot">{ask.replace(' small', '')}<div>{f'<a class="btn line" href="tel:{escape(re.sub(r"[^0-9+]", "", tel))}">{ico("phone", 20)}{u("call")}</a>' if tel else ''}<a class="btn line lang" lang="{'en' if s.k else 'hi'}" href="{other}{s.qs}">{u('other')}</a></div></div></div>
 {strip}{body}{s.footer(kind)}{quick}
 <script src="{asset('/js/site.js')}" defer></script></body></html>'''

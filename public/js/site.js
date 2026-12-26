@@ -22,7 +22,8 @@
   // ---------- header and menu ----------
   const bar = $('.bar'), track = $('#track'), menu = $('#menu'), burger = $('.burger');
   const solid = () => bar.classList.toggle('solid', !track || scrollY > track.offsetTop + track.offsetHeight - innerHeight * .9); solid(); addEventListener('scroll', solid, { passive: true }); document.addEventListener('walk', solid);
-  const setMenu = o => { menu.style.top = bar.getBoundingClientRect().bottom + 'px'; menu.hidden = !o; burger.setAttribute('aria-expanded', o); root.classList.toggle('locked', o); if (o) $('a', menu).focus(); };
+  const name0 = burger.getAttribute('aria-label'), lines = $('path', burger).getAttribute('d');
+  const setMenu = o => { menu.style.top = bar.getBoundingClientRect().bottom + 'px'; menu.hidden = !o; burger.setAttribute('aria-expanded', o); burger.setAttribute('aria-label', o ? burger.dataset.close : name0); $('path', burger).setAttribute('d', o ? 'M6 6l12 12M18 6L6 18' : lines); root.classList.toggle('locked', o); root.classList.toggle('menuopen', o); if (o) $('a', menu).focus(); };
   burger.onclick = () => setMenu(menu.hidden); menu.addEventListener('click', e => e.target.closest('a') && setMenu(false));
   addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { setMenu(false); burger.focus(); } }); matchMedia('(min-width:1181px)').addEventListener('change', () => setMenu(false));
   // how far down the page is: a line across the top, and on the home page a dot for each section
