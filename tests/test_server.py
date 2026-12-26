@@ -1,7 +1,7 @@
 """Server tests. Run: python -m unittest tests.test_server    (uses a temporary data folder, never the real one)"""
 import os, sys, io, json, tempfile, shutil, threading, socketserver, time, zipfile, unittest, concurrent.futures as cf, datetime as dt
 TMP = tempfile.mkdtemp(prefix='ya-unit-'); os.environ['YA_DATA'] = TMP
-from app import web, store, booking, content
+from app import web, store, booking, content, pages
 JPG = b'\xff\xd8\xff\xe0' + b'0' * 200
 PW = 'correct horse 9'
 
@@ -144,6 +144,14 @@ class T(unittest.TestCase):
         L = s.o.a('launch')[1]; s.assertFalse(L['site']['live']); s.assertIn('noindex', s.v('/')[1].decode()); s.assertEqual(s.o.a('launch', dict(act='live', on=True), 'PUT')[0], 422); s.assertIn(b'Disallow: /\n', s.v('/robots.txt')[1])
         c = store.connect(); S = store.get(c, 'site'); store.put(c, 'site', {**S, 'live': True, 'address': 'https://x.test'}); h = s.v('/')[1].decode(); s.assertNotIn('id="practice"', h); s.assertNotIn('noindex', h); s.o.a('launch', dict(act='confirm', section='practice', on=True), 'PUT'); s.assertIn('id="practice"', s.v('/')[1].decode()); s.assertIn(b'https://x.test/hi/', s.v('/sitemap.xml')[1])
         store.put(c, 'site', S); store.put(c, 'compliance', {}); c.close()
+    def test_sample_comments(s):  # only the untouched samples show before the website is live, never a real comment
+        c = store.connect(); d = json.loads(json.dumps(store.published(c))); cfg = content.config(c); c.close(); Q = d['testimonials']
+        for x in d['layout']: x['show'] = x['id'] != 'testimonials'
+        Q[0].update(text=['A real client wrote this.', ''], consent=False); Q[1].update(text=['Another real client.', ''], consent=True)
+        def show(live, ok=(), draft=False): p = pages.Page(d, 'en', {**cfg, 'site': {**cfg['site'], 'live': live}, 'compliance': dict.fromkeys(ok, {})}, draft=draft); return p.testimonials() if p.has('testimonials') else ''
+        for h in (show(False), show(False, draft=True)): s.assertIn(Q[2]['text'][0], h); s.assertNotIn('real client', h)
+        s.assertEqual(show(True), ''); d['layout'][6]['show'] = True; h = show(True, ['testimonials']); s.assertIn('Another real client', h); s.assertNotIn('A real client wrote', h); s.assertNotIn(Q[2]['text'][0], h)
+        Q.pop(); d['layout'][6]['show'] = False; s.assertEqual(show(False), '')
     def test_retention(s):
         for i in range(3): s.v('/api/requests', ask(s.slots[i], i + 20))
         R = [r['ref'] for r in s.o.a('requests')[1]['requests']]; c = store.connect(); old = store.now() - 400 * 86400; c.execute('UPDATE requests SET at=? WHERE ref IN (?,?)', (old, *R[:2])); c.execute('UPDATE requests SET slot=? WHERE ref=?', ('2025-01-01T10:30', R[0])); c.execute('UPDATE emails SET at=?', (old,)); store.tidy(c); left = [r['ref'] for r in s.o.a('requests')[1]['requests']]; E = {e['ref'] for e in s.o.a('mail')[1]['emails']}; c.close(); s.assertEqual(sorted(left), sorted(R[1:])); s.assertEqual(E, set(R[1:]))

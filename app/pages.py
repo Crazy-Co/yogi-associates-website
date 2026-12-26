@@ -124,6 +124,8 @@ PRIVACY = {
 }
 
 
+SAMPLES = {q['text'][0] for q in json.load(open(os.path.join(store.ROOT, 'content', 'default.json'), encoding='utf8'))['testimonials']}
+
 class Page:
     def __init__(s, D, L, cfg, draft=False, every=False, style=None):
         s.D, s.L, s.cfg, s.draft = D, L, cfg, draft
@@ -136,6 +138,9 @@ class Page:
             if x['id'] in ('statistics', 'testimonials') and x['id'] not in ok: return False
             return not (live and x['id'] == 'practice' and 'practice' not in ok)
         s.layout = [x['id'] for x in D['layout'] if shown(x)]
+        # before the website is live, the untouched sample comments show how the section looks; a real comment never appears this way
+        s.trial = not live and 'testimonials' not in s.layout and any(q['text'][0] in SAMPLES for q in D['testimonials'])
+        if s.trial: s.layout = [x['id'] for x in D['layout'] if x['id'] == 'testimonials' or x['id'] in s.layout]
         s.qs = '?draft=1' if draft else ''; s.B = D['brand']; s.walkers = [a for a in D['advocates'] if a.get('walk', True)]
 
     def t(s, p): # the chosen language, or English while a translation is missing
@@ -270,7 +275,7 @@ class Page:
         return f'<section class="tint fit" id="articles" aria-labelledby="h-articles"><div class="wrap"><div class="sechead"><h2 id="h-articles">{t(s.D["headings"]["articles"]["title"])}</h2></div><div class="split75">{lead}<div class="artlist">{rest}</div></div><p class="mute artnote"><span>{note}</span>{every}</p></div></section>'
 
     def testimonials(s):
-        t = s.t; Q = [q for q in s.D['testimonials'] if q.get('consent') or s.draft]
+        t = s.t; Q = [q for q in s.D['testimonials'] if (q['text'][0] in SAMPLES if s.trial else q.get('consent') or s.draft)]
         if not Q: return ''
         def file(q):  # a case file: the cover swings open and shows the comment
             text, name, kind, date = (t(q[k]) for k in ('text', 'name', 'category', 'date')); size = ' long' if len(text) > 320 else ' mid' if len(text) > 150 else ''
