@@ -22,7 +22,7 @@
   // ---------- header and menu ----------
   const bar = $('.bar'), track = $('#track'), menu = $('#menu'), burger = $('.burger');
   const solid = () => bar.classList.toggle('solid', !track || scrollY > track.offsetTop + track.offsetHeight - innerHeight * .9); solid(); addEventListener('scroll', solid, { passive: true }); document.addEventListener('walk', solid);
-  const setMenu = o => { menu.hidden = !o; burger.setAttribute('aria-expanded', o); root.classList.toggle('locked', o); if (o) $('a', menu).focus(); };
+  const setMenu = o => { menu.style.top = bar.getBoundingClientRect().bottom + 'px'; menu.hidden = !o; burger.setAttribute('aria-expanded', o); root.classList.toggle('locked', o); if (o) $('a', menu).focus(); };
   burger.onclick = () => setMenu(menu.hidden); menu.addEventListener('click', e => e.target.closest('a') && setMenu(false));
   addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { setMenu(false); burger.focus(); } }); matchMedia('(min-width:1181px)').addEventListener('change', () => setMenu(false));
   // how far down the page is: a line across the top, and on the home page a dot for each section
@@ -61,7 +61,27 @@
   }
   // the card follows the mouse, the keyboard and a tap; every text shares one cell, so the card never changes size under the mouse
   const say = $('.say div'); if (say) { let t; const B = $$('.principles button'), P = B.map(b => { const p = document.createElement('p'); p.textContent = b.nextElementSibling.textContent; say.append(p); return p; }), set = n => { clearTimeout(t); if (P[n].className) return; B.forEach((b, i) => { b.setAttribute('aria-pressed', i === n); P[i].className = i === n ? 'in' : ''; }); }; B.forEach((b, i) => { b.onclick = b.onfocus = () => set(i); b.onpointerenter = e => { clearTimeout(t); if (e.pointerType === 'mouse') t = setTimeout(set, 70, i); }; b.onpointerleave = () => clearTimeout(t); }); if (B[0]) set(0); }
-  $$('.arrows button').forEach(b => b.onclick = () => { const q = $('.quotes'); q.scrollBy({ left: b.dataset.go * q.firstElementChild.offsetWidth, behavior: calm.matches ? 'auto' : 'smooth' }); });
+  // a case file opens under the mouse, and with a tap or a key where there is no mouse; one is open at a time
+  const row = $('.quotes'); if (row) {
+    const own = $$('.file', row), n = own.length, arrows = $('.arrows'); let lead = 0, aim = null, held = false, timer = 0, wide = 0;
+    const show = f => $$('.file', row).forEach(x => { const on = x === f; x.classList.toggle('open', on); $('.cover', x).setAttribute('aria-expanded', on); });
+    const wire = f => { let mouse = false; f.onpointerenter = e => { if (e.pointerType === 'mouse') { mouse = true; show(f); } }; f.onpointerleave = e => { if (e.pointerType === 'mouse') { mouse = false; show(); } }; f.onclick = e => { if (!mouse || !e.detail) show(f.classList.contains('open') ? null : f); }; };
+    // the row is endless: copies stand on both sides, and when it rests on a copy it moves unseen to the same file in the middle
+    const pace = () => own[0].getBoundingClientRect().width + parseFloat(getComputedStyle(row).columnGap), at = () => Math.round(row.scrollLeft / pace()), past = k => ((k - lead) % n + n) % n;
+    const home = k => { const by = lead ? lead + past(k) - k : 0; if (!by) return 0; const all = $$('.file', row), i = all.findIndex(x => x.classList.contains('open')); row.scrollTo({ left: row.scrollLeft + by * pace(), behavior: 'instant' }); if (i >= 0 && all[i + by]) { row.classList.add('still'); show(all[i + by]); void row.offsetWidth; row.classList.remove('still'); } return by; };
+    const copy = f => { const c = f.cloneNode(true); c.classList.add('copy'); c.classList.remove('open'); c.setAttribute('aria-hidden', 'true'); $('.cover', c).tabIndex = -1; wire(c); return c; };
+    const build = () => {
+      const S = getComputedStyle(row), k = past(at()), loop = n > 1 && n * pace() - parseFloat(S.columnGap) >= row.clientWidth - parseFloat(S.paddingLeft) * 2 - 8;
+      if (loop && !lead) { const sets = Math.ceil(5 / n), many = () => Array.from({ length: sets }, () => own.map(copy)).flat(); row.prepend(...many()); row.append(...many()); lead = sets * n; }
+      if (!loop && lead) { row.replaceChildren(...own); lead = 0; }
+      arrows.hidden = !loop; row.scrollTo({ left: (lead + k) * pace(), behavior: 'instant' });
+    };
+    const rest = () => { if (!held) { aim = null; home(at()); } }, later = () => { clearTimeout(timer); timer = setTimeout(rest, 140); };
+    own.forEach(wire); new ResizeObserver(() => { if (row.clientWidth !== wide) { wide = row.clientWidth; build(); } }).observe(row);
+    row.addEventListener('scroll', later, { passive: true }); row.addEventListener('touchstart', () => { held = true; }, { passive: true });
+    for (const t of ['touchend', 'touchcancel']) row.addEventListener(t, () => { held = false; later(); }, { passive: true });
+    $$('button', arrows).forEach(b => b.onclick = () => { let k = aim ?? at(); k += home(k); aim = k + +b.dataset.go; row.scrollTo({ left: aim * pace(), behavior: calm.matches ? 'instant' : 'smooth' }); });
+  }
 
   $$('.bio').forEach(p => { if (p.textContent.length < 330) return; p.classList.add('short'); const b = el('button', { type: 'button', className: 'textbtn', textContent: p.dataset.more, onclick: () => { const s = p.classList.toggle('short'); b.textContent = s ? p.dataset.more : p.dataset.less; b.setAttribute('aria-expanded', !s); } }); b.setAttribute('aria-expanded', 'false'); p.after(b); });
   const ma = $('#morearticles'); if (ma) ma.onclick = () => { ma.parentElement.classList.add('all'); $('.later', ma.parentElement).focus(); };
