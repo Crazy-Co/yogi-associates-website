@@ -100,6 +100,24 @@ class Links(unittest.TestCase):
         s.put('site', live=True, address='https://x.test'); h = s.v('/')[1].decode(); s.assertIn('google-site-verification" content="AbC_1-2"', h); ld = lambda h: json.loads(h.split('application/ld+json">')[1].split('</script>')[0])['@graph']; o = ld(h)[0]; s.assertEqual((o['@type'], o['sameAs']), ('LegalService', ['https://www.linkedin.com/in/x'])); s.assertNotIn('knowsAbout', o, 'practice areas wait for the Bar Council confirmation'); s.assertIn('hreflang="x-default" href="https://x.test/"', h)
         a = s.o.a('content')[1]['content']['articles'][0]['id']; h = s.v('/hi/articles/' + a)[1].decode(); s.assertEqual([x['@type'] for x in ld(h)], ['BreadcrumbList', 'Article']); s.assertEqual(ld(h)[1]['inLanguage'], 'hi-IN'); s.assertEqual(s.v('/articles')[0], 200); m = s.v('/sitemap.xml')[1].decode(); s.assertIn('<loc>https://x.test/hi/articles/' + a, m); s.assertIn('<lastmod>', m); import xml.dom.minidom; xml.dom.minidom.parseString(m.encode()); s.assertTrue(len(s.o.a('search')[1]['checks']) >= 8)
 
+    def test_react(s):
+        """An article is marked helpful once by each device, shares are counted, and more articles are offered at its end."""
+        A = [a for a in s.o.a('content')[1]['content']['articles'] if a['show']]; i = A[0]['id']; p = '/articles/' + i; r = lambda key='a' * 24, **k: s.v('/api/react', dict(dict(article=i, kind='like', key=key), **k))
+        s.assertEqual(r(), (200, dict(like=1, share=0))); s.assertEqual(r()[1]['like'], 1); s.assertEqual(r('b' * 24)[1]['like'], 2); s.assertEqual(r('b' * 24, on=False)[1]['like'], 1); s.assertEqual(r(kind='share')[1], dict(like=1, share=1))
+        for bad in (dict(kind='x'), dict(key='1'), dict(key=None)): s.assertEqual(r(**bad)[0], 422)
+        s.assertEqual(r(article='nothing')[0], 404); h = s.v(p)[1].decode(); s.assertIn('<b>1</b></button>', h); s.assertIn('Shared once', h); f = h.split('class="further')[1].split('</section>')[0]; s.assertNotIn(p + '"', f); s.assertEqual(f.count('class="shot"'), min(3, len(A) - 1)); s.assertIn('Liking and sharing', s.v('/privacy')[1].decode())
+        s.save(lambda d: d.update(react=dict(like=False, share=True))); s.o.a('publish', {}); s.assertEqual(r()[0], 422); h = s.v(p)[1].decode(); s.assertNotIn('data-like', h); s.assertIn('data-share', h)
+        s.save(lambda d: d.update(react=dict(like=True, share=True))); s.o.a('publish', {})
+    def test_breadcrumbs(s):
+        """The way shown on a page and the one told to search engines are the same, and every step opens."""
+        import re, html; s.put('site', live=True, address='https://x.test'); s.put('compliance', help=dict(by='x', at=1)); a = s.o.a('content')[1]['content']['articles'][0]['id']
+        for p in ('/help', '/help/land-or-house', '/urgent', '/papers', '/articles', '/articles/' + a, '/privacy', '/terms', '/disclaimer', '/sitemap'):
+            for r in ('', '/hi'):
+                h = s.v(r + p)[1].decode(); G = [x for x in json.loads(h.split('application/ld+json">')[1].split('</script>')[0])['@graph'] if x['@type'] == 'BreadcrumbList']; s.assertEqual(len(G), 1, p); L = G[0]['itemListElement']; nav = h.split('<nav class="crumbs')[1].split('</nav>')[0]
+                s.assertEqual([x['name'] for x in L], [html.unescape(re.sub('<[^>]+>', '', x)) for x in re.findall('<li[^>]*>(.*?)</li>', nav)]); s.assertEqual([x['position'] for x in L], list(range(1, len(L) + 1))); s.assertEqual(['https://x.test' + x for x in re.findall('href="([^"]*)"', nav)], [x['item'] for x in L[:-1]]); s.assertEqual(L[-1]['item'], 'https://x.test' + r + p)
+                for x in L: s.assertEqual(s.v(x['item'][14:])[0], 200, x)
+        s.assertNotIn('class="crumbs', s.v('/')[1].decode())
+
     # ---------- Google Meet ----------
     def test_meet(s):
         s.assertEqual(s.o.a('google', dict(link='meet.google.com/x'), 'PUT')[0], 422); s.o.a('google', dict(link='https://meet.google.com/fix-ed'), 'PUT'); r = s.v('/api/requests', ask(s.slots[0], mode='video'))[1]; s.assertEqual(r['meet'], ''); x = s.o.a('requests/' + r['ref'], dict(act='confirm'))[1]['request']; s.assertEqual(x['meet'], 'https://meet.google.com/fix-ed'); s.assertEqual(s.v('/api/find', dict(ref=r['ref'], key=r['key']))[1]['meet'], x['meet']); s.assertIn('meet.google.com', up.unquote(x['wa'])); s.assertIn('wa.me/919876500001', x['wa']); s.assertIn(b'meet.google.com/fix-ed', s.o.a(f"requests/{r['ref']}.ics")[1].replace(b'\r\n ', b''))

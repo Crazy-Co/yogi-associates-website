@@ -1,7 +1,7 @@
 """Routes. A plain WSGI application, so it runs on its own or behind any Python web host."""
 import os, shutil, sqlite3, zlib, re, io, json, gzip, time, hmac, hashlib, secrets, zipfile, mimetypes, threading, traceback, urllib.parse as up, datetime as dt
 from http.cookies import SimpleCookie
-from . import store, auth, booking, mail, pages, content, hindi, meet, news, chat, visits, staff, diary, ecourts, sheet
+from . import store, auth, booking, mail, pages, content, hindi, meet, news, chat, visits, staff, diary, ecourts, sheet, backup
 
 for a, b in (('.woff2', 'font/woff2'), ('.js', 'text/javascript'), ('.svg', 'image/svg+xml'), ('.webp', 'image/webp'), ('.css', 'text/css')): mimetypes.add_type(b, a)
 RENDER = os.environ.get('RENDER') == 'true'  # Render.com: every visit comes through its own https proxy, which names the visitor in CF-Connecting-IP
@@ -53,6 +53,25 @@ class Req:
 
 
 # ---------- public ----------
+def once(kind, do):
+    """The same form sent again, because the answer got lost or a button was pressed twice, gets the first answer and is not saved twice."""
+    def run(q):
+        f = q.json(); key = f.pop('once', None); q.json = lambda: f
+        if not isinstance(key, str) or not re.fullmatch(r'[a-f0-9]{24}', key): return do(q)
+        c = q.c; k = hashlib.sha256((kind + key + json.dumps(f, sort_keys=True)).encode()).hexdigest(); c.execute('DELETE FROM once WHERE k=? AND body IS NULL AND at<?', (k, store.now() - 60))
+        if not c.execute('INSERT OR IGNORE INTO once VALUES(?,NULL,?)', (k, store.now())).rowcount:
+            for _ in range(20):
+                r = c.execute('SELECT body FROM once WHERE k=?', (k,)).fetchone()
+                if not r: break
+                if r['body']: return json.loads(r['body'])
+                time.sleep(.25)
+            raise Stop(503, 'fail')
+        try: d = do(q)
+        except BaseException: c.execute('DELETE FROM once WHERE k=?', (k,)); raise
+        c.execute('UPDATE once SET body=? WHERE k=?', (json.dumps(d, ensure_ascii=False), k)); return d
+    return run
+
+
 def view(r, site):
     """What a visitor may see of their own request."""
     return dict(ref=r['ref'], slot=r['slot'], mode=r['mode'], status=r['status'], reply=r['reply'], key=r['token'], meet=r['meet'] if r['status'] == 'confirmed' else '')
@@ -125,6 +144,18 @@ def visit(q):
     f = q.json(); c = q.c; s = lambda k, n: str(f.get(k) or '')[:n]
     if not q.user() and not store.limited(c, 'visit:' + q.key(), 240, 3600): visits.count(c, q.ip, q.env.get('HTTP_USER_AGENT', '')[:300], s('path', 120), s('ref', 300), s('from', 20), re.sub(r':\d+$', '', q.host).lower(), store.published(c))
     return dict(ok=True)
+
+
+def react(q):
+    """Like, take a like back, or count a share. Each device counts once for an article; it is known only by a number it made up itself."""
+    f = q.json(); c = q.c; a, k, key = str(f.get('article') or ''), f.get('kind'), f.get('key'); D = store.published(c)
+    if k not in ('like', 'share') or not D['react'][k] or not isinstance(key, str) or not re.fullmatch(r'[a-f0-9]{24}', key): raise Stop(422, 'fields')
+    if not any(x['id'] == a and x['show'] for x in D['articles']) or 'articles' not in pages.Page(D, 'en', content.config(c)).layout: raise Stop(404, 'nothing')
+    if store.limited(c, 'react:' + q.key(), 40, 3600): raise Stop(429, 'many')
+    who = hashlib.sha256(key.encode()).hexdigest()[:32]
+    if f.get('on') is False and k == 'like': c.execute('DELETE FROM reactions WHERE article=? AND kind=? AND who=?', (a, k, who))
+    else: c.execute('INSERT OR IGNORE INTO reactions VALUES(?,?,?,?)', (a, k, who, store.now()))
+    return {x: content.reactions(c).get(a, {}).get(x, 0) for x in ('like', 'share')}
 
 
 def signup(q):
@@ -351,7 +382,7 @@ def admin(q, p):
             if rev is None: raise Stop(409, 'Someone else has changed the content since you opened it. Reload the page to see their version.')
             return dict(rev=rev, todo=todo, check=check, needs=content.needs(c, d, q.secure))
         d, rev, has = store.draft(c); todo, check = hindi.look(c, d); v = c.execute('SELECT id,by_user,at FROM versions ORDER BY id DESC LIMIT 1').fetchone()
-        return dict(content=d, rev=rev, todo=todo, check=check, needs=content.needs(c, d, q.secure), draft=has, icons=pages.ICON, last=dict(v), compliance=store.get(c, 'compliance'))
+        return dict(content=d, rev=rev, todo=todo, check=check, needs=content.needs(c, d, q.secure), draft=has, reactions=content.reactions(c), icons=pages.ICON, ui=pages.UI, groups=pages.WORDS, words={k: pages.UI[k] for k in ['home', 'request', *content.SECTIONS] if k in pages.UI}, last=dict(v), compliance=store.get(c, 'compliance'))
     if p == 'publish' and M == 'POST':
         old = {a['id'] for a in store.published(c)['articles'] if a['show']}; ok = store.publish(c, u['name']); D = store.published(c); new = [a for a in D['articles'] if a['show'] and a['id'] not in old]; N = store.get(c, 'news'); sent = 0
         if N['on'] and N['auto'] and can_send(q) == '':
@@ -448,15 +479,18 @@ def admin(q, p):
         return dict(src='/uploads/' + n)
     if p == 'import' and M == 'POST': return bring(c, q.body(IMPORT), u['name'])
     if p == 'backup':
-        tmp = os.path.join(store.DATA, f'backup-{secrets.token_hex(4)}.db')
-        try:
-            c.execute('VACUUM INTO ?', (tmp,)); z = io.BytesIO()
-            with zipfile.ZipFile(z, 'w', zipfile.ZIP_DEFLATED) as f:
-                f.write(tmp, 'data/site.db')
-                for n in os.listdir(store.UPLOADS): f.write(os.path.join(store.UPLOADS, n), 'data/uploads/' + n)
-        finally:
-            if os.path.exists(tmp): os.remove(tmp)
-        return File(z.getvalue(), 'application/zip', f'website-backup-{store.today().isoformat()}.zip')
+        return File(backup.pack(c), 'application/zip', f'website-backup-{store.today().isoformat()}.zip')
+    if p == 'copies':  # the daily copies; only the main advocate gets here
+        if M == 'PUT':
+            f = q.json(); S = store.get(c, 'backup')
+            if 'on' in f: S['on'] = bool(f['on'])
+            if 'folder' in f:
+                if not q.local: raise Stop(422, 'The folder can only be changed on the computer where the website runs.')
+                try: S['folder'] = backup.check(f['folder'])
+                except backup.Bad as e: raise Stop(422, str(e))
+            store.put(c, 'backup', S)
+        elif M == 'POST': backup.save(c)
+        return {**backup.state(c), 'local': q.local}
     raise Stop(404, 'Not found.')
 
 
@@ -632,8 +666,8 @@ def answer(q):
             p = p[5:]
             if p.startswith('admin/'): d = admin(q, p[6:])
             elif p == 'slots' and q.method == 'GET': d = dict(days=booking.open_slots(q.c))
-            elif q.method == 'POST' and p in ('requests', 'find', 'act', 'messages', 'visit', 'newsletter', 'updates', 'case'):
-                q.same(); d = {'case': case_status, 'visit': visit, 'newsletter': signup, 'updates': updates, 'requests': book, 'act': act, 'messages': message, 'find': lambda q: view(owned(q, q.json()), None)}[p](q)
+            elif q.method == 'POST' and p in ('requests', 'find', 'act', 'messages', 'visit', 'newsletter', 'updates', 'case', 'react'):
+                q.same(); d = {'case': case_status, 'visit': visit, 'react': react, 'newsletter': signup, 'updates': updates, 'requests': once('ask', book), 'act': act, 'messages': once('msg', message), 'find': lambda q: view(owned(q, q.json()), None)}[p](q)
             elif p == 'unsubscribe' and q.method == 'POST':  # mail programs call this when someone presses Unsubscribe
                 q.c.execute('DELETE FROM subscribers WHERE token=?', (q.q.get('key', ''),)); d = dict(ok=True)
             elif p == 'whatsapp':
@@ -678,7 +712,7 @@ def answer(q):
     dr = q.q.get('draft') == '1' and (w := q.user()) is not None and not w['fresh'] and staff.can(w, 'website'); D = store.draft(c)[0] if dr else store.published(c)
     if p == '/sitemap.xml' and live:
         new = max([a['date'] for a in D['articles'] if a['show']] or ['']); at = dt.datetime.fromtimestamp(c.execute('SELECT MAX(at) FROM versions').fetchone()[0], store.IST).date().isoformat(); arts = any(x['id'] == 'articles' and x['show'] for x in D['layout'])
-        P = [('/', at)] + ([('/articles', new)] + [('/articles/' + a['id'], a['date']) for a in D['articles'] if a['show']] if arts and new else []) + [(x, '') for x in ('/privacy', '/terms', '/disclaimer')]
+        own = pages.Page(D, 'en', cfg); P = [('/', at)] + ([('/articles', new)] + [('/articles/' + a['id'], a['date']) for a in D['articles'] if a['show']] if arts and new else []) + [(x, '') for x in (*own.help_paths(), *(own.spot(i) for i in own.layout if i in own.apart and i != 'help' and not (i == 'articles' and arts and new)), '/sitemap', '/privacy', '/terms', '/disclaimer')]
         alt = lambda x: ''.join(f'<xhtml:link rel="alternate" hreflang="{l}" href="{base}{r}{x}"/>' for l, r in (('en-IN', ''), ('hi-IN', '/hi'), ('x-default', '')))
         return 200, [('Content-Type', 'application/xml')], ('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">' + ''.join(f'<url><loc>{base}{l}{x}</loc>{f"<lastmod>{d}</lastmod>" if d else ""}{alt(x)}</url>' for x, d in P for l in ('', '/hi')) + '</urlset>').encode()
     if p == '/hi': return 308, [('Location', '/hi/' + ('?' + q.env['QUERY_STRING'] if q.env.get('QUERY_STRING') else ''))], b''
@@ -687,10 +721,16 @@ def answer(q):
     if p == '/': s = P.homepage()
     elif p in ('/privacy', '/terms', '/disclaimer'): s = P.notice(p[1:])
     elif p == '/meeting': s = P.meeting()
+    elif p == '/sitemap': s = P.sitemap()
+    elif p in ('/help', '/urgent', '/papers'): s = {'/help': P.help_list, '/urgent': P.urgent, '/papers': P.papers}[p]() if 'help' in P.layout else None
+    elif p.startswith('/help/'): s = P.problem(p[6:]) if 'help' in P.layout else None
     elif p == '/case': s = P.case() if cfg['cases'] or dr else None
     elif p == '/updates': s = P.updates()
     elif p == '/articles': s = P.article_list(int(q.q['page']) if re.fullmatch(r'[1-9]\d?', q.q.get('page', '')) else 1) if 'articles' in P.layout else None
     elif p.startswith('/articles/'): s = P.article(p[10:]) if 'articles' in P.layout else None
+    elif (i := p[6:] if p.startswith('/page/') else p[1:]) in P.layout and p == P.spot(i): # a section with its own page; a saved link still works after it moved back to the home page
+        if i not in P.apart: return 303, [('Location', P.home + P.qs + '#' + i), ('Cache-Control', 'no-store')], b''
+        s = P.section(i)
     return html(q, 200, s, 'no-store' if dr else 'no-cache') if s else html(q, 404, P.missing())
 
 

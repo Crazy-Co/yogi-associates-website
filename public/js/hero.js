@@ -38,13 +38,13 @@
     show(P); scene.setP(P); scene.render(calm.matches ? 0 : t);
     slow = dt > 40 ? slow + 1 : Math.max(0, slow - 1); if (slow > 30 && ratio > .8) { ratio = Math.max(.8, ratio * .8); slow = 0; size(); } // keep it smooth on slower devices
   }
-  const load = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
+  const load = src => new Promise((ok, no) => { const s = document.createElement('script'); s.async = false; s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
   const picture = src => new Promise(ok => { const i = new Image(); i.onload = () => ok([src, i]); i.onerror = () => ok([src, null]); i.src = src; });
 
   async function start() {
     const probe = document.createElement('canvas'); if (!(probe.getContext('webgl2') || probe.getContext('webgl'))) throw new Error('no WebGL');
     const css = getComputedStyle(root), serif = css.getPropertyValue('--serif'), sans = css.getPropertyValue('--sans');
-    for (const f of D.files) await load(f);
+    await Promise.all(D.files.map(load));
     const sample = L ? 'अधिवक्ता' : 'Advocate';
     const [pics] = await Promise.all([Promise.all([...D.advocates.filter(a => a.portrait).map(a => a.portrait.src), D.logo, D.logoLight].filter(Boolean).map(picture)), Promise.race([Promise.all(['500', '600'].flatMap(w => [document.fonts.load(`${w} 40px ${serif}`, sample), document.fonts.load(`${w} 40px ${sans}`, sample)]).concat(document.fonts.load(`400 40px ${sans}`, sample))), new Promise(r => setTimeout(r, 4000))])]);
     const seen = Object.fromEntries(pics.filter(p => p[1])), books = makeBooks(D, L, small, seen, first.grow, first.fill);
@@ -67,5 +67,5 @@
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); on = false; canvas.classList.remove('on'); });
   canvas.addEventListener('webglcontextrestored', () => location.reload());
   const data = navigator.connection || {};
-  if (!new URLSearchParams(location.search).has('flat') && !data.saveData && !/2g/.test(data.effectiveType || '')) { const run = () => start().catch(e => console.warn('The 3D walk is not available here.', e)); document.readyState === 'complete' ? setTimeout(run, 60) : addEventListener('load', () => setTimeout(run, 60)); }
+  if (!/\bwalk\b/.test(document.documentElement.dataset.off || '') && !new URLSearchParams(location.search).has('flat') && !data.saveData && !/2g/.test(data.effectiveType || '')) { const run = () => start().catch(e => console.warn('The 3D walk is not available here.', e)); document.readyState === 'complete' ? setTimeout(run, 60) : document.addEventListener('DOMContentLoaded', () => setTimeout(run, 60)); }
 }

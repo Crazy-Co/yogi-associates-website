@@ -26,6 +26,7 @@ CREATE INDEX IF NOT EXISTS hindi_hi ON hindi(hi);
 CREATE TABLE IF NOT EXISTS subscribers(id INTEGER PRIMARY KEY, email TEXT UNIQUE NOT NULL COLLATE NOCASE, lang TEXT NOT NULL, token TEXT NOT NULL, status TEXT NOT NULL, at INTEGER NOT NULL, asked INTEGER);
 CREATE TABLE IF NOT EXISTS posts(id TEXT PRIMARY KEY, at INTEGER NOT NULL, by_user TEXT);
 CREATE TABLE IF NOT EXISTS visits(day TEXT NOT NULL, kind TEXT NOT NULL, name TEXT NOT NULL DEFAULT '', n INTEGER NOT NULL, PRIMARY KEY(day, kind, name));
+CREATE TABLE IF NOT EXISTS reactions(article TEXT NOT NULL, kind TEXT NOT NULL, who TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY(article, kind, who));
 CREATE TABLE IF NOT EXISTS seen(day TEXT NOT NULL, who TEXT NOT NULL, PRIMARY KEY(day, who));
 CREATE TABLE IF NOT EXISTS cases(id INTEGER PRIMARY KEY, cnr TEXT UNIQUE, number TEXT NOT NULL DEFAULT '', court TEXT NOT NULL DEFAULT '', petitioner TEXT NOT NULL DEFAULT '', respondent TEXT NOT NULL DEFAULT '',
   side TEXT NOT NULL DEFAULT '', subject TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'pending', stage TEXT NOT NULL DEFAULT '', next TEXT NOT NULL DEFAULT '', next_by TEXT NOT NULL DEFAULT '', court_next TEXT NOT NULL DEFAULT '',
@@ -40,6 +41,7 @@ CREATE TABLE IF NOT EXISTS listings(id INTEGER PRIMARY KEY, day TEXT NOT NULL, k
 CREATE TABLE IF NOT EXISTS runs(kind TEXT NOT NULL, day TEXT NOT NULL, state TEXT NOT NULL, tried INTEGER NOT NULL DEFAULT 0, at INTEGER NOT NULL, data TEXT NOT NULL DEFAULT '{}', PRIMARY KEY(kind, day));
 CREATE TABLE IF NOT EXISTS spend(id INTEGER PRIMARY KEY, day TEXT NOT NULL, kind TEXT NOT NULL, item TEXT NOT NULL DEFAULT '', paise INTEGER NOT NULL, state TEXT NOT NULL, by_user TEXT NOT NULL DEFAULT '', at INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS spend_day ON spend(day);
+CREATE TABLE IF NOT EXISTS once(k TEXT PRIMARY KEY, body TEXT, at INTEGER NOT NULL);
 '''
 
 # columns that later versions added to older tables
@@ -57,11 +59,12 @@ DEFAULTS = {
     'google': {'link': '', 'client_id': '', 'secret': '', 'refresh': '', 'all': False, 'error': ''},
     'chat': {'on': False, 'phone_id': '', 'token': '', 'secret': '', 'verify': '', 'account': '', 'people': []},
     'news': {'on': True, 'auto': False},
+    'backup': {'on': True, 'folder': ''},
     'search': {'google': '', 'bing': '', 'profiles': []},
     'court': {'key': '', 'names': [], 'state': 'RJ', 'month': 500, 'day': 50, 'alert': False, 'search': False, 'at': '19:00', 'weekly': False, 'page': True, 'prices': {'list': 3, 'search': .6, 'refresh': .15, 'case': 1.5, 'order': 7.5}},
     'compliance': {},  # section -> {by, at}; needed before a restricted section can appear on the live website
 }
-RESTRICTED = ('practice', 'statistics', 'testimonials')
+RESTRICTED = ('practice', 'help', 'statistics', 'testimonials')   # 'help' also covers the common questions
 
 
 class DB(sqlite3.Connection):
@@ -85,9 +88,9 @@ def setup():
     body = open(os.path.join(ROOT, 'content', 'default.json'), encoding='utf8').read()
     if not c.execute('SELECT 1 FROM hindi').fetchone():
         from . import hindi
-        hindi.seed(c, json.loads(body))
+        hindi.seed(c, upgrade(json.loads(body)))
     if not c.execute('SELECT 1 FROM versions').fetchone():
-        c.execute('INSERT INTO versions(body,by_user,at) VALUES(?,?,?)', (json.dumps(json.loads(body), ensure_ascii=False), 'Sample content', now()))
+        c.execute('INSERT INTO versions(body,by_user,at) VALUES(?,?,?)', (json.dumps(upgrade(json.loads(body)), ensure_ascii=False), 'Sample content', now()))
     if not get(c, 'secret'):
         put(c, 'secret', secrets.token_hex(32))
     c.close()
@@ -117,13 +120,38 @@ FOOTER = {'text': ['', ''], 'rights': ['', ''], 'cols': [
     {'id': 'pages', 'auto': 'pages', 'show': True, 'title': ['Pages', 'पृष्ठ'], 'count': 4, 'links': []}, {'id': 'official', 'auto': 'links', 'show': True, 'title': ['Official sites', 'आधिकारिक वेबसाइटें'], 'count': 4, 'links': []},
     {'id': 'notices', 'auto': 'policies', 'show': True, 'title': ['Notices', 'सूचनाएँ'], 'count': 4, 'links': []}, {'id': 'contact', 'auto': 'contact', 'show': False, 'title': ['Contact', 'संपर्क'], 'count': 4, 'links': []}]}
 
+# The line of links at the top of every page. "auto" names a section of the home page; an empty name means the usual one. Links of the office's own have no "auto".
+MENU = {'items': [{'auto': k, 'show': True, 'name': ['', ''], 'url': ''} for k in ('home', 'about', 'help', 'practice', 'approach', 'resources', 'articles', 'contact')], 'ask': {'show': True, 'name': ['', '']}}
+
+
+EXTRAS = dict(walk=True, ink=True, cursor=True, dots=True, quick=True, map=True, message=True, smap=True)  # parts of the website that can be switched off
+
+
+def in_order(d):
+    """The links to the sections stand in the menu as the sections stand on the home page, until the office sets its own order. Own links keep their places."""
+    M = d['menu']; I = M['items']; pos = {x['id']: i for i, x in enumerate(d['layout'])}
+    if not M.setdefault('follow', True): return d
+    for g in {x.get('into') or '' for x in I}:
+        at = [i for i, x in enumerate(I) if x.get('auto') and (x.get('into') or '') == g]
+        for i, x in zip(at, sorted((I[i] for i in at), key=lambda x: pos.get(x['auto'], -1 if x['auto'] == 'home' else 99))): I[i] = x
+    return d
+
 
 def upgrade(d):
     """Adds what older saved content does not have yet, so every earlier version still opens."""
     d['brand'] = {**copy.deepcopy(BRAND), **(d.get('brand') or {})}; d.setdefault('pictures', {})
     for a in d.get('advocates', []): a.setdefault('walk', True)
-    d['site'].setdefault('title', ['', '']); d.setdefault('footer', copy.deepcopy(FOOTER))
-    return d
+    d['site'].setdefault('title', ['', '']); d.setdefault('footer', copy.deepcopy(FOOTER)); d.setdefault('menu', copy.deepcopy(MENU)); d.setdefault('react', {'like': True, 'share': True})
+    d.setdefault('words', {}); d['extras'] = {**EXTRAS, **(d.get('extras') or {})}
+    if 'help' not in d or 'whatsapp' not in d['contact']:
+        H = json.load(open(os.path.join(ROOT, 'content', 'help.json'), encoding='utf8')); d['contact'].setdefault('whatsapp', H['whatsapp']); d.setdefault('help', H['help'])
+        for k, v in H['headings'].items(): d['headings'].setdefault(k, v)
+        for k, after in (('help', 'resources'), ('questions', 'testimonials')):
+            L = d['layout']; at = [x['id'] for x in L]
+            if k not in at: L.insert(at.index(after) + 1 if after in at else len(L), {'id': k, 'show': True})
+    for A in (d.get('advocates'), d.get('practice'), d.get('links'), d.get('principles'), d.get('figures'), d['help']['questions']):
+        for x in A or []: x.setdefault('show', True)
+    return in_order(d)
 
 
 def published(c): return upgrade(json.loads(c.execute('SELECT body FROM versions ORDER BY id DESC LIMIT 1').fetchone()['body']))
@@ -182,7 +210,7 @@ def tidy(c):
     c.execute("DELETE FROM subscribers WHERE status='waiting' AND at<?", (now() - 30 * 86400,))
     c.execute("DELETE FROM emails WHERE (ref='news' OR ref LIKE 'post:%') AND at<?", (now() - 30 * 86400,))
     c.execute('DELETE FROM seen WHERE day<>?', (today().isoformat(),))
-    c.execute('DELETE FROM hits WHERE at<?', (now() - 86400,))
+    c.execute('DELETE FROM hits WHERE at<?', (now() - 86400,)); c.execute('DELETE FROM once WHERE at<?', (now() - 86400,))
     c.execute('DELETE FROM listings WHERE day<?', ((today() - dt.timedelta(30)).isoformat(),))
     c.execute('DELETE FROM sessions WHERE expires<?', (now(),)); c.execute('DELETE FROM resets WHERE expires<?', (now(),))
     return len(refs)

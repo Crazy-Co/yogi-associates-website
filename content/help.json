@@ -1,0 +1,678 @@
+{
+ "headings": {
+  "help": {
+   "title": [
+    "What has happened?",
+    "क्या हुआ है?"
+   ],
+   "text": [
+    "Choose what is closest. Each page tells you what to do first, which papers to bring and what usually comes next.",
+    "जो सबसे मिलता-जुलता हो उसे चुनें। हर पृष्ठ बताता है कि पहले क्या करें, कौन से कागज़ लाएँ और आगे प्रायः क्या होता है।"
+   ]
+  },
+  "questions": {
+   "title": [
+    "Common questions",
+    "आम सवाल"
+   ],
+   "text": [
+    "",
+    ""
+   ]
+  }
+ },
+ "help": {
+  "problems": [
+   {
+    "id": "legal-notice",
+    "show": true,
+    "icon": "scroll",
+    "subject": "Civil law",
+    "title": [
+     "A legal notice has come",
+     "कानूनी नोटिस आया है"
+    ],
+    "lead": [
+     "An advocate’s notice is not yet a court case, but a notice from a court is. Look first at who sent it.",
+     "अधिवक्ता का नोटिस अभी मुकदमा नहीं है, पर न्यायालय का नोटिस मुकदमा है। पहले देखें कि किसने भेजा है।"
+    ],
+    "first": [
+     [
+      "Write down the date you received it, and keep the envelope.",
+      "मिलने की तारीख लिख लें और लिफ़ाफ़ा सँभालकर रखें।"
+     ],
+     [
+      "Read it to the end. See who sent it, what they want and by when.",
+      "इसे पूरा पढ़ें। देखें कि किसने भेजा है, क्या माँगा है और कब तक।"
+     ],
+     [
+      "Do not reply in anger, by phone or in a message. Your words can be used later.",
+      "गुस्से में, फ़ोन पर या संदेश से उत्तर न दें। आपके शब्द बाद में काम में लिए जा सकते हैं।"
+     ],
+     [
+      "Do not ignore it. Meet an advocate before the date it gives.",
+      "इसे अनदेखा न करें। इसमें दी गई तारीख से पहले अधिवक्ता से मिलें।"
+     ]
+    ],
+    "papers": [
+     [
+      "The notice and its envelope",
+      "नोटिस और उसका लिफ़ाफ़ा"
+     ],
+     [
+      "Any agreement, bill or receipt it speaks of",
+      "जिस समझौते, बिल या रसीद का उसमें ज़िक्र है"
+     ],
+     [
+      "Letters, emails and messages with the sender",
+      "भेजने वाले से हुए पत्र, ईमेल और संदेश"
+     ],
+     [
+      "Proof of any payment you made",
+      "आपके किए गए भुगतान का प्रमाण"
+     ]
+    ],
+    "next": [
+     "An advocate reads the notice with your papers and tells you whether a reply is needed. A reply is usually sent by registered post.\n\nIf the matter is not settled, the sender may file a case. The court then sends you a summons, which is a separate paper with its own date. Some notices start a clock: after a notice about a returned cheque, the law gives 15 days to pay.",
+     "अधिवक्ता आपके कागज़ों के साथ नोटिस पढ़कर बताते हैं कि उत्तर आवश्यक है या नहीं। उत्तर प्रायः रजिस्टर्ड डाक से भेजा जाता है।\n\nबात न सुलझे तो भेजने वाला मुकदमा कर सकता है। तब न्यायालय समन भेजता है, जो अलग कागज़ है और उसकी अपनी तारीख होती है। कुछ नोटिस से समय-सीमा शुरू हो जाती है: चेक लौटने के नोटिस के बाद कानून भुगतान के लिए 15 दिन देता है।"
+    ]
+   },
+   {
+    "id": "police-or-arrest",
+    "show": true,
+    "icon": "shield",
+    "subject": "Criminal law",
+    "title": [
+     "The police have called me, or I fear arrest",
+     "पुलिस ने बुलाया है, या गिरफ़्तारी का डर है"
+    ],
+    "lead": [
+     "Stay calm, ask for it in writing, and speak to an advocate before you go.",
+     "शांत रहें, लिखित सूचना माँगें और जाने से पहले अधिवक्ता से बात करें।"
+    ],
+    "first": [
+     [
+      "Ask for the notice in writing, with the police station, the officer’s name and the case number.",
+      "लिखित नोटिस माँगें, जिसमें थाना, अधिकारी का नाम और मामला संख्या हो।"
+     ],
+     [
+      "Do not ignore a written notice. Going on the date it gives lowers the risk of arrest, but does not rule it out.",
+      "लिखित नोटिस को अनदेखा न करें। दी गई तारीख पर जाने से गिरफ़्तारी का जोखिम घटता है, पर समाप्त नहीं होता।"
+     ],
+     [
+      "Do not sign a blank paper, or anything you have not read.",
+      "कोरे कागज़ पर, या बिना पढ़े किसी कागज़ पर हस्ताक्षर न करें।"
+     ],
+     [
+      "Do not delete messages or destroy papers.",
+      "संदेश न मिटाएँ और कागज़ नष्ट न करें।"
+     ],
+     [
+      "If someone is arrested, ask where they are being kept and the reason. They may meet an advocate, and a relative must be told.",
+      "किसी को गिरफ़्तार किया जाए तो पूछें कि उन्हें कहाँ रखा गया है और कारण क्या है। वे अधिवक्ता से मिल सकते हैं, और परिजन को सूचना देना आवश्यक है।"
+     ]
+    ],
+    "papers": [
+     [
+      "The police notice, or a photo of it",
+      "पुलिस का नोटिस, या उसकी फ़ोटो"
+     ],
+     [
+      "The FIR, or its number, date and police station",
+      "एफ़आईआर, या उसकी संख्या, तारीख और थाना"
+     ],
+     [
+      "An identity document and proof of address",
+      "पहचान पत्र और पते का प्रमाण"
+     ],
+     [
+      "Messages, photos or recordings about the event",
+      "घटना से जुड़े संदेश, फ़ोटो या रिकॉर्डिंग"
+     ],
+     [
+      "Any earlier court or bail papers",
+      "न्यायालय या जमानत के पुराने कागज़"
+     ]
+    ],
+    "next": [
+     "A person who is arrested must be brought before a magistrate within 24 hours, not counting the time of the journey.\n\nBail can be asked for from the magistrate, the Sessions Court or the High Court, depending on the offence. A person who fears arrest can ask the Sessions Court or the High Court for bail in advance.\n\nWomen, children, and older, ill or disabled people can usually be questioned at home, but never ignore a written notice. Anyone held in custody can have an advocate free of charge, whatever their income: call 15100.",
+     "गिरफ़्तार व्यक्ति को 24 घंटे के भीतर मजिस्ट्रेट के सामने लाना आवश्यक है। इसमें यात्रा का समय नहीं गिना जाता।\n\nजमानत अपराध के अनुसार मजिस्ट्रेट, सत्र न्यायालय या उच्च न्यायालय से माँगी जा सकती है। जिसे गिरफ़्तारी का डर हो, वह सत्र न्यायालय या उच्च न्यायालय से अग्रिम जमानत माँग सकता है।\n\nमहिलाओं, बच्चों और वृद्ध, बीमार या दिव्यांग लोगों से प्रायः घर पर ही पूछताछ की जा सकती है, पर लिखित नोटिस को कभी अनदेखा न करें। हिरासत में रखे हर व्यक्ति को, आय कुछ भी हो, निःशुल्क अधिवक्ता मिल सकता है: 15100 पर कॉल करें।"
+    ]
+   },
+   {
+    "id": "marriage-and-children",
+    "show": true,
+    "icon": "people",
+    "subject": "Family and matrimonial law",
+    "title": [
+     "My marriage: divorce, maintenance, children",
+     "मेरा विवाह: तलाक, भरण-पोषण, बच्चे"
+    ],
+    "lead": [
+     "Your safety and the children come first. Papers can follow.",
+     "आपकी और बच्चों की सुरक्षा पहले है। कागज़ बाद में भी हो सकते हैं।"
+    ],
+    "first": [
+     [
+      "If you are in danger, call 112. The women’s helpline is 181. The Rajasthan women’s helpline is 1090.",
+      "खतरा हो तो 112 पर कॉल करें। महिला हेल्पलाइन 181 है। राजस्थान की महिला हेल्पलाइन 1090 है।"
+     ],
+     [
+      "Keep your identity papers, bank papers and the children’s certificates somewhere safe.",
+      "अपने पहचान पत्र, बैंक के कागज़ और बच्चों के प्रमाण पत्र सुरक्षित जगह रखें।"
+     ],
+     [
+      "Do not sign a settlement or a blank paper under pressure.",
+      "दबाव में समझौते या कोरे कागज़ पर हस्ताक्षर न करें।"
+     ],
+     [
+      "Write down what happened, with dates, while you remember it.",
+      "याद ताज़ा रहते ही, जो हुआ उसे तारीखों के साथ लिख लें।"
+     ],
+     [
+      "If someone checks your phone, use another one to read this page or to call.",
+      "यदि कोई आपका फ़ोन देखता है, तो यह पृष्ठ पढ़ने या कॉल करने के लिए दूसरे फ़ोन का इस्तेमाल करें।"
+     ]
+    ],
+    "papers": [
+     [
+      "Marriage certificate, or the invitation and photos",
+      "विवाह प्रमाण पत्र, या निमंत्रण पत्र और फ़ोटो"
+     ],
+     [
+      "Identity documents of both, if you have them",
+      "दोनों के पहचान पत्र, यदि उपलब्ध हों"
+     ],
+     [
+      "The children’s birth certificates and school papers",
+      "बच्चों के जन्म प्रमाण पत्र और स्कूल के कागज़"
+     ],
+     [
+      "Proof of income and monthly expenses",
+      "आय और मासिक खर्च का प्रमाण"
+     ],
+     [
+      "Medical papers, complaints and messages, if any",
+      "चिकित्सा के कागज़, शिकायतें और संदेश, यदि हों"
+     ],
+     [
+      "A list of jewellery, gifts and shared property",
+      "गहनों, उपहारों और साझा संपत्ति की सूची"
+     ]
+    ],
+    "next": [
+     "Most matters go to the Family Court. It usually tries mediation first, where both sides talk with a trained person.\n\nMaintenance can be asked for while the case is still going on. When a court decides who a child lives with, the child’s welfare comes first. Protection from violence at home can be asked for separately from a divorce.",
+     "अधिकांश मामले पारिवारिक न्यायालय में जाते हैं। वहाँ प्रायः पहले मध्यस्थता होती है, जिसमें दोनों पक्ष एक प्रशिक्षित व्यक्ति के साथ बात करते हैं।\n\nमामला चलते हुए भी भरण-पोषण माँगा जा सकता है। बच्चा किसके साथ रहेगा, यह तय करते समय न्यायालय बच्चे का हित सबसे पहले देखता है। घर में हिंसा से सुरक्षा तलाक से अलग भी माँगी जा सकती है।"
+    ]
+   },
+   {
+    "id": "land-or-house",
+    "show": true,
+    "icon": "home",
+    "subject": "Property and real estate",
+    "title": [
+     "A dispute over land or a house",
+     "ज़मीन या मकान का विवाद"
+    ],
+    "lead": [
+     "Protect the original papers and record how the place looks today.",
+     "मूल कागज़ सँभालें और जगह की आज की स्थिति दर्ज करें।"
+    ],
+    "first": [
+     [
+      "Keep the original papers with you. Give others copies only.",
+      "मूल कागज़ अपने पास रखें। दूसरों को केवल प्रति दें।"
+     ],
+     [
+      "Take photos and videos of the place, and note the date.",
+      "जगह की फ़ोटो और वीडियो लें और तारीख लिखें।"
+     ],
+     [
+      "Do not use force, and do not lock anyone out. It can turn into a police case.",
+      "बल का प्रयोग न करें और किसी को ताला लगाकर बाहर न करें। इससे पुलिस मामला बन सकता है।"
+     ],
+     [
+      "Get a fresh copy of the land record. In Rajasthan the jamabandi can be seen online on Apna Khata.",
+      "भूमि अभिलेख की नई प्रति लें। राजस्थान में जमाबंदी अपना खाता पर ऑनलाइन देखी जा सकती है।"
+     ],
+     [
+      "If building or a sale is about to start, say so when you call. The court can be asked to stop it for a time.",
+      "निर्माण या बिक्री शुरू होने वाली हो तो फ़ोन पर बताएँ। न्यायालय से कुछ समय के लिए रोक माँगी जा सकती है।"
+     ]
+    ],
+    "papers": [
+     [
+      "Sale deed, gift deed, will or allotment letter",
+      "विक्रय पत्र, दान पत्र, वसीयत या आवंटन पत्र"
+     ],
+     [
+      "Jamabandi, map and mutation papers",
+      "जमाबंदी, नक्शा और नामांतरण के कागज़"
+     ],
+     [
+      "Tax, electricity and water bills",
+      "कर, बिजली और पानी के बिल"
+     ],
+     [
+      "Rent agreement and receipts, if there is a tenant",
+      "किरायेदार हो तो किरायानामा और रसीदें"
+     ],
+     [
+      "A family tree, if the property is inherited",
+      "विरासत में मिली संपत्ति हो तो वंशावली"
+     ],
+     [
+      "Photos of the place",
+      "जगह की फ़ोटो"
+     ]
+    ],
+    "next": [
+     "Questions of ownership and possession go to the civil court. Many disputes about farm land go to the revenue courts instead, so the kind of land matters.\n\nThe court may order that nothing changes until it decides. These cases often take years, and many families settle through mediation on the way.",
+     "स्वामित्व और कब्ज़े के प्रश्न दीवानी न्यायालय में जाते हैं। खेती की ज़मीन के कई विवाद दीवानी के बजाय राजस्व न्यायालय में जाते हैं, इसलिए ज़मीन का प्रकार महत्वपूर्ण है।\n\nन्यायालय आदेश दे सकता है कि निर्णय तक स्थिति न बदले। ऐसे मामलों में प्रायः वर्षों लगते हैं, और कई परिवार बीच में मध्यस्थता से समझौता कर लेते हैं।"
+    ]
+   },
+   {
+    "id": "cheque-or-money",
+    "show": true,
+    "icon": "card",
+    "subject": "Corporate and commercial law",
+    "title": [
+     "A cheque bounced, or money is not returned",
+     "चेक लौट गया, या पैसा वापस नहीं मिला"
+    ],
+    "lead": [
+     "For a returned cheque the time limits are short. Count them from the bank’s memo.",
+     "लौटे चेक में समय-सीमा कम होती है। इसे बैंक के मेमो से गिनें।"
+    ],
+    "first": [
+     [
+      "Get the cheque and the return memo from the bank, and note the date on the memo.",
+      "बैंक से चेक और वापसी मेमो लें और मेमो की तारीख लिख लें।"
+     ],
+     [
+      "A written notice has to go out within 30 days of learning from the bank that the cheque was returned.",
+      "बैंक से चेक लौटने की सूचना मिलने के 30 दिन के भीतर लिखित नोटिस भेजना होता है।"
+     ],
+     [
+      "Save every message where the other person speaks of the money.",
+      "हर वह संदेश सँभालें जिसमें दूसरे व्यक्ति ने पैसे की बात की हो।"
+     ],
+     [
+      "If the notice came to you, do not wait. You have 15 days from receiving it to pay.",
+      "नोटिस आपको मिला हो तो देर न करें। भुगतान के लिए आपके पास नोटिस मिलने से 15 दिन हैं।"
+     ]
+    ],
+    "papers": [
+     [
+      "The returned cheque and the bank’s memo",
+      "लौटा हुआ चेक और बैंक का मेमो"
+     ],
+     [
+      "Agreement, bill, invoice or promissory note",
+      "समझौता, बिल, इनवॉइस या वचन पत्र"
+     ],
+     [
+      "Bank statement that shows the money given",
+      "दिया गया पैसा दिखाने वाला बैंक स्टेटमेंट"
+     ],
+     [
+      "Messages about the money",
+      "पैसे से जुड़े संदेश"
+     ],
+     [
+      "Full name and address of the other person",
+      "दूसरे व्यक्ति का पूरा नाम और पता"
+     ],
+     [
+      "Any notice already sent, with the postal receipt",
+      "पहले भेजा गया नोटिस और डाक रसीद"
+     ]
+    ],
+    "next": [
+     "If the money is not paid within 15 days of receiving the notice, a complaint can be filed with the magistrate, usually within one month after that.\n\nWithout a cheque, the money can be claimed in a civil court. The usual limit is three years, counted from a date that depends on the facts. For a business debt, mediation is often needed before a commercial case.",
+     "नोटिस मिलने के 15 दिन के भीतर भुगतान न हो, तो उसके बाद प्रायः एक माह के भीतर मजिस्ट्रेट के पास परिवाद किया जा सकता है।\n\nचेक न हो तो पैसा दीवानी न्यायालय से माँगा जा सकता है। सामान्य समय-सीमा तीन वर्ष है, जो किस तारीख से गिनी जाएगी, यह तथ्यों पर निर्भर है। व्यापारिक मामलों में मुकदमे से पहले प्रायः मध्यस्थता आवश्यक होती है।"
+    ]
+   },
+   {
+    "id": "shop-company-bank",
+    "show": true,
+    "icon": "brief",
+    "subject": "Consumer and banking matters",
+    "title": [
+     "A shop, company or bank treated me unfairly",
+     "दुकान, कंपनी या बैंक ने अनुचित व्यवहार किया"
+    ],
+    "lead": [
+     "Complain in writing first. It costs little and becomes your proof.",
+     "पहले लिखित शिकायत करें। इसमें खर्च कम है और यही आपका प्रमाण बनती है।"
+    ],
+    "first": [
+     [
+      "Write to the company by email or letter. Say what went wrong and what you want.",
+      "कंपनी को ईमेल या पत्र लिखें। बताएँ कि क्या गलत हुआ और आप क्या चाहते हैं।"
+     ],
+     [
+      "Keep the complaint number and every answer.",
+      "शिकायत संख्या और हर उत्तर सँभालकर रखें।"
+     ],
+     [
+      "Keep the product as it is, and take photos of the fault.",
+      "वस्तु जैसी है वैसी ही रखें और खराबी की फ़ोटो लें।"
+     ],
+     [
+      "The National Consumer Helpline, 1915, can take it up with the company.",
+      "राष्ट्रीय उपभोक्ता हेल्पलाइन 1915 आपकी शिकायत कंपनी के सामने उठा सकती है।"
+     ],
+     [
+      "For a bank: if there is no proper answer in 30 days, go to the RBI Ombudsman within the next 90 days.",
+      "बैंक के लिए: 30 दिन में उचित उत्तर न मिले तो अगले 90 दिन के भीतर RBI लोकपाल के पास जाएँ।"
+     ]
+    ],
+    "papers": [
+     [
+      "Bill, order or policy",
+      "बिल, ऑर्डर या पॉलिसी"
+     ],
+     [
+      "Warranty card or agreement",
+      "वारंटी कार्ड या समझौता"
+     ],
+     [
+      "Your complaint and the answers",
+      "आपकी शिकायत और मिले उत्तर"
+     ],
+     [
+      "Photos, or a report from a mechanic or doctor",
+      "फ़ोटो, या मैकेनिक अथवा डॉक्टर की रिपोर्ट"
+     ],
+     [
+      "Bank statement or proof of payment",
+      "बैंक स्टेटमेंट या भुगतान का प्रमाण"
+     ]
+    ],
+    "next": [
+     "A complaint can go to the Consumer Commission, usually within two years. Which commission depends on the amount paid. You may speak for yourself there, or through an advocate.\n\nFor a flat or plot from a builder, the real estate authority, RERA, may be the right place.",
+     "शिकायत प्रायः दो वर्ष के भीतर उपभोक्ता आयोग में की जा सकती है। कौन सा आयोग, यह चुकाई गई राशि पर निर्भर है। वहाँ आप स्वयं या अधिवक्ता के माध्यम से बात रख सकते हैं।\n\nबिल्डर से लिए फ़्लैट या प्लॉट के लिए रियल एस्टेट प्राधिकरण, रेरा, सही जगह हो सकता है।"
+    ]
+   },
+   {
+    "id": "online-fraud",
+    "show": true,
+    "icon": "key",
+    "subject": "Criminal law",
+    "title": [
+     "Online fraud, or my bank account is frozen",
+     "ऑनलाइन धोखाधड़ी, या मेरा बैंक खाता फ़्रीज़ है"
+    ],
+    "lead": [
+     "Call 1930 at once. The first hours decide how much can be stopped.",
+     "तुरंत 1930 पर कॉल करें। कितना पैसा रोका जा सकता है, यह पहले कुछ घंटों पर निर्भर है।"
+    ],
+    "first": [
+     [
+      "Money gone: call 1930 now, then your bank. Ask both for a complaint number.",
+      "पैसा गया हो: अभी 1930 पर, फिर बैंक को कॉल करें। दोनों से शिकायत संख्या लें।"
+     ],
+     [
+      "Report it at cybercrime.gov.in as well, and write to the bank the same day.",
+      "cybercrime.gov.in पर भी शिकायत करें और उसी दिन बैंक को लिखें।"
+     ],
+     [
+      "Change your passwords and PIN. Never share an OTP, even with someone who says they will get the money back.",
+      "पासवर्ड और PIN बदलें। OTP किसी को न दें, पैसा वापस दिलाने की बात करने वाले को भी नहीं।"
+     ],
+     [
+      "Account frozen: ask the bank in writing who ordered it, the complaint number and the amount held.",
+      "खाता फ़्रीज़ हो: बैंक से लिखित में पूछें कि आदेश किसका है, शिकायत संख्या क्या है और कितनी राशि रोकी गई है।"
+     ],
+     [
+      "No police officer or court arrests anyone over a video call. If someone says so, hang up.",
+      "कोई पुलिस अधिकारी या न्यायालय वीडियो कॉल पर गिरफ़्तार नहीं करता। कोई ऐसा कहे तो कॉल काट दें।"
+     ]
+    ],
+    "papers": [
+     [
+      "The 1930 or cybercrime complaint number",
+      "1930 या साइबर क्राइम की शिकायत संख्या"
+     ],
+     [
+      "Bank statement with the payments marked",
+      "बैंक स्टेटमेंट, जिसमें लेन-देन चिह्नित हों"
+     ],
+     [
+      "Screenshots of the messages, numbers and links",
+      "संदेशों, नंबरों और लिंक के स्क्रीनशॉट"
+     ],
+     [
+      "The bank’s letter or message about the freeze",
+      "फ़्रीज़ के बारे में बैंक का पत्र या संदेश"
+     ],
+     [
+      "Bills or messages that show why the money came to you",
+      "बिल या संदेश, जिनसे पता चले कि पैसा आपको क्यों मिला"
+     ]
+    ],
+    "next": [
+     "The police and the banks try to hold the money on its way. Money that has been held can be returned by order of a court. Some smaller sums may not need one.\n\nIf your account was frozen because someone else’s money passed through it, first give your bank a written explanation with proof. The bank sends it to the police. A request can also be made to the magistrate or, in some cases, to the High Court.",
+     "पुलिस और बैंक पैसे को रास्ते में रोकने का प्रयास करते हैं। रोका गया पैसा न्यायालय के आदेश से लौटाया जा सकता है। कुछ छोटी राशियों के लिए आदेश आवश्यक नहीं भी हो सकता।\n\nयदि किसी और का पैसा आने के कारण आपका खाता फ़्रीज़ हुआ है, तो पहले अपने बैंक को प्रमाण सहित लिखित स्पष्टीकरण दें। बैंक इसे पुलिस को भेजता है। मजिस्ट्रेट से, या कुछ मामलों में उच्च न्यायालय से, भी अनुरोध किया जा सकता है।"
+    ]
+   },
+   {
+    "id": "government-decision",
+    "show": true,
+    "icon": "court",
+    "subject": "Constitutional and administrative law",
+    "title": [
+     "A government office has decided against me",
+     "सरकारी कार्यालय ने मेरे विरुद्ध निर्णय दिया"
+    ],
+    "lead": [
+     "Get the order in writing. The time to challenge it usually starts from it.",
+     "आदेश लिखित में लें। उसे चुनौती देने का समय प्रायः उसी से शुरू होता है।"
+    ],
+    "first": [
+     [
+      "Ask for a copy of the order, and note the date you received it.",
+      "आदेश की प्रति माँगें और मिलने की तारीख लिख लें।"
+     ],
+     [
+      "See whether the order names an office where you can appeal, and by when.",
+      "देखें कि आदेश में यह लिखा है या नहीं कि अपील किस कार्यालय में और कब तक की जा सकती है।"
+     ],
+     [
+      "Send any request in writing, and keep a stamped copy or the postal receipt.",
+      "हर अनुरोध लिखित में भेजें और मुहर लगी प्रति या डाक रसीद रखें।"
+     ],
+     [
+      "If the reasons are not given, you can ask for the record under the Right to Information Act. A reply is due in 30 days.",
+      "कारण न बताए गए हों तो सूचना का अधिकार कानून के तहत अभिलेख माँग सकते हैं। उत्तर 30 दिन में मिलना चाहिए।"
+     ]
+    ],
+    "papers": [
+     [
+      "The order or letter, and its envelope",
+      "आदेश या पत्र और उसका लिफ़ाफ़ा"
+     ],
+     [
+      "Your application and its receipt",
+      "आपका आवेदन और उसकी रसीद"
+     ],
+     [
+      "Any show-cause notice and your answer",
+      "कारण बताओ नोटिस और आपका उत्तर"
+     ],
+     [
+      "Rules, advertisement or scheme it is based on",
+      "जिस नियम, विज्ञापन या योजना पर वह आधारित है"
+     ],
+     [
+      "Service papers, if it is about a government job",
+      "सरकारी नौकरी का मामला हो तो सेवा के कागज़"
+     ]
+    ],
+    "next": [
+     "Many orders have to be appealed inside the department or before a tribunal first. Many service matters of state employees go to the Rajasthan Civil Services Appellate Tribunal.\n\nIf there is no other good remedy, or a basic right is affected, a writ petition can be filed in the High Court. The High Court looks mainly at whether the decision was lawful and fair. Delay counts against the person who asks.",
+     "कई आदेशों के विरुद्ध पहले विभाग के भीतर या अधिकरण में अपील करनी होती है। राज्य कर्मचारियों के कई सेवा मामले राजस्थान सिविल सेवा अपील अधिकरण में जाते हैं।\n\nकोई और उचित उपाय न हो, या मूल अधिकार प्रभावित हो, तो उच्च न्यायालय में रिट याचिका की जा सकती है। उच्च न्यायालय मुख्यतः देखता है कि निर्णय कानून के अनुसार और निष्पक्ष था या नहीं। देरी करने से याचिका करने वाले का पक्ष कमज़ोर होता है।"
+    ]
+   }
+  ],
+  "numbers": [
+   {
+    "number": "112",
+    "name": [
+     "Emergency",
+     "आपात स्थिति"
+    ],
+    "text": [
+     "Police, fire and ambulance. Call this first if anyone is in danger.",
+     "पुलिस, दमकल और एंबुलेंस। किसी को खतरा हो तो सबसे पहले यहाँ कॉल करें।"
+    ]
+   },
+   {
+    "number": "1930",
+    "name": [
+     "Online fraud",
+     "ऑनलाइन धोखाधड़ी"
+    ],
+    "text": [
+     "Money taken through a call, a link or an app. Call within the first hours.",
+     "कॉल, लिंक या ऐप से पैसा गया हो। पहले कुछ घंटों में कॉल करें।"
+    ]
+   },
+   {
+    "number": "181",
+    "name": [
+     "Women’s helpline",
+     "महिला हेल्पलाइन"
+    ],
+    "text": [
+     "Help for women facing violence, at home or outside. In Rajasthan, 1090 is also for women.",
+     "घर या बाहर हिंसा झेल रही महिलाओं के लिए सहायता। राजस्थान में 1090 भी महिलाओं के लिए है।"
+    ]
+   },
+   {
+    "number": "15100",
+    "name": [
+     "Free legal aid",
+     "निःशुल्क विधिक सहायता"
+    ],
+    "text": [
+     "The Legal Services Authority. Women, children, people in custody and people with a low income can get an advocate free of charge.",
+     "विधिक सेवा प्राधिकरण। महिलाओं, बच्चों, हिरासत में रखे लोगों और कम आय वालों को निःशुल्क अधिवक्ता मिल सकता है।"
+    ]
+   }
+  ],
+  "always": [
+   [
+    "An identity document, such as Aadhaar or PAN",
+    "पहचान पत्र, जैसे आधार या पैन"
+   ],
+   [
+    "All papers in order of date, the oldest first",
+    "सभी कागज़ तारीख के क्रम में, सबसे पुराना पहले"
+   ],
+   [
+    "One page with the main dates and what happened",
+    "एक पन्ना, जिसमें मुख्य तारीखें और घटनाएँ हों"
+   ],
+   [
+    "Names, addresses and phone numbers of the people involved",
+    "जुड़े हुए लोगों के नाम, पते और फ़ोन नंबर"
+   ],
+   [
+    "If there is a court case: its number, the last order and the next date",
+    "मुकदमा चल रहा हो तो: उसकी संख्या, पिछला आदेश और अगली तारीख"
+   ]
+  ],
+  "questions": [
+   {
+    "q": [
+     "What does it cost?",
+     "खर्च कितना होता है?"
+    ],
+    "a": [
+     "It depends on the kind of matter, the court and the stage it has reached. Court fees and copies are separate from an advocate’s fee. Ask about the fee before any work begins.",
+     "यह मामले के प्रकार, न्यायालय और मामला किस चरण में है, इस पर निर्भर है। न्यायालय शुल्क और प्रतियों का खर्च अधिवक्ता की फ़ीस से अलग होता है। काम शुरू होने से पहले फ़ीस पूछ लें।"
+    ]
+   },
+   {
+    "q": [
+     "What happens at the first meeting?",
+     "पहली मुलाकात में क्या होता है?"
+    ],
+    "a": [
+     "You tell the advocate what happened, in order of date, and show your papers. The advocate asks questions and explains the possible next steps. You can then take time to decide.",
+     "आप अधिवक्ता को तारीख के क्रम में बताते हैं कि क्या हुआ और अपने कागज़ दिखाते हैं। अधिवक्ता प्रश्न पूछते हैं और संभव अगले कदम समझाते हैं। इसके बाद आप सोचकर निर्णय ले सकते हैं।"
+    ]
+   },
+   {
+    "q": [
+     "Does asking for a meeting bind me to anything?",
+     "क्या मुलाकात का अनुरोध करने से मुझ पर कोई बंधन आ जाता है?"
+    ],
+    "a": [
+     "No. A request only asks for a time. An advocate acts for you in court only after you sign a paper called a vakalatnama.",
+     "नहीं। अनुरोध केवल समय माँगने के लिए है। अधिवक्ता न्यायालय में आपकी ओर से तभी काम करते हैं जब आप वकालतनामा नामक कागज़ पर हस्ताक्षर करें।"
+    ]
+   },
+   {
+    "q": [
+     "Can we meet by video or telephone?",
+     "क्या वीडियो या फ़ोन पर मिल सकते हैं?"
+    ],
+    "a": [
+     "The meeting form shows the ways to meet that are open now. Choose one there. For a video call or a telephone meeting, keep your papers beside you.",
+     "मुलाकात के फ़ॉर्म में मिलने के वे तरीके दिखते हैं जो अभी उपलब्ध हैं। वहीं चुनें। वीडियो कॉल या फ़ोन पर मुलाकात के समय अपने कागज़ पास रखें।"
+    ]
+   },
+   {
+    "q": [
+     "Can I speak in Hindi?",
+     "क्या मैं हिंदी में बात कर सकता या सकती हूँ?"
+    ],
+    "a": [
+     "Yes. Choose your language in the meeting form. This whole website can also be read in Hindi and in English.",
+     "हाँ। मुलाकात के फ़ॉर्म में अपनी भाषा चुनें। यह पूरी वेबसाइट हिंदी और अंग्रेज़ी दोनों में पढ़ी जा सकती है।"
+    ]
+   },
+   {
+    "q": [
+     "Can I come without papers?",
+     "क्या मैं बिना कागज़ों के आ सकता या सकती हूँ?"
+    ],
+    "a": [
+     "Yes, if it is urgent. Bring what you have and photos of the rest. The page “Papers to bring” has a list for each kind of matter.",
+     "हाँ, यदि मामला जल्दी का हो। जो है वह लाएँ और बाकी की फ़ोटो लाएँ। “कौन से कागज़ लाएँ” पृष्ठ पर हर तरह के मामले की सूची है।"
+    ]
+   },
+   {
+    "q": [
+     "Do I have to be in court on every date?",
+     "क्या हर तारीख पर न्यायालय जाना होगा?"
+    ],
+    "a": [
+     "Often not. In many civil matters your advocate can appear for you. In a criminal case the accused usually has to be there unless the court excuses them. Ask before each date.",
+     "प्रायः नहीं। कई दीवानी मामलों में आपकी ओर से अधिवक्ता उपस्थित हो सकते हैं। आपराधिक मामले में अभियुक्त को प्रायः उपस्थित रहना होता है, जब तक न्यायालय छूट न दे। हर तारीख से पहले पूछ लें।"
+    ]
+   },
+   {
+    "q": [
+     "Is what I say kept private?",
+     "क्या मेरी बात गोपनीय रहती है?"
+    ],
+    "a": [
+     "The law protects what you tell your advocate for your matter, with a few exceptions. Please do not put secret details in the form or on WhatsApp. Tell them in person.",
+     "आप अपने मामले के लिए अधिवक्ता को जो बताते हैं, उसे कानून सुरक्षा देता है, कुछ अपवादों को छोड़कर। कृपया फ़ॉर्म या WhatsApp पर गोपनीय बातें न लिखें। मिलकर बताएँ।"
+    ]
+   }
+  ]
+ },
+ "whatsapp": {
+  "on": true,
+  "number": "+91 94140 56579",
+  "text": [
+   "Hello, I would like to speak to the office.",
+   "नमस्ते, मैं कार्यालय से बात करना चाहता/चाहती हूँ।"
+  ]
+ }
+}

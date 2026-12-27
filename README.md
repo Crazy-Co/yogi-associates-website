@@ -22,6 +22,8 @@ Everything marked "sample" is a placeholder. The **Home** page of the panel show
 4. Write only the English. The Hindi is written automatically and can be read and corrected under **हिंदी**. Hindi that a person wrote is never replaced.
 5. **Preview** shows the draft. Visitors see nothing new until you press **Publish**.
 6. In the **Title and 3D walk** tab, tick the advocates who should appear in the 3D walk. Everyone else stays in the list below it.
+7. In the list of parts, the house shows a section on the home page, the sheet gives it its own page, and the crossed-out eye hides it. The eye beside a single entry does the same for that entry.
+8. **Words and extras** switches the 3D walk, the pen pointer, the map, the quick buttons and more on or off, and holds the words on the buttons. The top menu follows the order of the home page until you drag a link there.
 
 **Website > Logo and colors** holds the logo files, the colors, the heading and corner style, and the building style (Indian court or Classical). Color sets that would make text hard to read are refused.
 
@@ -87,6 +89,7 @@ Anyone with the address can open the website from the first deploy, even in prev
 
 ## Backup and lost passwords
 
+- The website saves a copy of everything by itself once a day and keeps the last 14 (**Setup > Backups > Daily copy**). On the office computer choose a folder of OneDrive or Google Drive there, or a USB drive, so that the copies survive a broken computer. On a hosting service the copies are on the same disk as the website, so also save a backup by hand.
 - **Setup > Backups > Save a backup** saves the database and pictures. To restore, stop the website and put the files back in the `data` folder. The backup holds clients' cases and visitors' personal details, so keep it private.
 - Lost password: **Forgot your password?** on the sign-in page sends a code by email, once email is set up. A main advocate can also give a new first password under **Setup > Team**.
 - If nobody can sign in: `python server.py reset-password name@example.com`
@@ -97,4 +100,6 @@ Anyone with the address can open the website from the first deploy, even in prev
 - `tests/signin.mjs OUT_FOLDER` checks the sign-in page.
 - `tests/office.mjs OUT_FOLDER` uses the diary, the import, the team and each role. Fill the test folder with `tests/fill.py` first.
 - `tests/panes.mjs OUT_FOLDER` checks the areas that can be resized, the calendars and the date boxes with real mouse and keyboard events.
+- `YA_OWN=1` before `tests/fill.py` puts every section on its own page; then `tests/screens.mjs OUT_FOLDER own-en` and `own-hi` check those pages.
+- `tests/topmenu.mjs OUT_FOLDER` changes the top menu in the panel and checks the website and the sitemap (new, empty data folder).
 - `tests/restart.sh` starts a separate test copy on port 8090. Then `node --experimental-websocket tests/browser.mjs OUT_FOLDER` uses the website and the panel in Microsoft Edge. `tests/design.mjs` checks branding, picture framing and scrolling, and `tests/fit.mjs OUT 1440x760-en` measures whether each section fits the screen. `tests/table.mjs` checks choosing cells, moving columns and the marks for missing details. `tests/screens.mjs` looks for anything cut off, overlapping, too small to tap or hard to read against its background at 21 screen sizes, using the long sample details from `tests/fill.py`. The first two need a new test data folder each time (`%TEMP%\ya-test-data`).

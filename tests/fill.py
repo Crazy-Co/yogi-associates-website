@@ -18,7 +18,9 @@ d['practice'][1]['name'] = ['Intellectual property and commercial arbitration', 
 d['contact']['email'] = M; d['contact']['phones'] = (d['contact']['phones'] * 2)[:4]; d['matters']['rows'][0] = [long(x, 60) if len(x[0]) > 4 else x for x in d['matters']['rows'][0]]
 for t in d['testimonials']: t['consent'] = True
 F = d['footer']; F['text'] = long(['Meetings by request.', 'अनुरोध पर मुलाकात।'], 200); F['rights'] = ['All rights reserved.', 'सर्वाधिकार सुरक्षित।']; F['cols'][3]['show'] = True; F['cols'].append(dict(id='more', auto='', show=True, title=['More information', 'अधिक जानकारी'], count=4, links=[dict(name=N, url='/articles'), dict(name=[M, M], url=M), dict(name=['Closed on Sundays', 'रविवार को बंद'], url='')]))
-for s in d['layout']: s['show'] = True
+for s in d['layout']: s['show'] = True; s['page'] = bool(os.environ.get('YA_OWN')) # YA_OWN=1: every section on its own page, for screens:own-en and own-hi
+H = d['help']['problems'][0]; H['title'] = long(H['title'], 95); H['lead'] = long(H['lead'], 200); H['papers'][0] = long(H['papers'][0], 200); d['help']['questions'][0]['q'] = long(d['help']['questions'][0]['q'], 150)
+d['menu'] = json.loads(json.dumps(store.MENU)); d['menu']['items'] += [dict(auto='consult', show=True, name=['', ''], url=''), dict(auto='', show=True, name=['Courts and tribunals of Rajasthan', 'राजस्थान के न्यायालय एवं अधिकरण'], url='https://hcraj.nic.in/')]
 c.execute('INSERT INTO versions(body,by_user,at) VALUES(?,?,?)', (json.dumps(content.clean(d), ensure_ascii=False), N[0], store.now()))
 store.put(c, 'compliance', {k: dict(by=N[0], at=store.now()) for k in store.RESTRICTED})
 b = json.loads(json.dumps(store.DEFAULTS['booking'])); b['closed'] = [dict(date=str(store.today() + dt.timedelta(i)), reason='Holiday') for i in (20, 30)]; store.put(c, 'booking', b)

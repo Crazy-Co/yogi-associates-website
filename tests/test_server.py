@@ -1,7 +1,7 @@
 """Server tests. Run: python -m unittest tests.test_server    (uses a temporary data folder, never the real one)"""
-import os, sys, io, json, tempfile, shutil, threading, socketserver, time, zipfile, unittest, concurrent.futures as cf, datetime as dt
+import os, re, sys, io, json, tempfile, shutil, threading, socketserver, time, zipfile, unittest, concurrent.futures as cf, datetime as dt
 TMP = tempfile.mkdtemp(prefix='ya-unit-'); os.environ['YA_DATA'] = TMP
-from app import web, store, booking, content, pages
+from app import web, store, booking, content, pages, diary, backup
 JPG = b'\xff\xd8\xff\xe0' + b'0' * 200
 PW = 'correct horse 9'
 
@@ -114,7 +114,7 @@ class T(unittest.TestCase):
         g = s.o.a('content')[1]; d = g['content']; up = s.o.a('upload', JPG)[1]['src']; B = d['brand']; second = d['advocates'][1]
         B.update(logo=up, icon=up, corners='soft', heading='sans', colors=dict(dark='#14271F', light='#F4F2E9', accent='#C2A15C')); second['walk'] = False; d['pictures']['consult'] = dict(src=None, x=10, y=20, zoom=2); d['advocates'][0]['portrait'] = dict(src=up, x=12, y=34, zoom=1.5, size=80)
         c, r = s.o.a('content', dict(content=d, rev=g['rev']), 'PUT'); s.assertEqual(c, 200, r); h = s.o('/?draft=1')[1].decode()
-        for x in ('--navy:#14271F', 'class="logo"', 'object-position:10% 20%;transform:scale(2)', 'object-position:12% 34%;transform:scale(1.5)', '--s:0.8', 's5-indian-plain.jpg', '--r:10px'): s.assertIn(x, h)
+        for x in ('--navy:#14271F', 'class="logo"', 'object-position:10% 20%;transform:scale(2)', 'object-position:12% 34%;transform:scale(1.5)', '--s:0.8', 's5-indian-plain.', '--r:10px'): s.assertIn(x, h)
         scene = json.loads(h.split('id="scene-data">')[1].split('</script>')[0]); s.assertEqual([a['name'] for a in scene['advocates']], [d['advocates'][0]['name']]); s.assertIn(f'id="{second["id"]}"', h); s.assertEqual(scene['logo'], up)
         for bad in (dict(dark='#777777'), dict(accent='#14271F'), dict(dark='red;}'), dict(light=None)):
             g = s.o.a('content')[1]; g['content']['brand']['colors'].update(bad); c, r = s.o.a('content', g, 'PUT'); s.assertEqual(c, 422); s.assertIn('Brand', r['error'])
@@ -135,6 +135,81 @@ class T(unittest.TestCase):
         for x in ('href="/hi/articles?draft=1"', 'href="/hi/', '<h2>देखें</h2>'): s.assertIn(x, H)
         links = s.o.a('content')[1]['content']['links']; s.assertEqual([l['url'] in E for l in links[:3]], [True, True, False]); s.assertEqual(put(lambda F: F['cols'].pop(2))[0], 422, 'the policies stay')
         c = store.connect(); d = store.published(c); d.pop('footer'); d = content.clean(d); s.assertEqual([x['auto'] for x in d['footer']['cols']], ['pages', 'links', 'policies', 'contact']); c.close(); s.o.a('discard', {})
+    def test_menu(s):
+        """The top menu can be ordered, renamed and added to, and everything added in the panel reaches the sitemap by itself."""
+        def put(f): g = s.o.a('content')[1]; f(g['content']); return s.o.a('content', dict(content=g['content'], rev=g['rev']), 'PUT')
+        own = lambda u, n='Own link': dict(auto='', show=True, name=[n, 'अपनी कड़ी'], url=u); top = lambda p='/': re.findall('<a href="([^"]*)">([^<]*)</a>', s.o(p + '?draft=1')[1].decode().split('<nav class="links"')[1].split('</nav>')[0])
+        s.assertEqual([h for h, _ in top()][:2], ['/#top', '/#about'])
+        for bad in ('javascript:alert(1)', '//evil.test', 'example.in'): s.assertEqual(put(lambda d: d['menu']['items'].append(own(bad)))[0], 422, bad)
+        s.assertEqual(put(lambda d: d['menu']['items'].extend([own('/articles')] * 31))[0], 422)
+        def good(d):
+            d['menu']['follow'] = False
+            d['custom'].append(dict(id='section-9', title=['Office holidays', 'अवकाश'], text=['Closed.', ''], image=None, table=None)); d['layout'].append(dict(id='section-9', show=True))
+            I = d['menu']['items']; I.insert(0, I.pop(next(i for i, x in enumerate(I) if x['auto'] == 'contact'))); I[0]['name'] = ['Reach <us>', '']; next(x for x in I if x['auto'] == 'about')['show'] = False
+            I += [dict(auto='section-9', show=True, name=['', ''], url=''), dict(auto='nowhere', show=True, name=['Gone', ''], url=''), own('https://example.in/court'), own('+91 98765 43210', 'Ring')]
+            d['menu']['ask'] = dict(show=True, name=['Book a visit', '']); d['links'].append({**d['links'][0], 'name': ['New court link', ''], 'url': 'https://new.example.in/'})
+        s.assertEqual(put(good)[0], 200); T = top(); s.assertEqual(T[0], ('/#contact', 'Reach &lt;us&gt;')); s.assertIn(('/#section-9', 'Office holidays'), T); s.assertIn(('tel:+919876543210', 'Ring'), T); s.assertIn(('https://example.in/court', 'अपनी कड़ी'), top('/hi/'))
+        s.assertNotIn('/#about', [h for h, _ in T]); s.assertNotIn('Gone', [n for _, n in T]); s.assertIn('Book a visit</a><button class="burger"', s.o('/?draft=1')[1].decode())
+        M = s.o('/sitemap?draft=1')[1].decode().split('class="smap"')[1].split('</main>')[0]
+        for x in ('/#section-9">Office holidays', 'https://new.example.in/">New court link', 'https://example.in/court">Own link'): s.assertIn(x, M)
+        s.assertNotIn('tel:', M); s.assertEqual(len(set(re.findall('href="([^"]*)"', M))), len(re.findall('href="', M)))
+        def hide(d): next(x for x in d['layout'] if x['id'] == 'section-9')['show'] = False; d['menu']['ask']['show'] = False
+        s.assertEqual(put(hide)[0], 200); s.assertNotIn('section-9', str(top())); s.assertNotIn('Office holidays', s.o('/sitemap?draft=1')[1].decode()); s.assertNotIn('Book a visit</a><button', s.o('/?draft=1')[1].decode())
+        def drop(d):
+            I = d['menu']['items']; I += [dict(auto='', show=True, name=['For <clients>', ''], url='/x', list='list', into='list'), dict(auto='', show=True, name=['Empty', ''], url='', list='list-2', into=''), dict(auto='', show=True, name=['Bad', ''], url='', list='<x>', into='')]
+            for x in I:
+                if x['auto'] in ('articles', 'resources'): x['into'] = 'list'
+                if x['auto'] == 'approach': x['into'] = 'nowhere'
+        s.assertEqual(put(drop)[0], 200); h = s.o('/?draft=1')[1].decode(); n = h.split('<nav class="links"')[1].split('</nav>')[0]; D = n.split('<details class="drop" name="top"><summary>For &lt;clients&gt;</summary><div>')[1].split('</details>')[0]
+        s.assertEqual(re.findall('href="([^"]*)"', D), ['/#resources', '/#articles']); s.assertEqual(n.count('<details'), 1); s.assertNotIn('Empty', n); s.assertEqual(n.count('/#articles'), 1); s.assertIn('/#approach', n); s.assertIn('name="side"', h)
+        def hidden(d): next(x for x in d['menu']['items'] if x.get('list') == 'list')['show'] = False
+        s.assertEqual(put(hidden)[0], 200); s.assertNotIn('<details', s.o('/?draft=1')[1].decode().split('<nav class="links"')[1].split('</nav>')[0]); s.assertIn('/#articles', str(top()))
+        c = store.connect(); d = store.published(c); d.pop('menu'); d = content.clean(d); s.assertEqual([x['auto'] for x in d['menu']['items'] if x['show']], ['home', 'about', 'practice', 'approach', 'resources', 'help', 'articles', 'contact']); c.close(); s.o.a('discard', {})
+    def test_own_page(s):
+        """A section can leave the home page and keep a page of its own, and every link follows it."""
+        def put(f): g = s.o.a('content')[1]; f(g['content']); return s.o.a('content', dict(content=g['content'], rev=g['rev']), 'PUT')
+        c = store.connect(); S, first = store.get(c, 'site'), store.published(c); set1 = lambda k, **v: store.put(c, k, {**store.get(c, k), **v})
+        get = lambda p: s.o(p + ('&' if '?' in p else '?') + 'draft=1'); text = lambda p: get(p)[1].decode()
+        r = get('/about'); s.assertEqual((r[0], s.o.head['Location']), (303, '/?draft=1#about')); s.assertEqual(get('/nothing-here')[0], 404)
+        def f(d):
+            d['custom'].append(dict(id='bail', title=['Bail <help>', 'जमानत'], text=['Ask early.', ''], image=None, table=None)); d['layout'].append(dict(id='bail', show=True, page=True)); d['menu']['items'].append(dict(auto='bail', show=True, name=['', ''], url=''))
+            for x in d['layout']:
+                if x['id'] in ('about', 'consult', 'questions', 'help', 'articles', 'resources'): x['page'] = True
+        s.assertEqual(put(f)[0], 200); h = text('/')
+        for i in ('about', 'consult', 'questions', 'help', 'articles', 'resources', 'bail'): s.assertNotIn(f' id="{i}"', h)
+        s.assertIn(' id="practice"', h); s.assertNotIn('href="#consult"', h); s.assertNotIn('#about"', h); s.assertIn('href="/page/bail?draft=1">Bail &lt;help&gt;</a>', h.split('class="links"')[1].split('</nav>')[0]); s.assertIn('<a class="btn gold small" href="/consult?draft=1">', h); s.assertIn('class="more" href="/resources?draft=1"', h)
+        for r in ('', '/hi'):
+            for p in ('/about', '/consult', '/questions', '/resources', '/page/bail'):
+                x = text(r + p); s.assertEqual(x.count('<h1'), 1, p); s.assertIn('class="crumbs', x); s.assertIn(f' id="{p.split("/")[-1]}"', x); s.assertIn('</h1>', x); s.assertNotIn('href="#', x.split('</header>')[1].split('<footer')[0])
+        s.assertIn('href="/consult?draft=1&amp;about=land-or-house"', text('/help/land-or-house')); s.assertIn('id="ask"', text('/consult')); s.assertEqual(get('/bail')[0], 404); s.assertEqual(get('/page/about')[0], 404)
+        M = text('/sitemap').split('class="smap"')[1].split('</main>')[0]; A = re.findall('href="([^"]*)"', M); s.assertEqual(len(set(A)), len(A)); s.assertIn('/page/bail?draft=1', A); s.assertIn('/about?draft=1', A)
+        for x in A:
+            if x.startswith('/') and '#' not in x: s.assertEqual(s.o(x)[0], 200, x)
+        s.o.a('publish', {}); set1('site', live=True, address='https://x.test'); m = s.v('/sitemap.xml')[1].decode()
+        for x in ('/about', '/hi/page/bail', '/consult'): s.assertIn(f'<loc>https://x.test{x}</loc>', m)
+        s.assertNotIn('/questions<', m); s.assertEqual(s.v('/questions')[0], 404); s.assertEqual(s.v('/about')[0], 200) # answers about the law wait for the confirmation
+        set1('compliance', help=dict(by='x', at=1)); q = s.v('/questions')[1].decode(); s.assertIn('"FAQPage"', q); s.assertIn('"BreadcrumbList"', q); s.assertNotIn('"FAQPage"', s.v('/')[1].decode())
+        def g(d): next(x for x in d['layout'] if x['id'] == 'bail').update(show=False)
+        s.assertEqual(put(g)[0], 200); s.assertEqual(get('/page/bail')[0], 404); s.assertNotIn('/page/bail', text('/') + text('/sitemap')); s.assertFalse(next(x for x in s.o.a('content')[1]['content']['layout'] if x['id'] == 'bail')['page'])
+        store.put(c, 'site', S); store.put(c, 'compliance', {}); c.execute('DELETE FROM draft'); c.execute('INSERT INTO versions(body,by_user,at) VALUES(?,?,?)', (json.dumps(first, ensure_ascii=False), 'test', store.now())); c.close()
+    def test_help(s):
+        """Problem pages, urgent numbers, papers, questions and the WhatsApp button: shown, changed in the panel, hidden, and held back on the live website until confirmed."""
+        def put(f): g = s.o.a('content')[1]; f(g['content']); return s.o.a('content', dict(content=g['content'], rev=g['rev']), 'PUT')
+        P = json.load(open('content/help.json', encoding='utf8'))['help']['problems']; s.assertEqual(len(P), 8)
+        both = lambda o: all(x.strip() for x in o) if isinstance(o, list) and len(o) == 2 and all(isinstance(x, str) for x in o) else all(map(both, o.values() if isinstance(o, dict) else o)) if isinstance(o, (list, dict)) else True
+        for p in P: s.assertTrue(both(p), p['id'] + ' in both languages')
+        for r in ('', '/hi'):
+            for x in ('/help', '/urgent', '/papers', *('/help/' + p['id'] for p in P)): s.assertEqual(s.v(r + x)[0], 200, r + x)
+        s.assertEqual(s.v('/help/nothing')[0], 404); h = s.v('/')[1].decode(); s.assertEqual(h.count('href="/help/'), 8); s.assertIn('href="tel:1930"', h); s.assertIn('https://wa.me/919414056579?text=', h); s.assertIn('id="questions"', h); m = s.v('/sitemap')[1].decode(); s.assertIn('/help/online-fraud', m)
+        x = s.v('/help/land-or-house')[1].decode(); s.assertIn('about=land-or-house#consult', x); s.assertIn('house', x.split('wa.me/')[1][:200]); s.assertIn('&quot;land-or-house&quot;: 5', h)
+        bad = lambda f: s.assertEqual(put(f)[0], 422); bad(lambda d: d['contact']['whatsapp'].update(number='12')); bad(lambda d: d['help']['numbers'][0].update(number='javascript:1')); bad(lambda d: d['help']['problems'][1].update(id='legal-notice')); bad(lambda d: d['help']['problems'][1].update(id='a/b'))
+        def f(d): d['contact']['whatsapp']['on'] = False; d['help']['problems'][0].update(title=['A <b>new</b> title', ''], show=True); d['help']['problems'][1]['show'] = False
+        s.assertEqual(put(f)[0], 200); h = s.o('/?draft=1')[1].decode(); s.assertNotIn('wa.me', h); s.assertIn('A &lt;b&gt;new&lt;/b&gt; title', h); s.assertEqual(h.count('href="/help/'), 7); s.assertNotIn('police-or-arrest?', s.o('/sitemap?draft=1')[1].decode())
+        def g(d): next(x for x in d['layout'] if x['id'] == 'help')['show'] = False
+        s.assertEqual(put(g)[0], 200); s.assertEqual(s.o('/help?draft=1')[0], 404); s.o.a('discard', {})
+        c = store.connect(); d = store.published(c); cfg = content.config(c); cfg = {**cfg, 'site': {**cfg['site'], 'live': True}, 'compliance': {}}; v = lambda: pages.Page(d, 'en', cfg); s.assertEqual([v().has('help'), v().has('questions'), v().help_paths()], [False, False, []]); cfg['compliance'] = {'help': 1}; s.assertEqual([v().has('help'), v().has('questions'), len(v().help_paths())], [True, True, 11])
+        for k in ('help',): d.pop(k)
+        d['contact'].pop('whatsapp'); d['layout'] = [x for x in d['layout'] if x['id'] not in ('help', 'questions')]; d = content.clean(d); s.assertEqual([x['id'] for x in d['layout']][:5], ['about', 'practice', 'statistics', 'approach', 'resources']); s.assertEqual(d['layout'][5]['id'], 'help'); c.close()
     def test_older_content(s):
         """Content saved before brands and framing existed still opens, looks the same and can be saved."""
         c = store.connect(); d = store.published(c); [d.pop(k) for k in ('brand', 'pictures')]; up = s.o.a('upload', JPG)[1]['src']; d['advocates'][0].pop('walk', None); d['advocates'][0]['portrait'] = dict(src=up, pos=20); d['articles'][0]['image'] = up
@@ -150,8 +225,25 @@ class T(unittest.TestCase):
         Q[0].update(text=['A real client wrote this.', ''], consent=False); Q[1].update(text=['Another real client.', ''], consent=True)
         def show(live, ok=(), draft=False): p = pages.Page(d, 'en', {**cfg, 'site': {**cfg['site'], 'live': live}, 'compliance': dict.fromkeys(ok, {})}, draft=draft); return p.testimonials() if p.has('testimonials') else ''
         for h in (show(False), show(False, draft=True)): s.assertIn(Q[2]['text'][0], h); s.assertNotIn('real client', h)
-        s.assertEqual(show(True), ''); d['layout'][6]['show'] = True; h = show(True, ['testimonials']); s.assertIn('Another real client', h); s.assertNotIn('A real client wrote', h); s.assertNotIn(Q[2]['text'][0], h)
-        Q.pop(); d['layout'][6]['show'] = False; s.assertEqual(show(False), '')
+        s.assertEqual(show(True), ''); next(x for x in d['layout'] if x['id'] == 'testimonials')['show'] = True; h = show(True, ['testimonials']); s.assertIn('Another real client', h); s.assertNotIn('A real client wrote', h); s.assertNotIn(Q[2]['text'][0], h)
+        Q.pop(); next(x for x in d['layout'] if x['id'] == 'testimonials')['show'] = False; s.assertEqual(show(False), '')
+    def test_sent_twice(s):  # the same form again gets the first answer; a changed form counts as new
+        f = ask(s.slots[0], 60, once='a' * 24); a = s.v('/api/requests', f); b = s.v('/api/requests', f); s.assertEqual((a[0], a), (200, b)); s.assertEqual(len(s.o.a('requests')[1]['requests']), 1)
+        s.assertEqual(s.v('/api/requests', {**f, 'once': 'b' * 24})[0], 422); s.assertEqual(s.v('/api/requests', {**f, 'slot': s.slots[1]})[0], 200); s.assertEqual(s.v('/api/requests', ask(s.slots[2], 61, once='short'))[0], 200)
+        m = dict(name='Test', reach='a@example.com', body='When is the office open?', once='c' * 24)
+        with cf.ThreadPoolExecutor(4) as e: R = list(e.map(lambda i: Client('10.0.0.6', 'site.test')('/api/messages', m), range(4)))
+        s.assertEqual({r[0] for r in R}, {200}); s.assertEqual(len(s.o.a('messages')[1]['messages']), 1)
+        bad = {**m, 'once': 'd' * 24, 'body': ''}; s.assertEqual(s.v('/api/messages', bad)[0], 422); s.assertEqual(s.v('/api/messages', bad)[0], 422)
+    def test_daily_copy(s):
+        c = store.connect(); c.execute("DELETE FROM runs WHERE kind='backup'"); d = tempfile.mkdtemp()
+        try:
+            for bad in ('relative', os.path.join(d, 'missing'), pages.PUB, store.ROOT): s.assertEqual(s.o.a('copies', dict(folder=bad), 'PUT')[0], 422, bad)
+            s.assertEqual(s.v.a('copies')[0], 401); code, r = s.o.a('copies', dict(folder=d), 'PUT'); s.assertEqual((code, r['folder']), (200, d))
+            for i in range(20): open(os.path.join(d, f'website-daily-2020-01-{i + 1:02d}.zip'), 'w').close()
+            open(os.path.join(d, 'my own file.zip'), 'w').close(); diary.tick(); L = sorted(os.listdir(d)); s.assertEqual(len(L), backup.KEEP + 1); s.assertIn('my own file.zip', L); s.assertIn('website-daily-2020-01-20.zip', L)
+            f = os.path.join(d, f'website-daily-{store.today().isoformat()}.zip'); s.assertIn('data/site.db', zipfile.ZipFile(f).namelist()); at = os.stat(f).st_mtime_ns; diary.tick(); s.assertEqual(os.stat(f).st_mtime_ns, at)
+            store.put(c, 'backup', dict(on=True, folder=os.path.join(d, 'gone'))); s.assertFalse(backup.save(c)); s.assertIn('could not be saved', s.o.a('copies')[1]['last']['why'])
+        finally: store.put(c, 'backup', dict(on=True, folder='')); c.close(); shutil.rmtree(d)
     def test_retention(s):
         for i in range(3): s.v('/api/requests', ask(s.slots[i], i + 20))
         R = [r['ref'] for r in s.o.a('requests')[1]['requests']]; c = store.connect(); old = store.now() - 400 * 86400; c.execute('UPDATE requests SET at=? WHERE ref IN (?,?)', (old, *R[:2])); c.execute('UPDATE requests SET slot=? WHERE ref=?', ('2025-01-01T10:30', R[0])); c.execute('UPDATE emails SET at=?', (old,)); store.tidy(c); left = [r['ref'] for r in s.o.a('requests')[1]['requests']]; E = {e['ref'] for e in s.o.a('mail')[1]['emails']}; c.close(); s.assertEqual(sorted(left), sorted(R[1:])); s.assertEqual(E, set(R[1:]))
@@ -196,7 +288,7 @@ class T(unittest.TestCase):
         finally: web.PROXY, web.RENDER = old
     def test_pages(s):
         d = s.o.a('content')[1]['content']
-        for p in ['/', '/privacy', '/terms', '/disclaimer', '/meeting'] + ['/articles/' + a['id'] for a in d['articles']]:
+        for p in ['/', '/sitemap', '/privacy', '/terms', '/disclaimer', '/meeting'] + ['/articles/' + a['id'] for a in d['articles']]:
             for l in ('', '/hi'): c, h = s.v(l + p); s.assertEqual(c, 200, l + p); s.assertIn(b'lang="hi"' if l else b'lang="en"', h[:200])
         s.assertEqual(s.v('/nothing')[0], 404); s.assertEqual(s.v('/hi/nothing')[0], 404); s.assertEqual(s.v('/hi')[0], 308); s.assertEqual(s.v('/', b'x')[0], 405); s.assertEqual(s.v('/css/../../server.py')[0], 404); s.assertEqual(s.o('/admin')[0], 200); s.assertNotIn(b'{{', s.o('/admin')[1])
 

@@ -2,7 +2,7 @@
 import re, json, datetime as dt
 from . import pages, store, chat, diary
 
-SECTIONS = ['about', 'practice', 'statistics', 'approach', 'resources', 'articles', 'testimonials', 'consult', 'contact']
+SECTIONS = ['about', 'help', 'practice', 'statistics', 'approach', 'resources', 'articles', 'testimonials', 'questions', 'consult', 'contact']
 ID = re.compile(r'[a-z0-9][a-z0-9-]{0,59}$')
 
 
@@ -65,7 +65,7 @@ def clean(d):
 
 
 def _clean(d):
-    store.upgrade(d); o = {'brand': brand(d['brand']), 'pictures': {k: picture(d['pictures'].get(k), True) for k in ('practice', 'approach', 'consult', 'contact') if d['pictures'].get(k)}}; s = d['site']; seen = set(SECTIONS) | {'top', 'main', 'menu', 'stage', 'track', 'view', 'ask', 'msg', 'days', 'times', 'sent', 'foot'}
+    store.upgrade(d); o = {'brand': brand(d['brand']), 'pictures': {k: picture(d['pictures'].get(k), True) for k in ('home', 'practice', 'approach', 'consult', 'contact') if d['pictures'].get(k)}}; s = d['site']; seen = set(SECTIONS) | {'top', 'main', 'menu', 'stage', 'track', 'view', 'ask', 'msg', 'days', 'times', 'sent', 'foot'}
     icon = lambda i: i if i in pages.ICON else 'scroll'
     o['site'] = {k: pair(s[k], 'Home page') for k in ('name', 'title', 'tagline', 'headline', 'place', 'intro', 'description')} | {'style': 'classical' if s.get('style') == 'classical' else 'indian'}
     if not o['site']['name'][0].strip(): raise Bad('Home page: the office name is empty')
@@ -75,24 +75,35 @@ def _clean(d):
     for a in few(d['advocates'], 24, 'Advocates'):
         n = pair(a['name'], 'Advocate name', 80)
         if not n[0].strip(): raise Bad('An advocate has no name in English')
-        o['advocates'].append(dict(id=ident(a['id'], 'Advocate', seen), name=n, walk=bool(a.get('walk', True)), designation=pair(a['designation'], n[0]), portrait=picture(a.get('portrait')), short=pair(a['short'], n[0] + ', short introduction', 260), bio=pair(a['bio'], n[0] + ', biography', 3000),
+        o['advocates'].append(dict(id=ident(a['id'], 'Advocate', seen), name=n, show=bool(a.get('show', True)), walk=bool(a.get('walk', True)), designation=pair(a['designation'], n[0]), portrait=picture(a.get('portrait')), short=pair(a['short'], n[0] + ', short introduction', 260), bio=pair(a['bio'], n[0] + ', biography', 3000),
             facts={k: pair(v, n[0]) for k, v in a['facts'].items() if k in ds}, timeline=[dict(year=pair(x['year'], 'Timeline', 20), title=pair(x['title'], 'Timeline', 120), place=pair(x['place'], 'Timeline', 160)) for x in few(a['timeline'], 20, 'Timeline')]))
-    if not o['advocates']: raise Bad('Keep at least one advocate')
-    o['practice'] = [dict(icon=icon(p['icon']), name=pair(p['name'], 'Practice area', 80), text=pair(p['text'], 'Practice area'), matters=[pair(m, 'Practice area', 80) for m in few(p['matters'], 12, 'Matters in one area')]) for p in few(d['practice'], 16, 'Practice areas')]
-    o['principles'] = [dict(name=pair(p['name'], 'Principle', 90), text=pair(p['text'], 'Principle')) for p in few(d['principles'], 12, 'Principles')]
+    if not any(a['show'] for a in o['advocates']): raise Bad('Keep at least one advocate')
+    o['practice'] = [dict(show=bool(p.get('show', True)), icon=icon(p['icon']), name=pair(p['name'], 'Practice area', 80), text=pair(p['text'], 'Practice area'), matters=[pair(m, 'Practice area', 80) for m in few(p['matters'], 12, 'Matters in one area')]) for p in few(d['practice'], 16, 'Practice areas')]
+    o['principles'] = [dict(show=bool(p.get('show', True)), name=pair(p['name'], 'Principle', 90), text=pair(p['text'], 'Principle')) for p in few(d['principles'], 12, 'Principles')]
     o['links'] = []
     for l in few(d['links'], 40, 'Official links'):
         if not pages.weburl(l['url']): raise Bad(f'Official links: "{l["name"][0]}" needs a full address that starts with https://')
-        o['links'].append(dict(icon=icon(l['icon']), name=pair(l['name'], 'Official links', 100), text=pair(l['text'], 'Official links'), url=l['url'].strip()))
+        o['links'].append(dict(show=bool(l.get('show', True)), icon=icon(l['icon']), name=pair(l['name'], 'Official links', 100), text=pair(l['text'], 'Official links'), url=l['url'].strip()))
     ar = set(); o['articles'] = []
     for a in few(d['articles'], 200, 'Articles'):
         dt.date.fromisoformat(a['date'])
         o['articles'].append(dict(id=ident(a['id'], 'Article', ar), show=bool(a.get('show')), title=pair(a['title'], 'Article title', 160), category=pair(a['category'], 'Article category', 60), date=a['date'], reviewer=pair(a.get('reviewer') or '', 'Article reviewer', 80), image=picture(a.get('image')), body=pair(a['body'], 'Article', 40000)))
-    o['figures'] = [dict(value=pair(f['value'], 'Experience figures', 20), label=pair(f['label'], 'Experience figures', 80)) for f in few(d['figures'], 8, 'Experience figures')]
+    o['figures'] = [dict(show=bool(f.get('show', True)), value=pair(f['value'], 'Experience figures', 20), label=pair(f['label'], 'Experience figures', 80)) for f in few(d['figures'], 8, 'Experience figures')]
     o['matters'] = table(d['matters'], 'Experience table')
     o['testimonials'] = [dict(consent=bool(q.get('consent')), text=pair(q['text'], 'Client feedback', 600), name=pair(q['name'], 'Client feedback', 80), category=pair(q['category'], 'Client feedback', 60), date=pair(q['date'], 'Client feedback', 40)) for q in few(d['testimonials'], 40, 'Client feedback')]
     o['custom'] = [dict(id=ident(c['id'], 'Extra section', seen), title=pair(c['title'], 'Extra section', 160), text=pair(c['text'], 'Extra section', 20000), image=picture(c.get('image')), table=table(c['table'], c['title'][0] or 'Extra section') if c.get('table') else None) for c in few(d['custom'], 20, 'Extra sections')]
     C = d['contact']; o['contact'] = dict(address=pair(C['address'], 'Address'), phones=[str(p).strip()[:30] for p in few(C['phones'], 6, 'Telephone numbers') if str(p).strip()], email=str(C['email']).strip()[:120], hours=pair(C['hours'], 'Office hours'), map=str(C.get('map') or '')[:200])
+    W = C['whatsapp']; o['contact']['whatsapp'] = dict(on=bool(W.get('on')), number=str(W.get('number') or '').strip()[:30], text=pair(W['text'], 'WhatsApp, first words', 300))
+    if W.get('on') and not pages.wa(o['contact']['whatsapp']['number']): raise Bad('Contact: the WhatsApp number needs 10 digits, or the country code and the number')
+    H = d['help']; hs = set(); lines = lambda A, what: [pair(x, what, 300) for x in few(A, 20, what)]; o['help'] = dict(problems=[], numbers=[], always=lines(H['always'], 'Papers for every meeting'))
+    for p in few(H['problems'], 40, 'Common problems'):
+        n = pair(p['title'], 'Common problems', 100)
+        if not n[0].strip(): raise Bad('A common problem has no title in English')
+        o['help']['problems'].append(dict(id=ident(p['id'], n[0], hs), show=bool(p.get('show')), icon=icon(p.get('icon')), subject=str(p.get('subject') or '')[:80], title=n, lead=pair(p['lead'], n[0], 300), first=lines(p['first'], n[0] + ', do this first'), papers=lines(p['papers'], n[0] + ', papers'), next=pair(p['next'], n[0], 6000)))
+    for x in few(H['numbers'], 8, 'Urgent numbers'):
+        if str(x['number']).strip() and not re.fullmatch(r'\+?[\d -]{2,20}', str(x['number']).strip()): raise Bad(f'Urgent numbers: "{x["number"]}" is not a telephone number')
+        o['help']['numbers'].append(dict(number=str(x['number']).strip(), name=pair(x['name'], 'Urgent numbers', 60), text=pair(x['text'], 'Urgent numbers', 300)))
+    o['help']['questions'] = [dict(show=bool(x.get('show', True)), q=pair(x['q'], 'Common questions', 200), a=pair(x['a'], 'Common questions', 2000)) for x in few(H['questions'], 40, 'Common questions')]
     o['notices'] = {k: pair(d['notices'][k], 'Notices', 20000) for k in ('form', 'disclaimer', 'conduct', 'privacy', 'terms')}
     F = d['footer']; fs = set(); o['footer'] = dict(text=pair(F['text'], 'Footer'), rights=pair(F['rights'], 'Footer', 200), cols=[])
     for x in few(F['cols'], 8, 'Footer columns'):
@@ -105,12 +116,40 @@ def _clean(d):
     if not any(x['auto'] == 'policies' for x in o['footer']['cols']): raise Bad('Footer: keep the column with the policies')
     ok = SECTIONS + [c['id'] for c in o['custom']]; lay = []
     for x in d['layout']:
-        if x['id'] in ok and x['id'] not in [y['id'] for y in lay]: lay.append(dict(id=x['id'], show=bool(x.get('show'))))
-    o['layout'] = lay + [dict(id=i, show=False) for i in ok if i not in [y['id'] for y in lay]]
+        if x['id'] in ok and x['id'] not in [y['id'] for y in lay]: lay.append(dict(id=x['id'], show=bool(x.get('show')), page=bool(x.get('show') and x.get('page'))))
+    o['layout'] = lay + [dict(id=i, show=False, page=False) for i in ok if i not in [y['id'] for y in lay]]
+    o['extras'] = {k: bool(d['extras'].get(k, True)) for k in store.EXTRAS}; o['words'] = {}
+    for k, v in d['words'].items():
+        if k not in pages.UI: continue
+        v = [x.strip() for x in pair(v, 'Words on buttons', 300)]
+        for x, usual in zip(v, pages.UI[k]):
+            if x and (x.count('{}') != usual.count('{}') or re.search(r'[{}]', x.replace('{}', ''))): raise Bad(f'Words on buttons: keep the sign {{}} in "{usual}". The number or name is filled in there' if '{}' in usual else f'Words on buttons: please leave out {{ and }} in "{usual}"')
+        if any(v): o['words'][k] = v
+    o['react'] = {k: bool(d['react'].get(k)) for k in ('like', 'share')}
+    M = d['menu']; items = []; own = 0; lists = {str(x.get('list')) for x in few(M['items'], 80, 'Top menu') if re.fullmatch(r'[a-z0-9-]{1,40}', str(x.get('list') or ''))}; used = set(); left = ['home'] + ok   # a removed section leaves the menu; a new one waits in it, hidden
+    for x in M['items']:
+        auto = x.get('auto') or ''
+        if auto and auto not in left: continue
+        head = x.get('list') if not auto and x.get('list') in lists - used else ''; used.add(head)
+        x = dict(auto=auto, show=bool(x.get('show')), name=pair(x['name'], 'Top menu', 40), list=head, into=x.get('into') if not head and x.get('into') in lists else '', url='' if auto or head else str(x.get('url') or '').strip()[:500])
+        if auto: left.remove(auto)
+        elif not head:
+            own += 1
+            if own > 30: raise Bad('Top menu: please keep to 30 links of your own')
+            if x['url'] and not pages.address(x['url']): raise Bad(f'Top menu: "{x["name"][0] or x["url"]}" needs an address such as https://example.in, /articles, an email address or a telephone number')
+        items.append(x)
+    o['menu'] = dict(items=items + [dict(auto=k, show=False, name=['', ''], list='', into='', url='') for k in left], follow=bool(M.get('follow', True)), ask=dict(show=bool(M['ask'].get('show')), name=pair(M['ask']['name'], 'Top menu', 40)))
+    return store.in_order(o)
+
+
+def reactions(c):
+    """How many devices liked and shared each article: {article: {'like': 3, 'share': 1}}."""
+    o = {}
+    for r in c.execute('SELECT article, kind, COUNT(*) n FROM reactions GROUP BY article, kind'): o.setdefault(r['article'], {})[r['kind']] = r['n']
     return o
 
 
-def config(c): return {'cases': bool(diary.status_on(c))} | {k: store.get(c, k) for k in ('site', 'booking', 'compliance', 'search', 'news')} | {'google': bool(store.get(c, 'google')['refresh']), 'chat': bool(store.get(c, 'chat')['on'])}
+def config(c): return {'reactions': reactions(c), 'cases': bool(diary.status_on(c))} | {k: store.get(c, k) for k in ('site', 'booking', 'compliance', 'search', 'news')} | {'google': bool(store.get(c, 'google')['refresh']), 'chat': bool(store.get(c, 'chat')['on'])}
 
 
 def try_all(d, cfg):
@@ -118,7 +157,9 @@ def try_all(d, cfg):
     for L in ('en', 'hi'):
         p = pages.Page(d, L, cfg, draft=True, every=True); p.homepage()
         for a in d['articles']: p.article(a['id'])
-        p.article_list()
+        p.article_list(); p.sitemap(); p.help_list(); p.urgent(); p.papers()
+        for x in d['help']['problems']: p.problem(x['id'])
+        for x in d['layout']: p.section(x['id'])
         for k in ('privacy', 'terms', 'disclaimer'): p.notice(k)
 
 
@@ -127,7 +168,7 @@ SAMPLE = re.compile(r'\bsample\b|नमूना|R/0000|\bdraft for the advocate
 
 def samples(d):
     """Where sample wording is still in the text: [(section, words)]."""
-    names = dict(site='Home page', headings='Section titles', details='Advocates', advocates='Advocates', practice='Practice areas', principles='Our values', links='Useful links', articles='Articles', figures='Experience', matters='Experience', testimonials='Client reviews', custom='Extra sections', contact='Contact', notices='Policies', footer='Footer')
+    names = dict(site='Home page', headings='Section titles', details='Advocates', advocates='Advocates', practice='Practice areas', principles='Our values', links='Useful links', articles='Articles', figures='Experience', matters='Experience', testimonials='Client reviews', custom='Extra sections', contact='Contact', notices='Policies', footer='Footer', menu='Top menu', help='Common problems')
     shown = {x['id'] for x in d['layout'] if x['show']}; out = []
     def walk(o, k):
         if isinstance(o, dict): [walk(v, k) for v in o.values()]
@@ -157,7 +198,7 @@ def checks(c, d, secure):
     add(not sm, True, 'Replace the sample details with your real ones', 'advocates', 'Still in: ' + ', '.join(sorted({a for a, _ in sm})))
     add(S['privacy_reviewed'], True, 'An advocate has read the policies', 'notices')
     add(S['address'].startswith('https://'), True, 'Enter your website address, starting with https://', 'launch')
-    miss = [a['name'][0] for a in d['advocates'] if not a['portrait']]; add(not miss, False, 'Add a photo of each advocate', 'photos', ', '.join(miss))
+    miss = [a['name'][0] for a in d['advocates'] if a['show'] and not a['portrait']]; add(not miss, False, 'Add a photo of each advocate', 'photos', ', '.join(miss))
     n = untranslated(d); add(not n, False, 'Hindi is ready everywhere', 'hindi', f'{n} left' if n else '')
     for k, t in (('practice', 'practice areas'), ('statistics', 'experience numbers'), ('testimonials', 'client reviews')):
         if L.get(k): add(k in ok, False, f'Confirm that the {t} may be shown under the Bar Council rules. Visitors do not see them until then', 'launch')
@@ -166,7 +207,7 @@ def checks(c, d, secure):
     return out
 
 
-PAGE = dict(site='home', details='about', advocates='about', practice='practice', principles='approach', links='resources', articles='articles', figures='statistics', matters='statistics', testimonials='testimonials', contact='contact', notices='notices', footer='footer')
+PAGE = dict(site='home', details='about', advocates='about', practice='practice', principles='approach', links='resources', articles='articles', figures='statistics', matters='statistics', testimonials='testimonials', contact='contact', notices='notices', footer='footer', menu='menu', help='help')
 
 
 def needs(c, d, secure):
@@ -181,16 +222,16 @@ def needs(c, d, secure):
         if k == 'headings': [walk(x, p) for p, x in v.items()]
         elif k == 'custom': [walk(x, x['id']) for x in v]
         elif k in PAGE and (PAGE[k] not in ('statistics', 'testimonials') or PAGE[k] in shown): walk(v, PAGE[k])
-    for p in ['home', *(x['id'] for x in d['layout']), 'footer', 'notices']:
+    for p in ['home', 'menu', *(x['id'] for x in d['layout']), 'footer', 'notices']:
         if n.get(p): add(p, 'One box still has sample details.' if n[p] == 1 else f'{n[p]} boxes still have sample details.', True, show=True)
     if not any(n.values()) and samples(store.published(c)): add('home', 'Your real details are saved. Press Publish to show them.', True)
     K = d['contact']; gone = [t for t, v in (('the address', K['address'][0]), ('a telephone number', any(K['phones'])), ('the email address', K['email'])) if not v]
     if gone: add('contact', f"Enter {' and '.join(gone)}.")
-    miss = [a['name'][0] for a in d['advocates'] if not a['portrait']]
+    miss = [a['name'][0] for a in d['advocates'] if a['show'] and not a['portrait']]
     if miss: add('about', 'Photo missing: ' + ', '.join(miss) + '.', to='content/about/2')
     if not S['privacy_reviewed']: add('notices', 'An advocate has to approve the policies.', True, 'launch')
     if not S['address'].startswith('https://'): add('launch', 'Enter your website address.', True)
-    for k in ('practice', 'statistics', 'testimonials'):
+    for k in ('practice', 'help', 'statistics', 'testimonials'):
         if k in shown and k not in ok: add(k, 'Visitors do not see this until it is confirmed under the Bar Council rules.', to='launch')
     if not (m['host'] and m['sender']): add('email', 'Connect your email, so that clients get replies.')
     left = untranslated(d)

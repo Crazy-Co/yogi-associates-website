@@ -1,6 +1,6 @@
 """The case diary: cases, dates, results, who sees what, the evening list of hearings, and the page where clients look up their date."""
 import re, json, sqlite3, threading, traceback, datetime as dt
-from . import store, staff, booking, mail, chat, ecourts, sheet
+from . import store, staff, booking, mail, chat, ecourts, sheet, backup
 
 TEXT = dict(number=80, court=160, petitioner=200, respondent=200, side=20, subject=160, stage=160, judge=200, client=80, notes=8000)
 LIST = 'id,cnr,number,court,petitioner,respondent,side,subject,status,stage,next,next_by,court_next,last,judge,client,archived,gone,checked'
@@ -379,7 +379,7 @@ def tick():
     c = store.connect()
     try:
         now = dt.datetime.now(store.IST); base = store.get(c, 'site')['address'].rstrip('/')
-        for f in (lambda: evening(c, now, base), lambda: weekly(c, now)):
+        for f in (lambda: evening(c, now, base), lambda: weekly(c, now), lambda: backup.daily(c, claim, finish)):
             try: f()
             except Exception: traceback.print_exc()
     finally: c.close()

@@ -14,21 +14,34 @@
     msgok: ['Your message is with the office.', 'आपका संदेश कार्यालय को मिल गया है।'], sending: ['Sending', 'भेजा जा रहा है'], news: ['Thank you. Open the email we send you and confirm your address.', 'धन्यवाद। हमारा ईमेल खोलकर अपने पते की पुष्टि करें।'], join: ['Join the video call', 'वीडियो कॉल से जुड़ें'],
     nocase: ['No case matches these details. Check the case number and mobile number, or call the office.', 'इस जानकारी से कोई मामला नहीं मिला। मामला संख्या और मोबाइल नंबर जाँचें, या कार्यालय को फ़ोन करें।'], cno: ['Case number', 'मामला संख्या'], cnext: ['Next date', 'अगली तारीख'], cnone: ['No date is noted yet. Please call the office.', 'अभी कोई तारीख दर्ज नहीं है। कृपया कार्यालय को फ़ोन करें।'], cdone: ['This case is decided. Please call the office for details.', 'इस मामले का निर्णय हो चुका है। जानकारी के लिए कार्यालय को फ़ोन करें।'], court: ['Court', 'न्यायालय'], stage: ['Listed for', 'किसलिए सूचीबद्ध'], upd: ['Last updated', 'अंतिम अद्यतन'], otherc: ['Check another case', 'दूसरा मामला देखें'], cfill: ['Enter the case number and your mobile number.', 'मामला संख्या और अपना मोबाइल नंबर लिखें।'],
     parts: ['Sections', 'अनुभाग'], walk: ['Start', 'आरंभ'],
-    keepT: ['Save it for later', 'बाद के लिए सहेजें'], asPic: ['Save as picture', 'चित्र के रूप में सहेजें'], onWa: ['Send on WhatsApp', 'WhatsApp पर भेजें'], share: ['Share', 'साझा करें'], here: ['Save on this device', 'इस डिवाइस पर सहेजें'], isHere: ['Saved on this device', 'इस डिवाइस पर सहेजा गया'], hereP: ['Next time, open “Check my meeting” on this device to see the answer. Use this only on your own phone or computer.', 'अगली बार इसी डिवाइस पर “मेरी मुलाकात देखें” खोलें और उत्तर देखें। यह केवल अपने फ़ोन या कंप्यूटर पर करें।'], forget: ['Remove', 'हटाएँ'], more: ['Check another request', 'दूसरा अनुरोध देखें'], req: ['Meeting request', 'मुलाकात का अनुरोध'], notYet: ['Not confirmed until the office replies.', 'कार्यालय के उत्तर तक यह पक्की नहीं है।'], checkAt: ['Check it here', 'यहाँ देखें'], picok: ['The picture is saved.', 'चित्र सहेज लिया गया है।']
+    keepT: ['Save it for later', 'बाद के लिए सहेजें'], asPic: ['Save as picture', 'चित्र के रूप में सहेजें'], onWa: ['Send on WhatsApp', 'WhatsApp पर भेजें'], share: ['Share', 'साझा करें'], here: ['Save on this device', 'इस डिवाइस पर सहेजें'], isHere: ['Saved on this device', 'इस डिवाइस पर सहेजा गया'], hereP: ['Next time, open “Check my meeting” on this device to see the answer. Use this only on your own phone or computer.', 'अगली बार इसी डिवाइस पर “मेरी मुलाकात देखें” खोलें और उत्तर देखें। यह केवल अपने फ़ोन या कंप्यूटर पर करें।'], forget: ['Remove', 'हटाएँ'], more: ['Check another request', 'दूसरा अनुरोध देखें'], req: ['Meeting request', 'मुलाकात का अनुरोध'], notYet: ['Not confirmed until the office replies.', 'कार्यालय के उत्तर तक यह पक्की नहीं है।'], checkAt: ['Check it here', 'यहाँ देखें'], picok: ['The picture is saved.', 'चित्र सहेज लिया गया है।'], copied: ['The link is copied.', 'लिंक कॉपी हो गया है।'], thanks: ['Thank you.', 'धन्यवाद।']
   }, w = k => (W[k] || W.fail)[L];
-  const api = async (path, body) => { let r; try { r = await fetch('/api/' + path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {}); } catch { throw { error: 'fail' }; } let j = {}; try { j = await r.json(); } catch {} if (!r.ok) throw j; return j; };
+  // a form carries a number of its own, so when the connection breaks it can be sent again without being saved twice
+  const mark1 = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), x => x.toString(16).padStart(2, '0')).join('');
+  const api = async (path, body) => { let r; const go = () => fetch('/api/' + path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {}); try { r = await go(); } catch { try { if (!body?.once) throw 0; await new Promise(r => setTimeout(r, 1500)); r = await go(); } catch { throw { error: 'fail' }; } } let j = {}; try { j = await r.json(); } catch {} if (!r.ok) throw j; return j; };
   const el = (t, a = {}, ...kids) => { const e = document.createElement(t); for (const k in a) k in e && k !== 'list' ? e[k] = a[k] : e.setAttribute(k, a[k]); e.append(...kids); return e; };
+
+  // the office signs under what was sent
+  const signed = ms => { const p = el('span', { className: 'signed', textContent: $('.fbrand .serif')?.textContent || '' }); p.setAttribute('aria-hidden', 'true'); p.style.visibility = calm.matches || !window.ink || !(!/\bink\b/.test(document.documentElement.dataset.off || '')) ? '' : 'hidden'; if (p.style.visibility) setTimeout(() => { p.style.visibility = ''; ink(p, { pace: 105, flow: .7, stroke: true, keep: true }); }, ms); return p; };
 
   // ---------- header and menu ----------
   const bar = $('.bar'), track = $('#track'), menu = $('#menu'), burger = $('.burger');
   const solid = () => bar.classList.toggle('solid', !track || scrollY > track.offsetTop + track.offsetHeight - innerHeight * .9); solid(); addEventListener('scroll', solid, { passive: true }); document.addEventListener('walk', solid);
   const name0 = burger.getAttribute('aria-label'), lines = $('path', burger).getAttribute('d');
-  const setMenu = o => { menu.style.top = bar.getBoundingClientRect().bottom + 'px'; menu.hidden = !o; burger.setAttribute('aria-expanded', o); burger.setAttribute('aria-label', o ? burger.dataset.close : name0); $('path', burger).setAttribute('d', o ? 'M6 6l12 12M18 6L6 18' : lines); root.classList.toggle('locked', o); root.classList.toggle('menuopen', o); if (o) $('a', menu).focus(); };
+  const setMenu = o => { menu.style.top = bar.getBoundingClientRect().bottom + 'px'; menu.hidden = !o; burger.setAttribute('aria-expanded', o); burger.setAttribute('aria-label', o ? burger.dataset.close : name0); $('path', burger).setAttribute('d', o ? 'M6 6l12 12M18 6L6 18' : lines); root.classList.toggle('locked', o); root.classList.toggle('menuopen', o); if (o) $('nav a,nav summary', menu).focus(); };
   burger.onclick = () => setMenu(menu.hidden); menu.addEventListener('click', e => e.target.closest('a') && setMenu(false));
   addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { setMenu(false); burger.focus(); } }); matchMedia('(min-width:1181px)').addEventListener('change', () => setMenu(false));
+  // a menu with more names than the bar can hold gives way to the menu button
+  const fits = () => { bar.classList.remove('tight'); const B = $('.brand', bar), L = $('.links', bar), T = $('.tools', bar), name = $('span', B); if (!L.offsetWidth) return; const r = document.createRange(); r.selectNodeContents(name); const lines = name.classList.contains('vh') ? 1 : r.getBoundingClientRect().height / parseFloat(getComputedStyle(name).lineHeight); bar.classList.toggle('tight', T.getBoundingClientRect().right > innerWidth - 8 || B.scrollWidth > B.clientWidth + 1 || B.getBoundingClientRect().right > L.getBoundingClientRect().left || lines > 2.4); if (!menu.hidden && !bar.classList.contains('tight') && innerWidth > 1180) setMenu(false); };
+  // drop-down lists: a press opens them, a mouse only has to point; Escape, a press elsewhere and a chosen link close them
+  const drops = $$('.links .drop'), shut = not => drops.forEach(d => { if (d !== not) d.open = false; }), fine = matchMedia('(hover:hover) and (pointer:fine)');
+  for (const d of drops) { let t; const s = $('summary', d); d.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && fine.matches) { clearTimeout(t); shut(d); d.open = true; } }); d.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') t = setTimeout(() => { if (!d.contains(document.activeElement) || document.activeElement === s) d.open = false; }, 220); }); s.addEventListener('click', e => { if (e.detail && fine.matches && d.open) e.preventDefault(); });
+    d.addEventListener('toggle', () => { const b = $('div', d); b.classList.toggle('left', d.open && b.getBoundingClientRect().left + b.offsetWidth > innerWidth - 8); }); d.addEventListener('focusout', e => { if (e.relatedTarget && !d.contains(e.relatedTarget)) d.open = false; }); }
+  if (drops.length) { document.addEventListener('click', e => { const a = e.target.closest('.drop a'); shut(a ? null : e.target.closest('.drop')); }); addEventListener('keydown', e => { if (e.key === 'Escape') { const d = drops.find(d => d.open); if (d) { d.open = false; $('summary', d).focus(); } } }); }
+  fits(); addEventListener('resize', fits); document.fonts?.ready.then(fits);
   // how far down the page is: a line across the top, and on the home page a dot for each section
   const line = el('div', { className: 'gone', 'aria-hidden': 'true' }), parts = track || $$('main>section').length > 2 ? $$('main>section[id]') : [], names = s => $(`.links a[href$="#${s.id}"]`)?.textContent || $('h1,h2', s)?.textContent || '';
-  const dot = (id, name) => el('a', { href: '#' + id }, el('i'), el('span', { textContent: name })), dots = parts.length > 1 && el('nav', { className: 'dots', 'aria-label': w('parts') }, ...track ? [dot('top', w('walk'))] : [], ...parts.map(s => dot(s.id, names(s))));
+  const dot = (id, name) => el('a', { href: '#' + id }, el('i'), el('span', { textContent: name })), dots = parts.length > 1 && !/\bdots\b/.test(document.documentElement.dataset.off || '') && el('nav', { className: 'dots', 'aria-label': w('parts') }, ...track ? [dot('top', w('walk'))] : [], ...parts.map(s => dot(s.id, names(s))));
   document.body.append(line, ...dots ? [dots] : []); let due = 0;
   const far = () => { due = 0; const max = root.scrollHeight - innerHeight; line.style.transform = `scaleX(${max > 0 ? Math.min(1, scrollY / max) : 0})`; if (!dots) return;
     const k = scrollY >= max - 2 ? parts.length - 1 : parts.findLastIndex(s => s.getBoundingClientRect().top < innerHeight * .45); dots.classList.toggle('off', !!track && (k < 0 || scrollY < 9)); [...dots.children].forEach((a, i) => i === k + (track ? 1 : 0) ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')); };
@@ -44,8 +57,17 @@
 
   // ---------- advocates, principles, feedback ----------
   const tabs = $$('[role=tab]'), pick = (t, focus) => { tabs.forEach(b => { const on = b === t; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; $('#' + b.getAttribute('aria-controls')).hidden = !on; }); if (focus) t.focus(); };
+  // the section keeps the height of the longest profile, so the names do not move when another one is chosen
+  const even = () => { const w = $('#about .wrap'), P = tabs.map(b => $('#' + b.getAttribute('aria-controls'))); if (P.length < 2 || !w) return; w.style.minHeight = ''; if (innerWidth < 700) return; const was = P.map(p => p.hidden); w.style.minHeight = Math.ceil(Math.max(...P.map(p => { P.forEach(x => x.hidden = x !== p); return w.getBoundingClientRect().height; }))) + 'px'; P.forEach((p, i) => p.hidden = was[i]); };
+  document.fonts.ready.then(even); let wide = innerWidth; addEventListener('resize', () => { if (innerWidth !== wide) { wide = innerWidth; even(); } });
   if (tabs.length) { pick(tabs[0]); tabs.forEach((t, i) => { t.onclick = () => pick(t); t.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); pick(tabs[(i + d + tabs.length) % tabs.length], true); } }; }); }
   // ---------- practice areas: the list keeps room for its tallest entry, so opening and closing moves nothing; the picture gets the space that is left ----------
+  // common questions: on a computer one answer always stays open beside the list
+  const faq = $$('.faq details'), beside = matchMedia('(min-width:1000px)');
+  faq.forEach(d => $('summary', d).addEventListener('click', e => { if (beside.matches) { if (d.open) e.preventDefault(); return; }
+    const was = d.getBoundingClientRect().top; requestAnimationFrame(() => { const gone = d.getBoundingClientRect().top - was; if (Math.abs(gone) > 1) scrollBy({ top: gone, behavior: 'instant' }); }); })); // on a phone the pressed question stays under the finger when another one closes
+  if (faq.length) beside.addEventListener('change', () => { if (beside.matches && !faq.some(d => d.open)) faq[0].open = true; });
+
   const law = $('#practice'); if (law && $('.list details', law)) {
     const list = $('.list', law), D = $$('details', list), mask = $('.mask', law), wrap = $('.wrap', law), px = v => parseFloat(v) || 0, high = e => e.getBoundingClientRect().height, probe = css => { const d = el('div'); d.style.cssText = 'position:absolute;visibility:hidden;' + css; return d; }; let was = '';
     const room = () => { const s = probe('height:100svh;top:0'); document.body.append(s); const h = high(s) || innerHeight; s.remove(); const q = $('.quick'), low = q && innerWidth <= 700 ? 64 : 0; return h - bar.offsetHeight - low; };
@@ -53,12 +75,13 @@
       const p = probe('left:0;right:0;top:0'); p.append(...D.map(d => { const c = $('.inner', d).cloneNode(true); return c; })); list.append(p); const tallest = Math.ceil(Math.max(...[...p.children].map(high))); p.remove();
       const beside = matchMedia('(min-width:1000px)').matches, S = getComputedStyle(wrap), space = room() - px(S.paddingTop) - px(S.paddingBottom) - (beside ? 0 : high($('.sechead', law)) + px(getComputedStyle(wrap).rowGap)), least = matchMedia('(pointer:fine)').matches ? 36 : 44;
       list.style.setProperty('--row', Math.max(least, Math.min(58, Math.max(least, innerHeight * .064), Math.floor((space - tallest - 1) / D.length) - 1)) + 'px');
-      const need = Math.ceil(D.reduce((n, d) => n + high($('summary', d)) + 1, 1) + tallest); list.style.minHeight = need + 'px';
+      const names = Math.ceil(D.reduce((n, d) => n + high($('summary', d)) + 1, 1)), need = names + tallest; list.style.minHeight = need + 'px'; list.style.setProperty('--names', names + 'px'); list.classList.add('fixed'); // on a computer the text has its place below the names, so no name moves
       const left = space - need - px(getComputedStyle(mask).marginTop); mask.hidden = !beside && left < 70; mask.style.height = beside ? '' : Math.min(240, Math.floor(left)) + 'px';
     };
     const again = () => { const k = innerWidth + '|' + (innerWidth > 999 ? innerHeight : innerWidth > innerHeight); if (k !== was) { was = k; fit(); } }; again(); addEventListener('resize', again); document.fonts?.ready.then(fit);
+    for (const d of D) $('summary', d).addEventListener('click', e => { if (beside.matches && d.open) e.preventDefault(); }); beside.addEventListener('change', () => { if (beside.matches && !D.some(d => d.open)) D[0].open = true; });
     // on a small screen the pressed entry stays in sight when the one above it closes
-    for (const d of D) $('summary', d).addEventListener('click', () => requestAnimationFrame(() => { if (!d.open) return; const top = bar.offsetHeight + 6, a = d.getBoundingClientRect(), end = top + room() - 12, by = a.top < top ? a.top - top : a.bottom > end ? Math.min(a.bottom - end, a.top - top) : 0; if (Math.abs(by) > 1) scrollBy({ top: by, behavior: calm.matches ? 'auto' : 'smooth' }); }));
+    for (const d of D) $('summary', d).addEventListener('click', () => { const was = d.getBoundingClientRect().top; requestAnimationFrame(() => { const gone = d.getBoundingClientRect().top - was; if (innerWidth < 1000 && Math.abs(gone) > 1) scrollBy({ top: gone, behavior: 'instant' }); /* the pressed line stays under the finger when another one closes */ if (!d.open) return; const top = bar.offsetHeight + 6, a = d.getBoundingClientRect(), end = top + room() - 12, by = a.top < top ? a.top - top : a.bottom > end ? Math.min(a.bottom - end, a.top - top) : 0; if (Math.abs(by) > 1) scrollBy({ top: by, behavior: calm.matches ? 'auto' : 'smooth' }); }); });
   }
   // the card follows the mouse, the keyboard and a tap; every text shares one cell, so the card never changes size under the mouse
   const say = $('.say div'); if (say) { let t; const B = $$('.principles button'), P = B.map(b => { const p = document.createElement('p'); p.textContent = b.nextElementSibling.textContent; say.append(p); return p; }), set = n => { clearTimeout(t); if (P[n].className) return; B.forEach((b, i) => { b.setAttribute('aria-pressed', i === n); P[i].className = i === n ? 'in' : ''; }); }; B.forEach((b, i) => { b.onclick = b.onfocus = () => set(i); b.onpointerenter = e => { clearTimeout(t); if (e.pointerType === 'mouse') t = setTimeout(set, 70, i); }; b.onpointerleave = () => clearTimeout(t); }); if (B[0]) set(0); }
@@ -84,7 +107,7 @@
     $$('button', arrows).forEach(b => b.onclick = () => { let k = aim ?? at(); k += home(k); aim = k + +b.dataset.go; row.scrollTo({ left: aim * pace(), behavior: calm.matches ? 'instant' : 'smooth' }); });
   }
 
-  $$('.bio').forEach(p => { if (p.textContent.length < 330) return; p.classList.add('short'); const b = el('button', { type: 'button', className: 'textbtn', textContent: p.dataset.more, onclick: () => { const s = p.classList.toggle('short'); b.textContent = s ? p.dataset.more : p.dataset.less; b.setAttribute('aria-expanded', !s); } }); b.setAttribute('aria-expanded', 'false'); p.after(b); });
+  $$('.bio').forEach(p => { if (p.textContent.length < 330) return; p.classList.add('short'); const b = el('button', { type: 'button', className: 'textbtn', textContent: p.dataset.more, onclick: () => { const was = b.getBoundingClientRect().top, s = p.classList.toggle('short'); b.textContent = s ? p.dataset.more : p.dataset.less; b.setAttribute('aria-expanded', !s); if (s) scrollBy({ top: b.getBoundingClientRect().top - was, behavior: 'instant' }); } }); b.setAttribute('aria-expanded', 'false'); p.after(b); });
   const ma = $('#morearticles'); if (ma) ma.onclick = () => { ma.parentElement.classList.add('all'); $('.later', ma.parentElement).focus(); };
 
   // ---------- one section for each turn of the wheel ----------
@@ -106,6 +129,9 @@
     }, { passive: false });
   }
 
+  // ---------- a short note at the foot of the screen: nothing on the page moves ----------
+  let noteT; const tell = text => { $('.note-pop')?.remove(); clearTimeout(noteT); const n = el('p', { className: 'note-pop', role: 'status' }); document.body.append(n); n.textContent = text; noteT = setTimeout(() => n.remove(), 6500); };
+
   // ---------- forms ----------
   const error = (id, k) => { const e = document.getElementById(id); if (!e) return; e.hidden = !k; e.textContent = k ? w(k) : ''; const f = $(`[aria-describedby="${id}"]`); if (f) k ? f.setAttribute('aria-invalid', 'true') : f.removeAttribute('aria-invalid'); };
   const busy = (b, on) => { if (on) { b.dataset.t = b.textContent; b.textContent = w('sending'); } else b.textContent = b.dataset.t; b.disabled = on; };
@@ -116,7 +142,7 @@
 
   const ask = $('#ask');
   if (ask) {
-    let days = {}, day = null, time = null, y, m, asked = false;
+    let days = {}, day = null, time = null, y, m, asked = false, mine = mark1();
     const daysEl = $('#days'), timesEl = $('#times'), heads = L ? ['सोम', 'मंगल', 'बुध', 'गुरु', 'शुक्र', 'शनि', 'रवि'] : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     const iso = (y, m, d) => `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
     function draw() {
@@ -133,12 +159,15 @@
     const once = () => { if (!asked) { asked = true; fetchDays(); } }; 'IntersectionObserver' in window ? new IntersectionObserver((E, o) => { if (E.some(e => e.isIntersecting)) { o.disconnect(); once(); } }, { rootMargin: '800px' }).observe(ask) : once();
     $('#pm').onclick = () => { if (--m < 0) { m = 11; y--; } draw(); }; $('#nm').onclick = () => { if (++m > 11) { m = 0; y++; } draw(); };
     ask.onsubmit = async e => {
-      e.preventDefault(); const f = Object.fromEntries(new FormData(ask)); f.ok = ask.elements.ok.checked; f.page_lang = L ? 'hi' : 'en'; f.slot = day && time ? `${day}T${time}` : '';
+      e.preventDefault(); const room = ask.parentElement.getBoundingClientRect().height, f = Object.fromEntries(new FormData(ask)); f.ok = ask.elements.ok.checked; f.page_lang = L ? 'hi' : 'en'; f.slot = day && time ? `${day}T${time}` : '';
       const E = {}; if (!time) E.slot = 'pick'; if (f.name.trim().length < 2) E.name = 'name'; if (!/^(\+?91|0)?[6-9]\d{9}$/.test(f.phone.replace(/[\s().-]/g, ''))) E.phone = 'phone'; if (!/^[^@\s]+@[^@\s]+\.[^@\s.]{2,}$/.test(f.email.trim())) E.email = 'email'; if (!f.ok) E.ok = 'ok';
       const mark = E => { ['slot', 'name', 'phone', 'email', 'ok', 'form'].forEach(k => error('e-' + k, E[k])); if (E.slot || E.form && !time) step(1); const k = ['slot', 'name', 'phone', 'email', 'ok'].find(k => E[k]); if (k) (k === 'slot' ? $('button:not(:disabled)', timesEl) || $('button:not(:disabled)', daysEl) : ask.elements[k])?.focus(); };
       mark(E); if (Object.keys(E).length) return;
       const b = $('button.wide', ask); busy(b, true);
-      try { const r = await api('requests', f), s = $('#sent'); s.replaceChildren(el('h2', { textContent: w('sentT') }), el('p', { className: 'lead', textContent: w('sentP') }), card(r), keeper(r), el('div', { className: 'btns' }, el('a', { className: 'btn navy', href: `${L ? '/hi' : ''}/meeting?ref=${r.ref}&key=${r.key}`, textContent: w('check') }), el('button', { type: 'button', className: 'btn ink', textContent: w('another'), onclick: () => { s.hidden = true; ask.hidden = false; ask.elements.note.value = ''; time = null; step(1); fetchDays(); } }))); ask.hidden = true; s.hidden = false; s.focus({ preventScroll: true }); s.scrollIntoView({ block: 'start', behavior: calm.matches ? 'auto' : 'smooth' }); }
+      try { const r = await api('requests', { ...f, once: mine }), s = $('#sent'); mine = mark1(); 
+        const area = ask.parentElement, back = () => { s.hidden = true; ask.hidden = false; area.style.minHeight = ''; ask.elements.note.value = ''; time = null; stepTo(1); fetchDays(); }; area.style.minHeight = room + 'px';   // the answer takes the room of the form, so the section keeps its size
+        s.replaceChildren(el('div', { className: 'sentop' }, el('h2', { textContent: w('sentT') }), signed(250)), el('p', { className: 'lead', textContent: w('sentP') }), el('div', { className: 'sentgrid' }, card(r), keeper(r)), el('div', { className: 'btns' }, el('a', { className: 'btn navy', href: `${L ? '/hi' : ''}/meeting?ref=${r.ref}&key=${r.key}`, textContent: w('check') }), el('button', { type: 'button', className: 'btn ink', textContent: w('another'), onclick: back })));
+        ask.hidden = true; s.hidden = false; s.focus({ preventScroll: true }); const top = area.getBoundingClientRect().top; if (s.getBoundingClientRect().top < bar.offsetHeight) scrollTo({ top: top + scrollY - bar.offsetHeight, behavior: 'auto' }); }
       catch (x) { if (x.fields) { if (x.fields.slot) await fetchDays(); mark(x.fields); } else error('e-form', W[x.error] ? x.error : 'fail'); } finally { busy(b, false); }
     };
   }
@@ -170,12 +199,12 @@
   // an old browser that cannot copy the page gets the same details as a simple card
   const picture = async r => { let c; try { c = await Promise.race([snap(), new Promise((_, no) => setTimeout(no, 6000))]); } catch { c = draw(r); } return new Promise(ok => c.toBlob(b => ok(new File([b], r.ref + '.png', { type: 'image/png' })), 'image/png')); }, download = f => { const a = el('a', { href: URL.createObjectURL(f), download: f.name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
   const keeper = r => {
-    const say = el('p', { className: 'small', role: 'status' }), b = (k, t, onclick) => el('button', { type: 'button', className: 'btn ink', onclick }, sign(k), t), has = () => kept().some(x => x.ref === r.ref), note = () => say.textContent = has() ? w('hereP') : '';
-    const mine = b(has() ? 'ok' : 'here', w(has() ? 'isHere' : 'here'), () => { if (!has()) put([{ ref: r.ref, key: r.key, slot: r.slot }, ...kept()]); mine.replaceChildren(sign('ok'), w('isHere')); note(); }); note();
-    return el('div', { className: 'keep' }, el('h3', { textContent: w('keepT') }), el('div', { className: 'btns' }, mine, b('pic', w('asPic'), async () => { download(await picture(r)); say.textContent = w('picok'); }), el('a', { className: 'btn ink', href: 'https://wa.me/?text=' + encodeURIComponent(words(r)), target: '_blank', rel: 'noopener' }, sign('wa'), w('onWa')), ...(navigator.share ? [b('share', w('share'), async () => { try { const f = await picture(r), d = { text: words(r) }; await navigator.share(navigator.canShare?.({ files: [f] }) ? { ...d, files: [f] } : d); } catch {} })] : [])), say);
+    const b = (k, t, onclick) => el('button', { type: 'button', className: 'btn ink', onclick }, sign(k), t), has = () => kept().some(x => x.ref === r.ref);
+    const mine = b('here', w('here'), () => { if (!has()) put([{ ref: r.ref, key: r.key, slot: r.slot }, ...kept()]); tell(`${w('isHere')}. ${w('hereP')}`); }); // the button itself never changes
+    return el('div', { className: 'keep' }, el('h3', { textContent: w('keepT') }), el('div', { className: 'btns' }, mine, b('pic', w('asPic'), async () => { download(await picture(r)); tell(w('picok')); }), el('a', { className: 'btn ink', href: 'https://wa.me/?text=' + encodeURIComponent(words(r)), target: '_blank', rel: 'noopener' }, sign('wa'), w('onWa')), ...(navigator.share ? [b('share', w('share'), async () => { try { const f = await picture(r), d = { text: words(r) }; await navigator.share(navigator.canShare?.({ files: [f] }) ? { ...d, files: [f] } : d); } catch {} })] : [])));
   };
   // ---------- phones: call and request always within reach, but not over the walk, the form or the contact details ----------
-  const quick = $('.quick'); if (quick && 'IntersectionObserver' in window) { const over = new Set(), draw = () => { const o = over.size > 0; if (quick.hidden !== o) { quick.hidden = o; } }, io = new IntersectionObserver(E => { for (const e of E) e.isIntersecting ? over.add(e.target) : over.delete(e.target); draw(); }); for (const x of $$('#track,#consult,#contact,footer')) io.observe(x); if (!track) setTimeout(draw, 300); }
+  const quick = $('.quick'); if (quick && 'IntersectionObserver' in window) { const over = new Set(), draw = () => { const o = over.size > 0; if (quick.hidden !== o) { quick.hidden = o; } }, io = new IntersectionObserver(E => { for (const e of E) e.isIntersecting ? over.add(e.target) : over.delete(e.target); draw(); }); for (const x of $$('#track,#consult,#contact,.act,footer')) io.observe(x); if (!track) setTimeout(draw, 300); }
 
   // ---------- newsletter ----------
   const news = $('.news'); if (news) news.onsubmit = async e => { e.preventDefault(); const f = { ...Object.fromEntries(new FormData(news)), lang: L ? 'hi' : 'en' }, b = $('button', news), err = $('.err', news), bad = k => { err.hidden = !k; if (k) err.textContent = w(k); }; if (!/^[^@\s]+@[^@\s]+\.[^@\s.]{2,}$/.test(f.email.trim())) { bad('email'); return $('[type=email]', news).focus(); } bad(); b.disabled = true; try { await api('newsletter', f); const d = $('.done', news); d.textContent = w('news'); d.hidden = false; news.classList.add('sent'); } catch (x) { bad(x.fields ? 'email' : W[x.error] ? x.error : 'fail'); } b.disabled = false; };
@@ -183,7 +212,16 @@
   // ---------- one count for each page opened, without cookies ----------
   { const q = new URLSearchParams(location.search); if (!q.has('draft')) fetch('/api/visit', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ path: location.pathname, ref: document.referrer, from: q.get('from') || '' }) }).catch(() => {}); if (q.has('from')) { q.delete('from'); history.replaceState(history.state, '', location.pathname + (q.size ? '?' + q : '') + location.hash); } }
 
-  const msg = $('#msg'); if (msg) msg.onsubmit = async e => { e.preventDefault(); const f = { ...Object.fromEntries(new FormData(msg)), lang: L ? 'hi' : 'en' }, b = $('button', msg), done = $('.done', msg), mark = E => { ['name', 'reach', 'body'].forEach(k => error('m-' + k, E[k])); const k = ['name', 'reach', 'body'].find(k => E[k]); if (k) msg.elements[k].focus(); }; mark({}); done.hidden = true; busy(b, true); try { await api('messages', f); msg.reset(); done.textContent = w('msgok'); done.hidden = false; } catch (x) { if (x.fields) mark(x.fields); else { done.textContent = w(W[x.error] ? x.error : 'fail'); done.hidden = false; } } finally { busy(b, false); } };
+  const msg = $('#msg'); let mine2 = mark1(); if (msg) msg.onsubmit = async e => { e.preventDefault(); const f = { ...Object.fromEntries(new FormData(msg)), lang: L ? 'hi' : 'en' }, b = $('button', msg), done = $('.done', msg), mark = E => { ['name', 'reach', 'body'].forEach(k => error('m-' + k, E[k])); const k = ['name', 'reach', 'body'].find(k => E[k]); if (k) msg.elements[k].focus(); }; mark({}); done.hidden = true; busy(b, true); try { await api('messages', { ...f, once: mine2 }); mine2 = mark1(); msg.reset(); done.textContent = w('msgok'); done.append(signed(200)); done.hidden = false; } catch (x) { if (x.fields) mark(x.fields); else { done.textContent = w(W[x.error] ? x.error : 'fail'); done.hidden = false; } } finally { busy(b, false); } };
+
+  // ---------- articles: helpful and share ----------
+  const rx = $('.react'); if (rx) {
+    const LIKED = 'ya-liked', id = rx.dataset.article, get = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }, liked = () => [].concat(get(LIKED) || []), key = get('ya-device') || mark1(), like = $('[data-like]', rx), sum = $('[data-shared]', rx), draft = new URLSearchParams(location.search).has('draft'); set('ya-device', key);
+    const show = r => { if (like) { const b = $('b', like); b.textContent = r.like; b.hidden = !r.like; } if (sum) sum.textContent = !r.share ? '' : r.share === 1 ? sum.dataset.one : sum.dataset.many.replace('{}', r.share); }, send = async (kind, on) => { if (!draft) show(await api('react', { article: id, kind, on, key })); };
+    if (like) { const on = () => liked().includes(id); like.setAttribute('aria-pressed', on()); like.onclick = async () => { const to = !on(); like.setAttribute('aria-pressed', to); like.disabled = true; try { await send('like', to); set(LIKED, to ? [...liked(), id].slice(-300) : liked().filter(x => x !== id)); if (to) tell(w('thanks')); } catch (x) { like.setAttribute('aria-pressed', !to); tell(w(W[x.error] ? x.error : 'fail')); } like.disabled = false; }; }
+    const url = location.origin + location.pathname, title = $('h1').textContent, counted = () => send('share').catch(() => {}); for (const b of $$('[data-share]', rx)) { const k = b.dataset.share; if (k === 'more') b.hidden = !navigator.share;
+      b.onclick = async () => { if (k === 'wa') { open('https://wa.me/?text=' + encodeURIComponent(title + '\n' + url), '_blank', 'noopener'); return counted(); } try { if (k === 'more') await navigator.share({ title, url }); else { try { await navigator.clipboard.writeText(url); } catch { const t = el('textarea', { value: url }); rx.append(t); t.select(); document.execCommand('copy'); t.remove(); } tell(w('copied')); } counted(); } catch {} }; }
+  }
 
   // ---------- the next date of a client's case ----------
   const cf = $('#cases'); if (cf) {
@@ -192,6 +230,15 @@
       try { const { cases } = await api('case', f); out.replaceChildren(...cases.map(c => el('dl', { className: 'rows' }, ...row('cno', c.number), ...row('cnext', c.decided ? w('cdone') : c.next ? day(c.next + 'T00:00:00Z', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : w('cnone')), ...row('court', c.court), ...row('stage', c.next && c.stage), ...row('upd', day(c.at * 1000, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' })))), el('button', { type: 'button', className: 'textbtn', textContent: w('otherc'), onclick: () => { out.hidden = true; cf.hidden = false; cf.elements.no.focus(); } })); out.hidden = false; cf.hidden = true; out.focus(); }
       catch (x) { say(x.error); } finally { b.disabled = false; } };
   }
+
+  // ---------- help pages: the list of papers, and the subject that the visitor came from ----------
+  const papers = $('.papers'); if (papers) {
+    const pick = $('#matter'), S = $$('[data-matter]', papers), show = () => S.forEach(x => x.hidden = x.dataset.matter !== pick.value);
+    if (pick) { const h = location.hash.slice(1); if (S.some(x => x.dataset.matter === h)) pick.value = h; show(); pick.onchange = show; }
+    $('[data-print]', papers).onclick = () => print();
+    $('[data-towa]', papers).onclick = () => { const out = [document.title.split(' | ')[0]]; for (const u of $$('.ticks', papers).filter(x => !x.closest('[hidden]'))) { const t = u.closest('section') && $('h2', u.closest('section')); out.push('', ...t ? [`*${t.textContent}*`] : [], ...$$('label', u).map(l => ($('input', l).checked ? '\u2611 ' : '\u2610 ') + l.textContent.trim())); } open('https://wa.me/?text=' + encodeURIComponent(out.join('\n')), '_blank', 'noopener'); };
+  }
+  const from = $('#ask'), at = from && JSON.parse(from.dataset.about || '{}')[new URLSearchParams(location.search).get('about')]; if (at) from.elements.subject.selectedIndex = at;
 
   // ---------- "your meeting request" page ----------
   const find = $('#find'); if (find) {
